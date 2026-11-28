@@ -1316,6 +1316,368 @@ export type CompanyUpdate = {
 };
 
 /**
+ * CompositionCreate
+ *
+ * Identity plus version 1, created atomically.
+ */
+export type CompositionCreate = {
+    /**
+     * Base Salary
+     */
+    base_salary: number | string;
+    /**
+     * Hightemp Subsidy
+     */
+    hightemp_subsidy: number | string;
+    /**
+     * Performance Salary
+     */
+    performance_salary: number | string;
+    /**
+     * Overtime Pay
+     */
+    overtime_pay: number | string;
+    /**
+     * Confidentiality Allowance
+     */
+    confidentiality_allowance: number | string;
+    /**
+     * Social Subsidy
+     */
+    social_subsidy: number | string;
+    /**
+     * Noncompete Subsidy
+     */
+    noncompete_subsidy: number | string;
+    /**
+     * Total Package
+     */
+    total_package?: number | string | null;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Comp Code
+     */
+    comp_code: string;
+    /**
+     * Comp Name
+     */
+    comp_name: string;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * CompositionPositionPublic
+ */
+export type CompositionPositionPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Position Code
+     */
+    position_code: string;
+    /**
+     * Position Name
+     */
+    position_name: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+};
+
+/**
+ * CompositionPublic
+ */
+export type CompositionPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Comp Code
+     */
+    comp_code: string;
+    /**
+     * Comp Name
+     */
+    comp_name: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Revision No
+     */
+    revision_no: number;
+    /**
+     * Version Count
+     */
+    version_count: number;
+    /**
+     * Position Count
+     */
+    position_count: number;
+    /**
+     * Positions
+     */
+    positions: Array<CompositionPositionPublic>;
+    current_version: CompositionVersionPublic;
+};
+
+/**
+ * CompositionUpdate
+ *
+ * Metadata only; amount edits append an immutable version instead.
+ */
+export type CompositionUpdate = {
+    /**
+     * Comp Name
+     */
+    comp_name?: string | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean | null;
+    /**
+     * Base Revision No
+     */
+    base_revision_no: number;
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+};
+
+/**
+ * CompositionVersionCreate
+ *
+ * One new immutable amount version guarded by the current version number.
+ */
+export type CompositionVersionCreate = {
+    /**
+     * Base Salary
+     */
+    base_salary: number | string;
+    /**
+     * Hightemp Subsidy
+     */
+    hightemp_subsidy: number | string;
+    /**
+     * Performance Salary
+     */
+    performance_salary: number | string;
+    /**
+     * Overtime Pay
+     */
+    overtime_pay: number | string;
+    /**
+     * Confidentiality Allowance
+     */
+    confidentiality_allowance: number | string;
+    /**
+     * Social Subsidy
+     */
+    social_subsidy: number | string;
+    /**
+     * Noncompete Subsidy
+     */
+    noncompete_subsidy: number | string;
+    /**
+     * Total Package
+     */
+    total_package?: number | string | null;
+    /**
+     * Base Version No
+     */
+    base_version_no: number;
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+};
+
+/**
+ * CompositionVersionPublic
+ */
+export type CompositionVersionPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Comp Id
+     */
+    comp_id: string;
+    /**
+     * Version No
+     */
+    version_no: number;
+    /**
+     * Base Salary
+     */
+    base_salary: string;
+    /**
+     * Hightemp Subsidy
+     */
+    hightemp_subsidy: string;
+    /**
+     * Performance Salary
+     */
+    performance_salary: string;
+    /**
+     * Overtime Pay
+     */
+    overtime_pay: string;
+    /**
+     * Confidentiality Allowance
+     */
+    confidentiality_allowance: string;
+    /**
+     * Social Subsidy
+     */
+    social_subsidy: string;
+    /**
+     * Noncompete Subsidy
+     */
+    noncompete_subsidy: string;
+    /**
+     * Total Package
+     */
+    total_package: string;
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+    /**
+     * Created By
+     */
+    created_by?: string | null;
+    /**
+     * Created By Name
+     */
+    created_by_name?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * CompositionVersionsPublic
+ */
+export type CompositionVersionsPublic = {
+    /**
+     * Data
+     */
+    data: Array<CompositionVersionPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * CompositionsPublic
+ */
+export type CompositionsPublic = {
+    /**
+     * Data
+     */
+    data: Array<CompositionPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * ConfigRevisionPublic
+ */
+export type ConfigRevisionPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    entity_type: PayrollConfigEntityType;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Version No
+     */
+    version_no: number;
+    /**
+     * Snapshot
+     */
+    snapshot: {
+        [key: string]: unknown;
+    };
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+    /**
+     * Changed By
+     */
+    changed_by?: string | null;
+    /**
+     * Changed By Name
+     */
+    changed_by_name?: string | null;
+    /**
+     * Changed At
+     */
+    changed_at: string;
+};
+
+/**
+ * ConfigRevisionsPublic
+ */
+export type ConfigRevisionsPublic = {
+    /**
+     * Data
+     */
+    data: Array<ConfigRevisionPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * ConsistencyViolationPublic
  *
  * One failed category-anchored consistency check.
@@ -3532,6 +3894,11 @@ export type OaTripPublic = {
      */
     created_at: string;
 };
+
+/**
+ * PayrollConfigEntityType
+ */
+export type PayrollConfigEntityType = 'compensation_composition' | 'calc_scheme' | 'workday_param' | 'salary_field_def' | 'payroll_global_param' | 'position_payroll_config';
 
 /**
  * PersonnelSyncPreview
@@ -9993,6 +10360,385 @@ export type payrollFormulasTrialFormulaResponses = {
 };
 
 export type payrollFormulasTrialFormulaResponse = payrollFormulasTrialFormulaResponses[keyof payrollFormulasTrialFormulaResponses];
+
+export type payrollCompositionsReadCompositionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Keyword
+         */
+        keyword?: string | null;
+        /**
+         * Is Active
+         */
+        is_active?: boolean | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/compositions/';
+};
+
+export type payrollCompositionsReadCompositionsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCompositionsReadCompositionsError = payrollCompositionsReadCompositionsErrors[keyof payrollCompositionsReadCompositionsErrors];
+
+export type payrollCompositionsReadCompositionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompositionsPublic;
+};
+
+export type payrollCompositionsReadCompositionsResponse = payrollCompositionsReadCompositionsResponses[keyof payrollCompositionsReadCompositionsResponses];
+
+export type payrollCompositionsCreateCompositionData = {
+    body: CompositionCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payroll/compositions/';
+};
+
+export type payrollCompositionsCreateCompositionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCompositionsCreateCompositionError = payrollCompositionsCreateCompositionErrors[keyof payrollCompositionsCreateCompositionErrors];
+
+export type payrollCompositionsCreateCompositionResponses = {
+    /**
+     * Successful Response
+     */
+    201: CompositionPublic;
+};
+
+export type payrollCompositionsCreateCompositionResponse = payrollCompositionsCreateCompositionResponses[keyof payrollCompositionsCreateCompositionResponses];
+
+export type payrollCompositionsReadCompositionData = {
+    body?: never;
+    path: {
+        /**
+         * Comp Id
+         */
+        comp_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/compositions/{comp_id}';
+};
+
+export type payrollCompositionsReadCompositionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCompositionsReadCompositionError = payrollCompositionsReadCompositionErrors[keyof payrollCompositionsReadCompositionErrors];
+
+export type payrollCompositionsReadCompositionResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompositionPublic;
+};
+
+export type payrollCompositionsReadCompositionResponse = payrollCompositionsReadCompositionResponses[keyof payrollCompositionsReadCompositionResponses];
+
+export type payrollCompositionsUpdateCompositionData = {
+    body: CompositionUpdate;
+    path: {
+        /**
+         * Comp Id
+         */
+        comp_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/compositions/{comp_id}';
+};
+
+export type payrollCompositionsUpdateCompositionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCompositionsUpdateCompositionError = payrollCompositionsUpdateCompositionErrors[keyof payrollCompositionsUpdateCompositionErrors];
+
+export type payrollCompositionsUpdateCompositionResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompositionPublic;
+};
+
+export type payrollCompositionsUpdateCompositionResponse = payrollCompositionsUpdateCompositionResponses[keyof payrollCompositionsUpdateCompositionResponses];
+
+export type payrollCompositionsCreateCompositionVersionData = {
+    body: CompositionVersionCreate;
+    path: {
+        /**
+         * Comp Id
+         */
+        comp_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/compositions/{comp_id}/versions';
+};
+
+export type payrollCompositionsCreateCompositionVersionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCompositionsCreateCompositionVersionError = payrollCompositionsCreateCompositionVersionErrors[keyof payrollCompositionsCreateCompositionVersionErrors];
+
+export type payrollCompositionsCreateCompositionVersionResponses = {
+    /**
+     * Successful Response
+     */
+    201: CompositionVersionPublic;
+};
+
+export type payrollCompositionsCreateCompositionVersionResponse = payrollCompositionsCreateCompositionVersionResponses[keyof payrollCompositionsCreateCompositionVersionResponses];
+
+export type payrollCompositionsReadCompositionVersionsData = {
+    body?: never;
+    path: {
+        /**
+         * Comp Id
+         */
+        comp_id: string;
+    };
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/compositions/{comp_id}/versions/';
+};
+
+export type payrollCompositionsReadCompositionVersionsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCompositionsReadCompositionVersionsError = payrollCompositionsReadCompositionVersionsErrors[keyof payrollCompositionsReadCompositionVersionsErrors];
+
+export type payrollCompositionsReadCompositionVersionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompositionVersionsPublic;
+};
+
+export type payrollCompositionsReadCompositionVersionsResponse = payrollCompositionsReadCompositionVersionsResponses[keyof payrollCompositionsReadCompositionVersionsResponses];
+
+export type payrollCompositionsReadCompositionVersionData = {
+    body?: never;
+    path: {
+        /**
+         * Comp Id
+         */
+        comp_id: string;
+        /**
+         * Version Id
+         */
+        version_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/compositions/{comp_id}/versions/{version_id}';
+};
+
+export type payrollCompositionsReadCompositionVersionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCompositionsReadCompositionVersionError = payrollCompositionsReadCompositionVersionErrors[keyof payrollCompositionsReadCompositionVersionErrors];
+
+export type payrollCompositionsReadCompositionVersionResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompositionVersionPublic;
+};
+
+export type payrollCompositionsReadCompositionVersionResponse = payrollCompositionsReadCompositionVersionResponses[keyof payrollCompositionsReadCompositionVersionResponses];
+
+export type payrollCompositionsReadCompositionRevisionsData = {
+    body?: never;
+    path: {
+        /**
+         * Comp Id
+         */
+        comp_id: string;
+    };
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/compositions/{comp_id}/revisions/';
+};
+
+export type payrollCompositionsReadCompositionRevisionsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCompositionsReadCompositionRevisionsError = payrollCompositionsReadCompositionRevisionsErrors[keyof payrollCompositionsReadCompositionRevisionsErrors];
+
+export type payrollCompositionsReadCompositionRevisionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionsPublic;
+};
+
+export type payrollCompositionsReadCompositionRevisionsResponse = payrollCompositionsReadCompositionRevisionsResponses[keyof payrollCompositionsReadCompositionRevisionsResponses];
+
+export type payrollCompositionsReadCompositionRevisionData = {
+    body?: never;
+    path: {
+        /**
+         * Comp Id
+         */
+        comp_id: string;
+        /**
+         * Revision Id
+         */
+        revision_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/compositions/{comp_id}/revisions/{revision_id}';
+};
+
+export type payrollCompositionsReadCompositionRevisionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCompositionsReadCompositionRevisionError = payrollCompositionsReadCompositionRevisionErrors[keyof payrollCompositionsReadCompositionRevisionErrors];
+
+export type payrollCompositionsReadCompositionRevisionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionPublic;
+};
+
+export type payrollCompositionsReadCompositionRevisionResponse = payrollCompositionsReadCompositionRevisionResponses[keyof payrollCompositionsReadCompositionRevisionResponses];
 
 export type utilsTestEmailData = {
     body?: never;

@@ -13,6 +13,7 @@ import {
   type CalcRunPublic,
   CompaniesService,
   type CompanyPublic,
+  type CompositionPublic,
   type ContractType,
   type CostCenterPublic,
   CostCentersService,
@@ -24,6 +25,7 @@ import {
   type HolidayDayType,
   type HolidayPublic,
   LoginService,
+  PayrollCompositionsService,
   type PlanDayInput,
   type PositionPublic,
   PositionsService,
@@ -84,6 +86,51 @@ export async function createCompany(input: {
   await ensureAuthenticated()
   const response = await CompaniesService.createCompany({
     body: { ...input, is_active: true },
+  })
+  return response.data
+}
+
+export async function createComposition(input: {
+  company_id: string
+  comp_code: string
+  comp_name: string
+  note?: string | null
+  is_active?: boolean
+  amounts?: Partial<{
+    base_salary: string
+    hightemp_subsidy: string
+    performance_salary: string
+    overtime_pay: string
+    confidentiality_allowance: string
+    social_subsidy: string
+    noncompete_subsidy: string
+  }>
+}): Promise<CompositionPublic> {
+  await ensureAuthenticated()
+  const amounts = {
+    base_salary: "10000.00",
+    hightemp_subsidy: "300.00",
+    performance_salary: "2000.00",
+    overtime_pay: "1000.00",
+    confidentiality_allowance: "500.00",
+    social_subsidy: "200.00",
+    noncompete_subsidy: "0.00",
+    ...input.amounts,
+  }
+  const totalCents = Object.values(amounts).reduce(
+    (total, value) => total + Math.round(Number(value) * 100),
+    0,
+  )
+  const response = await PayrollCompositionsService.createComposition({
+    body: {
+      company_id: input.company_id,
+      comp_code: input.comp_code,
+      comp_name: input.comp_name,
+      note: input.note ?? null,
+      is_active: input.is_active ?? true,
+      ...amounts,
+      total_package: (totalCents / 100).toFixed(2),
+    },
   })
   return response.data
 }

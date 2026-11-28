@@ -6,15 +6,36 @@ service/API layer instead.
 
 import uuid
 from datetime import date
+from decimal import Decimal
 from typing import Any
 
-from sqlmodel import Session
+from sqlmodel import Session, SQLModel
 
-from app.enums import PayrollExportStatus, PayrollExportType
-from app.models import Company, PayrollExport
+from app.enums import (
+    PayrollExportStatus,
+    PayrollExportType,
+    PayrollMonthStatus,
+)
+from app.models import (
+    CalcScheme,
+    Company,
+    PayrollExport,
+    PayrollMonth,
+    Position,
+    PositionPayrollConfig,
+    WorkdayParam,
+)
 from tests.utils.factories import create_company
+from tests.utils.utils import random_upper_code
 
 DEFAULT_EXPORT_MONTH = date(2026, 9, 1)
+
+
+def _persist[ModelT: SQLModel](db: Session, entity: ModelT) -> ModelT:
+    db.add(entity)
+    db.commit()
+    db.refresh(entity)
+    return entity
 
 
 def build_payroll_export(
@@ -49,7 +70,80 @@ def create_payroll_export(
         status=status,
         **overrides,
     )
-    db.add(job)
-    db.commit()
-    db.refresh(job)
-    return job
+    return _persist(db, job)
+
+
+def create_calc_scheme(
+    db: Session,
+    *,
+    company: Company,
+    calc_code: str | None = None,
+    calc_name: str = "标准计算方案",
+    is_active: bool = True,
+) -> CalcScheme:
+    """Create a minimal company-scoped calculation scheme."""
+    scheme = CalcScheme(
+        company_id=company.id,
+        calc_code=calc_code or random_upper_code("S"),
+        calc_name=calc_name,
+        is_active=is_active,
+    )
+    return _persist(db, scheme)
+
+
+def create_workday_param(
+    db: Session,
+    *,
+    company: Company,
+    workday_code: str | None = None,
+    workday_name: str = "标准工作日参数",
+    is_active: bool = True,
+) -> WorkdayParam:
+    """Create a minimal company-scoped workday parameter set."""
+    workday = WorkdayParam(
+        company_id=company.id,
+        workday_code=workday_code or random_upper_code("W"),
+        workday_name=workday_name,
+        work_hours=Decimal("8.00"),
+        min_wage=Decimal("2000.00"),
+        is_active=is_active,
+    )
+    return _persist(db, workday)
+
+
+def create_position_assembly(
+    db: Session,
+    *,
+    position: Position,
+    comp_id: uuid.UUID,
+    calc_scheme_id: uuid.UUID,
+    workday_param_id: uuid.UUID,
+) -> PositionPayrollConfig:
+    """Assemble a position with the three payroll references."""
+    assembly = PositionPayrollConfig(
+        position_id=position.id,
+        comp_id=comp_id,
+        calc_scheme_id=calc_scheme_id,
+        workday_param_id=workday_param_id,
+    )
+    return _persist(db, assembly)
+
+
+def create_payroll_month(
+    db: Session,
+    *,
+    company: Company,
+    month: date | None = None,
+    status: PayrollMonthStatus = PayrollMonthStatus.DRAFT,
+    config_stale: bool = False,
+    config_stale_detail: dict[str, Any] | None = None,
+) -> PayrollMonth:
+    """Create one company payroll month in the requested state."""
+    row = PayrollMonth(
+        company_id=company.id,
+        month=(month or DEFAULT_EXPORT_MONTH).replace(day=1),
+        status=status,
+        config_stale=config_stale,
+        config_stale_detail=config_stale_detail,
+    )
+    return _persist(db, row)

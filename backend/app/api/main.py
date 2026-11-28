@@ -23,6 +23,7 @@ from app.api.routes.attendance import (
     schedule_plans,
     shifts,
 )
+from app.api.routes.payroll import compositions as payroll_compositions
 from app.api.routes.payroll import formulas as payroll_formulas
 from app.core.config import settings
 
@@ -48,6 +49,7 @@ api_router.include_router(roster.entries_router)
 api_router.include_router(imports.router)
 api_router.include_router(exports.router)
 api_router.include_router(payroll_formulas.router)
+api_router.include_router(payroll_compositions.router)
 api_router.include_router(utils.router)
 
 

@@ -5,8 +5,10 @@ export const compositionsQueryKey = (
   filters: { keyword: string; status: string },
 ) => ["payroll", "compositions", "list", companyId, filters] as const
 
-export const compositionVersionsQueryKey = (compId: string) =>
-  ["payroll", "compositions", "versions", compId] as const
+export const compositionVersionsQueryKey = (
+  companyId: string,
+  compId: string,
+) => ["payroll", "compositions", "versions", companyId, compId] as const
 
 /**
  * Configuration saves invalidate the configuration views plus every monthly

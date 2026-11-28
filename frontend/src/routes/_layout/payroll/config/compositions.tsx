@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { CompositionWorkspace } from "@/components/Payroll/config/compositions/CompositionWorkspace"
+import { CompositionWorkspace } from "@/components/Payroll/compositions/CompositionWorkspace"
 import { PayrollConfigPage } from "@/components/Payroll/shared/PayrollPage"
 import { useCompany } from "@/contexts/CompanyContext"
 
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_layout/payroll/config/compositions")({
 })
 
 const DESCRIPTION =
-  "维护公司级薪资构成及不可变金额版本；岗位和核算快照引用当前最高版本。"
+  "维护公司级薪资构成及不可变金额版本；岗位引用稳定身份，核算快照冻结实际使用的金额版本。"
 
 function CompositionsPage() {
   const { selectedCompanyId } = useCompany()

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatDateTimeShanghai } from "@/lib/datetime"
 import { formatMoney } from "./composition-money"
+import { UsagePositions } from "./UsagePositions"
 
 interface CompositionTableProps {
   compositions: CompositionPublic[]
@@ -91,25 +92,14 @@ export function CompositionTable({
       {
         id: "positions",
         header: "使用岗位",
-        cell: ({ row }) => {
-          const positions = row.original.positions
-          if (positions.length === 0) {
-            return <span className="text-muted-foreground">未使用</span>
-          }
-          return (
-            <div className="flex max-w-60 flex-wrap gap-1">
-              {positions.map((position) => (
-                <Badge
-                  key={position.id}
-                  variant="secondary"
-                  className="text-xs"
-                >
-                  {position.position_name}
-                </Badge>
-              ))}
-            </div>
-          )
-        },
+        cell: ({ row }) => (
+          <UsagePositions
+            positions={row.original.positions}
+            emptyLabel="未使用"
+            compact
+            className="max-w-60"
+          />
+        ),
       },
       {
         accessorKey: "is_active",

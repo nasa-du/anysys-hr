@@ -10,8 +10,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { formatDateTimeShanghai } from "@/lib/datetime"
 import { COMPOSITION_ITEMS, formatMoney } from "./composition-money"
+import { UsagePositions } from "./UsagePositions"
+import { VersionHistory } from "./VersionHistory"
 
 interface CompositionDetailProps {
   composition: CompositionPublic
@@ -125,84 +126,14 @@ export function CompositionDetail({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="space-y-2" data-testid="composition-versions">
-            {versions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">暂无版本。</p>
-            ) : (
-              versions.map((version) => {
-                const isCurrent = version.id === current.id
-                return (
-                  <div
-                    key={version.id}
-                    className={`rounded-md border p-3 ${
-                      isCurrent ? "border-primary/40 bg-primary/5" : ""
-                    }`}
-                    data-testid={`composition-version-${version.version_no}`}
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">
-                        v{version.version_no}
-                      </span>
-                      <Badge variant={isCurrent ? "default" : "secondary"}>
-                        {isCurrent ? "当前" : "历史"}
-                      </Badge>
-                      <span className="ml-auto text-xs text-muted-foreground">
-                        {formatDateTimeShanghai(version.created_at)}
-                        {version.created_by_name
-                          ? ` · ${version.created_by_name}`
-                          : ""}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      <span>
-                        合计{" "}
-                        <strong className="text-foreground">
-                          {formatMoney(version.total_package)}
-                        </strong>
-                      </span>
-                      <span>
-                        基本{" "}
-                        <strong className="text-foreground">
-                          {formatMoney(version.base_salary)}
-                        </strong>
-                      </span>
-                      <span>
-                        绩效{" "}
-                        <strong className="text-foreground">
-                          {formatMoney(version.performance_salary)}
-                        </strong>
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm">
-                      {version.change_note ?? "无备注"}
-                    </p>
-                  </div>
-                )
-              })
-            )}
+          <div data-testid="composition-versions">
+            <VersionHistory versions={versions} currentVersionId={current.id} />
           </div>
 
           <div>
             <h3 className="mb-2 text-sm font-medium">使用岗位</h3>
-            <div
-              className="flex flex-wrap gap-2"
-              data-testid="composition-positions"
-            >
-              {composition.positions.length === 0 ? (
-                <span className="text-sm text-muted-foreground">
-                  暂无岗位引用
-                </span>
-              ) : (
-                composition.positions.map((position) => (
-                  <Badge
-                    key={position.id}
-                    variant={position.is_active ? "secondary" : "outline"}
-                    className="text-xs"
-                  >
-                    {position.position_code} {position.position_name}
-                  </Badge>
-                ))
-              )}
+            <div data-testid="composition-positions">
+              <UsagePositions positions={composition.positions} />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
               被岗位引用时不能停用；停用只在没有岗位引用时允许。

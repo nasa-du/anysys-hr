@@ -16,6 +16,7 @@ from app.core.errors import DomainError
 from app.enums import PayrollConfigEntityType
 from app.models import PayrollConfigRevision, User, get_datetime_utc
 from app.schemas_payroll.config import ConfigRevisionPublic, ConfigRevisionsPublic
+from app.services.common import paginate
 from app.services.payroll.common import user_display_name
 
 REVISION_NOT_FOUND_MESSAGE = "配置修订不存在"
@@ -77,16 +78,15 @@ def list_revisions(
         PayrollConfigRevision.entity_type == entity_type,
         PayrollConfigRevision.entity_id == entity_id,
     )
-    count = session.exec(
-        select(func.count()).select_from(PayrollConfigRevision).where(*filters)
-    ).one()
-    rows = session.exec(
+    rows, count = paginate(
+        session,
         select(PayrollConfigRevision)
         .where(*filters)
-        .order_by(col(PayrollConfigRevision.version_no).desc())
-        .offset(skip)
-        .limit(limit)
-    ).all()
+        .order_by(col(PayrollConfigRevision.version_no).desc()),
+        select(func.count()).select_from(PayrollConfigRevision).where(*filters),
+        skip=skip,
+        limit=limit,
+    )
     return ConfigRevisionsPublic(
         data=[ConfigRevisionPublic.model_validate(row) for row in rows],
         count=count,

@@ -26,11 +26,8 @@ import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { Textarea } from "@/components/ui/textarea"
 import useCustomToast from "@/hooks/useCustomToast"
-import {
-  getErrorDetail,
-  getFieldErrors,
-  getRequestErrorMessage,
-} from "@/lib/api-error"
+import { getErrorDetail, getRequestErrorMessage } from "@/lib/api-error"
+import { applyServerFieldErrors } from "./composition-form-values"
 import { invalidateCompositionQueries } from "./queries"
 
 const schema = z.object({
@@ -123,15 +120,9 @@ export function CompositionMetaForm({
         invalidateCompositionQueries(queryClient)
         return
       }
-      const fieldErrors = getFieldErrors(error)
-      let mapped = 0
-      for (const [field, message] of Object.entries(fieldErrors)) {
-        if (field in form.getValues()) {
-          form.setError(field as keyof MetaValues, { message })
-          mapped += 1
-        }
+      if (applyServerFieldErrors(form, error) === 0) {
+        showErrorToast(getRequestErrorMessage(error))
       }
-      if (mapped === 0) showErrorToast(getRequestErrorMessage(error))
     },
     onSettled: () => {
       invalidateCompositionQueries(queryClient)

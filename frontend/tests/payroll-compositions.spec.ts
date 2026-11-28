@@ -211,3 +211,80 @@ test("metadata edits update identity and deactivate an unreferenced composition"
   await expect(detail.getByText("停用", { exact: true })).toBeVisible()
   await expect(page.getByTestId("composition-version-1")).toBeVisible()
 })
+
+test("shows position usage from the composition list contract", async ({
+  page,
+}) => {
+  const company = await createCompany({
+    company_code: randomCompanyCode(),
+    company_name: randomCompanyName(),
+  })
+  await setActiveCompany(page, company.id)
+  const compositionId = "01900000-0000-7000-8000-000000000066"
+  const now = new Date().toISOString()
+  const fixture = {
+    id: compositionId,
+    company_id: company.id,
+    comp_code: "STD",
+    comp_name: "标准薪资构成",
+    is_active: true,
+    note: null,
+    created_at: now,
+    updated_at: now,
+    revision_no: 1,
+    version_count: 1,
+    position_count: 1,
+    positions: [
+      {
+        id: "01900000-0000-7000-8000-000000000077",
+        position_code: "POS-OP",
+        position_name: "操作工",
+        is_active: true,
+      },
+    ],
+    current_version: {
+      id: "01900000-0000-7000-8000-000000000088",
+      comp_id: compositionId,
+      version_no: 1,
+      base_salary: "10000.00",
+      hightemp_subsidy: "300.00",
+      performance_salary: "2000.00",
+      overtime_pay: "1000.00",
+      confidentiality_allowance: "500.00",
+      social_subsidy: "200.00",
+      noncompete_subsidy: "0.00",
+      total_package: "14000.00",
+      change_note: null,
+      created_by: null,
+      created_by_name: "管理员",
+      created_at: now,
+    },
+  }
+
+  await page.route(/\/api\/v1\/payroll\/compositions\/\?/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ data: [fixture], count: 1 }),
+    }),
+  )
+  await page.route(
+    new RegExp(`/api/v1/payroll/compositions/${compositionId}/versions/`),
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: [fixture.current_version],
+          count: 1,
+        }),
+      }),
+  )
+
+  await page.goto(COMPOSITIONS_PATH)
+
+  await expect(page.getByTestId("composition-table")).toContainText("POS-OP")
+  await expect(page.getByTestId("composition-positions")).toContainText(
+    "操作工",
+  )
+})

@@ -19,40 +19,21 @@ import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { Textarea } from "@/components/ui/textarea"
 import useCustomToast from "@/hooks/useCustomToast"
-import { getFieldErrors, getRequestErrorMessage } from "@/lib/api-error"
+import { getRequestErrorMessage } from "@/lib/api-error"
 import { CompositionAmountFields } from "./CompositionAmountFields"
 import {
   type CompositionFormValues,
   compositionFormSchema,
 } from "./composition-form-schema"
 import {
-  COMPOSITION_AMOUNT_KEYS,
-  type CompositionAmountKey,
-  centsToInput,
-  sumCents,
-} from "./composition-money"
+  amountsPayload,
+  applyServerFieldErrors,
+  EMPTY_COMPOSITION_FORM_VALUES,
+} from "./composition-form-values"
+import { centsToInput, sumCents } from "./composition-money"
 import { invalidateCompositionQueries } from "./queries"
 
 const schema = compositionFormSchema(true)
-
-const EMPTY_VALUES: CompositionFormValues = {
-  comp_code: "",
-  comp_name: "",
-  note: "",
-  change_note: "",
-  base_salary: "0.00",
-  hightemp_subsidy: "0.00",
-  performance_salary: "0.00",
-  overtime_pay: "0.00",
-  confidentiality_allowance: "0.00",
-  social_subsidy: "0.00",
-  noncompete_subsidy: "0.00",
-}
-
-function normalizeAmount(value: string): string {
-  const trimmed = value.trim()
-  return trimmed === "" ? "0.00" : trimmed
-}
 
 interface CompositionCreateFormProps {
   open: boolean
@@ -73,18 +54,15 @@ export function CompositionCreateForm({
     resolver: zodResolver(schema),
     mode: "onBlur",
     criteriaMode: "all",
-    defaultValues: EMPTY_VALUES,
+    defaultValues: EMPTY_COMPOSITION_FORM_VALUES,
   })
 
   useEffect(() => {
-    if (open) form.reset(EMPTY_VALUES)
+    if (open) form.reset(EMPTY_COMPOSITION_FORM_VALUES)
   }, [form, open])
 
   const mutation = useMutation({
     mutationFn: async (data: CompositionFormValues) => {
-      const amounts = Object.fromEntries(
-        COMPOSITION_AMOUNT_KEYS.map((key) => [key, normalizeAmount(data[key])]),
-      ) as Record<CompositionAmountKey, string>
       const response = await PayrollCompositionsService.createComposition({
         body: {
           company_id: companyId,
@@ -92,7 +70,7 @@ export function CompositionCreateForm({
           comp_name: data.comp_name.trim(),
           note: data.note.trim() === "" ? null : data.note.trim(),
           is_active: true,
-          ...amounts,
+          ...amountsPayload(data),
           total_package: centsToInput(sumCents(data)),
         },
       })
@@ -104,15 +82,9 @@ export function CompositionCreateForm({
       onCreated(composition)
     },
     onError: (error) => {
-      const fieldErrors = getFieldErrors(error)
-      let mapped = 0
-      for (const [field, message] of Object.entries(fieldErrors)) {
-        if (field in form.getValues()) {
-          form.setError(field as keyof CompositionFormValues, { message })
-          mapped += 1
-        }
+      if (applyServerFieldErrors(form, error) === 0) {
+        showErrorToast(getRequestErrorMessage(error))
       }
-      if (mapped === 0) showErrorToast(getRequestErrorMessage(error))
     },
     onSettled: () => {
       invalidateCompositionQueries(queryClient)

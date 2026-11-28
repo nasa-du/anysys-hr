@@ -33,7 +33,12 @@ from app.schemas_payroll.config import (
 )
 from app.services.payroll import compositions as composition_service
 from app.services.payroll.common import current_payroll_month
-from tests.utils.factories import create_company, create_position
+from tests.utils.factories import (
+    create_company,
+    create_department,
+    create_employee,
+    create_position,
+)
 from tests.utils.payroll_factories import (
     create_calc_scheme,
     create_payroll_month,
@@ -788,12 +793,34 @@ def test_revision_detail_must_belong_to_its_composition(
     assert error_detail(response)["code"] == "not_found"
 
 
+def bind_composition_to_employee(
+    db: Session, *, company, comp_id: uuid.UUID | str
+) -> None:
+    """Reference a composition from one position and put an employee in it."""
+    department = create_department(db, company=company)
+    position = create_position(db, company=company, dept=department)
+    scheme = create_calc_scheme(db, company=company)
+    workday = create_workday_param(db, company=company)
+    create_position_assembly(
+        db,
+        position=position,
+        comp_id=uuid.UUID(str(comp_id)),
+        calc_scheme_id=scheme.id,
+        workday_param_id=workday.id,
+    )
+    create_employee(db, dept=department, position=position)
+
+
 def test_value_changes_mark_only_eligible_current_months_stale(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
     company = create_company(db)
     other_company = create_company(db)
     created = create_composition(client, superuser_token_headers, company.id)
+    bind_composition_to_employee(db, company=company, comp_id=created["id"])
+    unreferenced = create_composition(
+        client, superuser_token_headers, company.id, comp_code="OTHER"
+    )
     current = current_payroll_month()
     historical = shift_month(current, -1)
     future = shift_month(current, 1)
@@ -829,6 +856,17 @@ def test_value_changes_mark_only_eligible_current_months_stale(
         status=PayrollMonthStatus.CALCULATED,
     )
 
+    # A version of a composition no position references affects no month.
+    unrelated = client.post(
+        versions_url(unreferenced["id"]),
+        headers=superuser_token_headers,
+        json={**AMOUNTS, "base_salary": "11000.00", "base_version_no": 1},
+    )
+    assert unrelated.status_code == 201, unrelated.text
+    for row in (calculated, confirmed):
+        db.refresh(row)
+        assert row.config_stale is False
+
     response = client.post(
         versions_url(created["id"]),
         headers=superuser_token_headers,
@@ -857,6 +895,7 @@ def test_display_only_metadata_does_not_mark_months_stale(
 ) -> None:
     company = create_company(db)
     created = create_composition(client, superuser_token_headers, company.id)
+    bind_composition_to_employee(db, company=company, comp_id=created["id"])
     month = create_payroll_month(
         db,
         company=company,
@@ -880,7 +919,7 @@ def test_display_only_metadata_does_not_mark_months_stale(
     assert month.config_stale_detail is None
 
 
-def test_active_state_toggle_marks_eligible_months_stale(
+def test_unreferenced_active_state_toggle_marks_nothing_stale(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
     company = create_company(db)
@@ -892,6 +931,8 @@ def test_active_state_toggle_marks_eligible_months_stale(
         status=PayrollMonthStatus.CONFIRMED,
     )
 
+    # Deactivation is only allowed without references, so no month can have
+    # used the composition; the reverse-dependency closure is empty.
     response = client.patch(
         composition_url(created["id"]),
         headers=superuser_token_headers,
@@ -899,10 +940,59 @@ def test_active_state_toggle_marks_eligible_months_stale(
     )
 
     assert response.status_code == 200, response.text
+    assert response.json()["is_active"] is False
     db.refresh(month)
-    assert month.config_stale is True
-    assert month.config_stale_detail is not None
-    assert month.config_stale_detail["entity_type"] == "compensation_composition"
+    assert month.config_stale is False
+    assert month.config_stale_detail is None
+
+
+def test_an_unchanged_amount_version_does_not_mark_months_stale(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    company = create_company(db)
+    created = create_composition(client, superuser_token_headers, company.id)
+    bind_composition_to_employee(db, company=company, comp_id=created["id"])
+    month = create_payroll_month(
+        db,
+        company=company,
+        month=current_payroll_month(),
+        status=PayrollMonthStatus.CALCULATED,
+    )
+
+    response = client.post(
+        versions_url(created["id"]),
+        headers=superuser_token_headers,
+        json={
+            **AMOUNTS,
+            "base_version_no": 1,
+            "change_note": "仅补充说明，金额未变",
+        },
+    )
+
+    assert response.status_code == 201, response.text
+    db.refresh(month)
+    assert month.config_stale is False
+    assert month.config_stale_detail is None
+
+
+def test_payroll_responses_are_not_cacheable(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    company = create_company(db)
+    created = create_composition(client, superuser_token_headers, company.id)
+
+    responses = (
+        client.get(
+            COMPOSITIONS_URL,
+            headers=superuser_token_headers,
+            params={"company_id": str(company.id)},
+        ),
+        client.get(composition_url(created["id"]), headers=superuser_token_headers),
+    )
+
+    for response in responses:
+        assert response.status_code == 200, response.text
+        assert response.headers["cache-control"] == "no-store"
 
 
 def test_concurrent_metadata_updates_with_the_same_revision_conflict(

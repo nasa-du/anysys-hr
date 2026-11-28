@@ -17,31 +17,22 @@ import {
 import { LoadingButton } from "@/components/ui/loading-button"
 import { Textarea } from "@/components/ui/textarea"
 import useCustomToast from "@/hooks/useCustomToast"
-import {
-  getErrorDetail,
-  getFieldErrors,
-  getRequestErrorMessage,
-} from "@/lib/api-error"
+import { getErrorDetail, getRequestErrorMessage } from "@/lib/api-error"
 import { CompositionAmountFields } from "./CompositionAmountFields"
 import {
   type CompositionFormValues,
   compositionFormSchema,
 } from "./composition-form-schema"
 import {
-  COMPOSITION_AMOUNT_KEYS,
-  type CompositionAmountKey,
-  centsToInput,
-  sumCents,
-  toCents,
-} from "./composition-money"
+  amountInputValue,
+  amountsPayload,
+  applyServerFieldErrors,
+  EMPTY_COMPOSITION_FORM_VALUES,
+} from "./composition-form-values"
+import { centsToInput, sumCents } from "./composition-money"
 import { invalidateCompositionQueries } from "./queries"
 
 const schema = compositionFormSchema(false)
-
-function amountValue(value: string): string {
-  const cents = toCents(value)
-  return cents === null ? "0.00" : centsToInput(cents)
-}
 
 function valuesFrom(composition: CompositionPublic): CompositionFormValues {
   const version = composition.current_version
@@ -50,33 +41,16 @@ function valuesFrom(composition: CompositionPublic): CompositionFormValues {
     comp_name: composition.comp_name,
     note: composition.note ?? "",
     change_note: "",
-    base_salary: amountValue(version.base_salary),
-    hightemp_subsidy: amountValue(version.hightemp_subsidy),
-    performance_salary: amountValue(version.performance_salary),
-    overtime_pay: amountValue(version.overtime_pay),
-    confidentiality_allowance: amountValue(version.confidentiality_allowance),
-    social_subsidy: amountValue(version.social_subsidy),
-    noncompete_subsidy: amountValue(version.noncompete_subsidy),
+    base_salary: amountInputValue(version.base_salary),
+    hightemp_subsidy: amountInputValue(version.hightemp_subsidy),
+    performance_salary: amountInputValue(version.performance_salary),
+    overtime_pay: amountInputValue(version.overtime_pay),
+    confidentiality_allowance: amountInputValue(
+      version.confidentiality_allowance,
+    ),
+    social_subsidy: amountInputValue(version.social_subsidy),
+    noncompete_subsidy: amountInputValue(version.noncompete_subsidy),
   }
-}
-
-function normalizeAmount(value: string): string {
-  const trimmed = value.trim()
-  return trimmed === "" ? "0.00" : trimmed
-}
-
-const EMPTY_VALUES: CompositionFormValues = {
-  comp_code: "",
-  comp_name: "",
-  note: "",
-  change_note: "",
-  base_salary: "0.00",
-  hightemp_subsidy: "0.00",
-  performance_salary: "0.00",
-  overtime_pay: "0.00",
-  confidentiality_allowance: "0.00",
-  social_subsidy: "0.00",
-  noncompete_subsidy: "0.00",
 }
 
 interface CompositionVersionFormProps {
@@ -98,24 +72,27 @@ export function CompositionVersionForm({
     resolver: zodResolver(schema),
     mode: "onBlur",
     criteriaMode: "all",
-    defaultValues: composition ? valuesFrom(composition) : EMPTY_VALUES,
+    defaultValues: composition
+      ? valuesFrom(composition)
+      : EMPTY_COMPOSITION_FORM_VALUES,
   })
 
   useEffect(() => {
-    if (open) form.reset(composition ? valuesFrom(composition) : EMPTY_VALUES)
+    if (open) {
+      form.reset(
+        composition ? valuesFrom(composition) : EMPTY_COMPOSITION_FORM_VALUES,
+      )
+    }
   }, [composition, form, open])
 
   const mutation = useMutation({
     mutationFn: async (data: CompositionFormValues) => {
       if (!composition) throw new Error("未选择薪资构成")
-      const amounts = Object.fromEntries(
-        COMPOSITION_AMOUNT_KEYS.map((key) => [key, normalizeAmount(data[key])]),
-      ) as Record<CompositionAmountKey, string>
       const response =
         await PayrollCompositionsService.createCompositionVersion({
           path: { comp_id: composition.id },
           body: {
-            ...amounts,
+            ...amountsPayload(data),
             total_package: centsToInput(sumCents(data)),
             base_version_no: composition.current_version.version_no,
             change_note:
@@ -137,15 +114,9 @@ export function CompositionVersionForm({
         invalidateCompositionQueries(queryClient)
         return
       }
-      const fieldErrors = getFieldErrors(error)
-      let mapped = 0
-      for (const [field, message] of Object.entries(fieldErrors)) {
-        if (field in form.getValues()) {
-          form.setError(field as keyof CompositionFormValues, { message })
-          mapped += 1
-        }
+      if (applyServerFieldErrors(form, error) === 0) {
+        showErrorToast(getRequestErrorMessage(error))
       }
-      if (mapped === 0) showErrorToast(getRequestErrorMessage(error))
     },
     onSettled: () => {
       invalidateCompositionQueries(queryClient)

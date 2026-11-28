@@ -1,3 +1,4 @@
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 import sentry_sdk
@@ -5,6 +6,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from starlette.middleware.cors import CORSMiddleware
+from starlette.requests import Request
+from starlette.responses import Response
 
 from app.api.main import api_router
 from app.core.config import settings
@@ -46,6 +49,19 @@ app.add_middleware(
 )
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
+
+
+@app.middleware("http")
+async def payroll_no_store(
+    request: Request,
+    call_next: Callable[[Request], Awaitable[Response]],
+) -> Response:
+    """Payroll responses carry employee pay data and must never be cached."""
+    response = await call_next(request)
+    if request.url.path.startswith(f"{settings.API_V1_STR}/payroll"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
 
 if not is_development:
 

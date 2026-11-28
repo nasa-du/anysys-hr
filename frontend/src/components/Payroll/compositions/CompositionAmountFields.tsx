@@ -19,17 +19,11 @@ import {
   toCents,
 } from "./composition-money"
 
-interface CompositionAmountFieldsProps {
-  /**
-   * The performance amount may also be entered as the target total minus the
-   * other six items; the live total remains the strong check either way.
-   */
-  allowDerivedPerformance?: boolean
-}
-
-export function CompositionAmountFields({
-  allowDerivedPerformance = true,
-}: CompositionAmountFieldsProps) {
+/**
+ * The performance amount may also be entered as the target total minus the
+ * other six items; the live total remains the strong check either way.
+ */
+export function CompositionAmountFields() {
   const form = useFormContext<CompositionFormValues>()
   const values = useWatch({ control: form.control }) as CompositionFormValues
   const [derivePerformance, setDerivePerformance] = useState(false)
@@ -64,35 +58,33 @@ export function CompositionAmountFields({
 
   return (
     <div className="space-y-4">
-      {allowDerivedPerformance && (
-        <div className="flex flex-col gap-3 rounded-md border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-medium">按合计倒算绩效</p>
-            <p className="text-xs text-muted-foreground">
-              绩效 = 目标合计 − 其余六项；保存时仍以七项之和为准。
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <StatusSwitch
-              checked={derivePerformance}
-              aria-label="按合计倒算绩效"
-              onCheckedChange={(checked) => {
-                setDerivePerformance(checked)
-                if (checked) setTargetTotal(centsToInput(totalCents))
-              }}
-            />
-            {derivePerformance && (
-              <Input
-                className="w-36"
-                inputMode="decimal"
-                aria-label="目标合计"
-                value={targetTotal}
-                onChange={(event) => setTargetTotal(event.target.value)}
-              />
-            )}
-          </div>
+      <div className="flex flex-col gap-3 rounded-md border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-medium">按合计倒算绩效</p>
+          <p className="text-xs text-muted-foreground">
+            绩效 = 目标合计 − 其余六项；保存时仍以七项之和为准。
+          </p>
         </div>
-      )}
+        <div className="flex items-center gap-3">
+          <StatusSwitch
+            checked={derivePerformance}
+            aria-label="按合计倒算绩效"
+            onCheckedChange={(checked) => {
+              setDerivePerformance(checked)
+              if (checked) setTargetTotal(centsToInput(totalCents))
+            }}
+          />
+          {derivePerformance && (
+            <Input
+              className="w-36"
+              inputMode="decimal"
+              aria-label="目标合计"
+              value={targetTotal}
+              onChange={(event) => setTargetTotal(event.target.value)}
+            />
+          )}
+        </div>
+      </div>
       {deriveError && (
         <p className="text-sm text-destructive" role="alert">
           {deriveError}

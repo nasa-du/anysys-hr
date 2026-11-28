@@ -89,7 +89,7 @@ export function CompositionWorkspace({ companyId }: { companyId: string }) {
     compositions.find((composition) => composition.id === selectedId) ?? null
 
   const versionsQuery = useQuery({
-    queryKey: compositionVersionsQueryKey(selected?.id ?? "none"),
+    queryKey: compositionVersionsQueryKey(companyId, selected?.id ?? "none"),
     queryFn: async () => {
       const response = await PayrollCompositionsService.readCompositionVersions(
         {

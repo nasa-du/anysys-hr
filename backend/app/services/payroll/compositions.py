@@ -26,6 +26,7 @@ from app.models import (
     get_datetime_utc,
 )
 from app.schemas_payroll.config import (
+    COMPOSITION_AMOUNT_KEYS,
     CompositionCreate,
     CompositionPositionPublic,
     CompositionPublic,
@@ -43,11 +44,9 @@ from app.services.common import (
     collect_blockers,
     paginate,
 )
+from app.services.companies import get_company_or_404
 from app.services.payroll import config_staleness, revisions
-from app.services.payroll.common import (
-    require_company,
-    user_display_name,
-)
+from app.services.payroll.common import user_display_name
 from app.services.payroll.errors import PayrollErrorCode
 
 NOT_FOUND_MESSAGE = "薪资构成不存在"
@@ -105,23 +104,19 @@ def _lock_composition(session: Session, comp_id: uuid.UUID) -> CompensationCompo
     return composition
 
 
-def _max_version_no(session: Session, comp_id: uuid.UUID) -> int:
-    version_no = session.exec(
-        select(func.max(CompensationCompositionVersion.version_no)).where(
-            CompensationCompositionVersion.comp_id == comp_id
+def _version_state(session: Session, comp_id: uuid.UUID) -> tuple[int, int]:
+    """Return the current version number and the total number of versions."""
+    version_no, version_count = session.exec(
+        select(
+            func.max(CompensationCompositionVersion.version_no),
+            func.count(),
         )
-    ).one()
-    if version_no is None:
-        raise DomainError(PayrollErrorCode.INVALID_REFERENCE, MISSING_VERSION_MESSAGE)
-    return version_no
-
-
-def _version_count(session: Session, comp_id: uuid.UUID) -> int:
-    return session.exec(
-        select(func.count())
         .select_from(CompensationCompositionVersion)
         .where(CompensationCompositionVersion.comp_id == comp_id)
     ).one()
+    if version_no is None:
+        raise DomainError(PayrollErrorCode.INVALID_REFERENCE, MISSING_VERSION_MESSAGE)
+    return version_no, version_count
 
 
 def _identity_snapshot(
@@ -287,7 +282,7 @@ def list_compositions(
     limit: int,
 ) -> CompositionsPublic:
     """List one company's compositions ordered by business code."""
-    require_company(session, company_id)
+    get_company_or_404(session, company_id)
     statement = select(CompensationComposition)
     count_statement = select(func.count()).select_from(CompensationComposition)
 
@@ -328,7 +323,7 @@ def create_composition(
     actor: User,
 ) -> CompositionPublic:
     """Create the identity, version 1, and revision 1 in one transaction."""
-    require_company(session, payload.company_id)
+    get_company_or_404(session, payload.company_id)
     existing = session.exec(
         select(CompensationComposition.id).where(
             CompensationComposition.company_id == payload.company_id,
@@ -419,8 +414,7 @@ def update_composition(
     composition.updated_at = get_datetime_utc()
     session.add(composition)
 
-    current_version_no = _max_version_no(session, composition.id)
-    version_count = _version_count(session, composition.id)
+    current_version_no, version_count = _version_state(session, composition.id)
     revisions.append_revision(
         session,
         entity_type=ENTITY_TYPE,
@@ -434,11 +428,10 @@ def update_composition(
         actor=actor,
     )
     if active_changed:
-        config_staleness.mark_config_stale(
+        config_staleness.mark_composition_months_stale(
             session,
             company_id=composition.company_id,
-            entity_type=ENTITY_TYPE,
-            entity_id=composition.id,
+            comp_id=composition.id,
         )
     session.commit()
     session.refresh(composition)
@@ -451,16 +444,17 @@ def list_versions(
     """List immutable amount versions newest first."""
     _get_composition_or_404(session, comp_id)
     filters = (CompensationCompositionVersion.comp_id == comp_id,)
-    count = session.exec(
-        select(func.count()).select_from(CompensationCompositionVersion).where(*filters)
-    ).one()
-    versions = session.exec(
+    versions, count = paginate(
+        session,
         select(CompensationCompositionVersion)
         .where(*filters)
-        .order_by(col(CompensationCompositionVersion.version_no).desc())
-        .offset(skip)
-        .limit(limit)
-    ).all()
+        .order_by(col(CompensationCompositionVersion.version_no).desc()),
+        select(func.count())
+        .select_from(CompensationCompositionVersion)
+        .where(*filters),
+        skip=skip,
+        limit=limit,
+    )
     return CompositionVersionsPublic(
         data=[CompositionVersionPublic.model_validate(version) for version in versions],
         count=count,
@@ -487,9 +481,20 @@ def create_version(
 ) -> CompositionVersionPublic:
     """Append version ``MAX(version_no) + 1`` guarded by ``base_version_no``."""
     composition = _lock_composition(session, comp_id)
-    current_version_no = _max_version_no(session, composition.id)
+    current_version_no, _ = _version_state(session, composition.id)
     if payload.base_version_no != current_version_no:
         raise _version_conflict()
+
+    current_version = session.exec(
+        select(CompensationCompositionVersion).where(
+            CompensationCompositionVersion.comp_id == composition.id,
+            CompensationCompositionVersion.version_no == current_version_no,
+        )
+    ).one()
+    value_changed = any(
+        getattr(payload, key) != getattr(current_version, key)
+        for key in COMPOSITION_AMOUNT_KEYS
+    )
 
     version = CompensationCompositionVersion(
         comp_id=composition.id,
@@ -507,12 +512,12 @@ def create_version(
         created_by_name=user_display_name(actor),
     )
     session.add(version)
-    config_staleness.mark_config_stale(
-        session,
-        company_id=composition.company_id,
-        entity_type=ENTITY_TYPE,
-        entity_id=composition.id,
-    )
+    if value_changed:
+        config_staleness.mark_composition_months_stale(
+            session,
+            company_id=composition.company_id,
+            comp_id=composition.id,
+        )
     try:
         session.commit()
     except IntegrityError:

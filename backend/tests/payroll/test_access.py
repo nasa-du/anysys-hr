@@ -8,9 +8,13 @@ def test_payroll_access_is_the_logged_in_user_dependency() -> None:
     assert payroll_access is get_current_user
 
 
-def test_this_ticket_adds_no_payroll_business_endpoint() -> None:
-    payroll_paths = [
+def test_formula_slice_exposes_only_its_three_endpoints() -> None:
+    payroll_paths = {
         path for path in app.openapi()["paths"] if path.startswith("/api/v1/payroll")
-    ]
+    }
 
-    assert payroll_paths == []
+    assert payroll_paths == {
+        "/api/v1/payroll/formulas/catalog",
+        "/api/v1/payroll/formulas/validate",
+        "/api/v1/payroll/formulas/trial",
+    }

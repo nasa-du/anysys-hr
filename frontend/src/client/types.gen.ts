@@ -944,6 +944,50 @@ export type AttendanceRuleUpdate = {
 };
 
 /**
+ * AttendanceSourcePublic
+ */
+export type AttendanceSourcePublic = {
+    /**
+     * Schema Version
+     */
+    schema_version?: number;
+    /**
+     * Attendance Month Id
+     */
+    attendance_month_id: string;
+    /**
+     * Attendance Snapshot Id
+     */
+    attendance_snapshot_id: string;
+    /**
+     * Attendance Snapshot Version
+     */
+    attendance_snapshot_version: number;
+    /**
+     * Attendance Calc Run Id
+     */
+    attendance_calc_run_id: string;
+    /**
+     * Calc Version
+     */
+    calc_version: string;
+    /**
+     * Rules Version
+     */
+    rules_version: string;
+    /**
+     * Locked At
+     */
+    locked_at: string;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: string;
+    };
+};
+
+/**
  * Blocker
  *
  * A reference that prevents a delete or deactivate operation.
@@ -2122,6 +2166,28 @@ export type ErrorResponse = {
 };
 
 /**
+ * FormulaCatalogPublic
+ */
+export type FormulaCatalogPublic = {
+    /**
+     * Engine Version
+     */
+    engine_version: string;
+    /**
+     * Functions
+     */
+    functions: Array<FormulaFunctionPublic>;
+    /**
+     * Numeric Parameters
+     */
+    numeric_parameters: Array<FormulaParameterPublic>;
+    /**
+     * Fields
+     */
+    fields: Array<FormulaFieldPublic>;
+};
+
+/**
  * FormulaErrorPublic
  *
  * A formula detail error, carried only inside ``formula_errors[]``.
@@ -2149,6 +2215,301 @@ export type FormulaErrorPublic = {
     params?: {
         [key: string]: unknown;
     } | null;
+};
+
+/**
+ * FormulaFieldPublic
+ */
+export type FormulaFieldPublic = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Label
+     */
+    label: string;
+    category: SalaryFieldCategory;
+    calc_mode: SalaryFieldCalcMode;
+    /**
+     * Source Key
+     */
+    source_key: string | null;
+    /**
+     * Default Formula
+     */
+    default_formula: string | null;
+    /**
+     * Fixed Value
+     */
+    fixed_value: string | null;
+    /**
+     * Display Order
+     */
+    display_order: number;
+    /**
+     * Visible
+     */
+    visible: boolean;
+    /**
+     * Is System
+     */
+    is_system: boolean;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Format
+     */
+    format: 'money' | 'days' | 'hours' | 'number';
+};
+
+/**
+ * FormulaFunctionPublic
+ */
+export type FormulaFunctionPublic = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Min Args
+     */
+    min_args: number;
+    /**
+     * Max Args
+     */
+    max_args: number | null;
+    /**
+     * Description
+     */
+    description: string;
+};
+
+/**
+ * FormulaParameterPublic
+ */
+export type FormulaParameterPublic = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Kind
+     */
+    kind: 'workday' | 'global';
+};
+
+/**
+ * FormulaTrialFieldPublic
+ */
+export type FormulaTrialFieldPublic = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Label
+     */
+    label: string;
+    category: SalaryFieldCategory;
+    calc_mode: SalaryFieldCalcMode;
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Source Key
+     */
+    source_key: string | null;
+    /**
+     * Formula
+     */
+    formula: string | null;
+    /**
+     * Value
+     */
+    value: string | null;
+    /**
+     * Format
+     */
+    format: 'money' | 'days' | 'hours' | 'number';
+};
+
+/**
+ * FormulaTrialPublic
+ */
+export type FormulaTrialPublic = {
+    /**
+     * Mode
+     */
+    mode: 'employee' | 'synthetic';
+    /**
+     * Sample Label
+     */
+    sample_label?: string | null;
+    /**
+     * Engine Version
+     */
+    engine_version: string;
+    /**
+     * Fields
+     */
+    fields?: Array<FormulaTrialFieldPublic>;
+    /**
+     * Formula Errors
+     */
+    formula_errors?: Array<FormulaErrorPublic>;
+    /**
+     * Violations
+     */
+    violations?: Array<FormulaTrialViolationPublic>;
+    /**
+     * Warnings
+     */
+    warnings?: Array<FormulaWarningPublic>;
+    attendance_source?: AttendanceSourcePublic | null;
+};
+
+/**
+ * FormulaTrialRequest
+ */
+export type FormulaTrialRequest = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Employee Id
+     *
+     * 留空时使用合成样例
+     */
+    employee_id?: string | null;
+    /**
+     * Calc Scheme Id
+     *
+     * 试算时使用的计算方案；留空使用岗位装配方案
+     */
+    calc_scheme_id?: string | null;
+    /**
+     * Field Key
+     *
+     * 试算字段
+     */
+    field_key?: string | null;
+    /**
+     * Formula
+     *
+     * 草稿公式；留空使用生效公式
+     */
+    formula?: string | null;
+    /**
+     * Sample
+     *
+     * 强制使用合成样例并忽略员工
+     */
+    sample?: boolean;
+};
+
+/**
+ * FormulaTrialViolationPublic
+ */
+export type FormulaTrialViolationPublic = {
+    /**
+     * Check
+     */
+    check: string;
+    /**
+     * Expected
+     */
+    expected: string;
+    /**
+     * Actual
+     */
+    actual: string;
+};
+
+/**
+ * FormulaValidateRequest
+ */
+export type FormulaValidateRequest = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Formula
+     */
+    formula: string;
+    /**
+     * Calc Scheme Id
+     */
+    calc_scheme_id?: string | null;
+};
+
+/**
+ * FormulaValidationPublic
+ */
+export type FormulaValidationPublic = {
+    /**
+     * Valid
+     */
+    valid: boolean;
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Normalized Formula
+     */
+    normalized_formula?: string | null;
+    /**
+     * Dependencies
+     */
+    dependencies?: Array<string>;
+    /**
+     * Topological Order
+     */
+    topological_order?: Array<string>;
+    /**
+     * Formula Errors
+     */
+    formula_errors?: Array<FormulaErrorPublic>;
+    /**
+     * Warnings
+     */
+    warnings?: Array<FormulaWarningPublic>;
+};
+
+/**
+ * FormulaWarningPublic
+ */
+export type FormulaWarningPublic = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Field Key
+     */
+    field_key?: string | null;
+    /**
+     * Field Keys
+     */
+    field_keys?: Array<string>;
 };
 
 /**
@@ -4384,6 +4745,16 @@ export type RulesSnapshot = {
      */
     holidays: Array<HolidaySnapshot>;
 };
+
+/**
+ * SalaryFieldCalcMode
+ */
+export type SalaryFieldCalcMode = 'plan' | 'import' | 'formula' | 'fixed';
+
+/**
+ * SalaryFieldCategory
+ */
+export type SalaryFieldCategory = 'earning' | 'addon' | 'deduction' | 'total' | 'reference';
 
 /**
  * SchedulePlanConflict
@@ -9518,6 +9889,110 @@ export type attendanceExportsExportDetailCsvResponses = {
 };
 
 export type attendanceExportsExportDetailCsvResponse = attendanceExportsExportDetailCsvResponses[keyof attendanceExportsExportDetailCsvResponses];
+
+export type payrollFormulasReadFormulaCatalogData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/formulas/catalog';
+};
+
+export type payrollFormulasReadFormulaCatalogErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollFormulasReadFormulaCatalogError = payrollFormulasReadFormulaCatalogErrors[keyof payrollFormulasReadFormulaCatalogErrors];
+
+export type payrollFormulasReadFormulaCatalogResponses = {
+    /**
+     * Successful Response
+     */
+    200: FormulaCatalogPublic;
+};
+
+export type payrollFormulasReadFormulaCatalogResponse = payrollFormulasReadFormulaCatalogResponses[keyof payrollFormulasReadFormulaCatalogResponses];
+
+export type payrollFormulasValidateFormulaData = {
+    body: FormulaValidateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payroll/formulas/validate';
+};
+
+export type payrollFormulasValidateFormulaErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollFormulasValidateFormulaError = payrollFormulasValidateFormulaErrors[keyof payrollFormulasValidateFormulaErrors];
+
+export type payrollFormulasValidateFormulaResponses = {
+    /**
+     * Successful Response
+     */
+    200: FormulaValidationPublic;
+};
+
+export type payrollFormulasValidateFormulaResponse = payrollFormulasValidateFormulaResponses[keyof payrollFormulasValidateFormulaResponses];
+
+export type payrollFormulasTrialFormulaData = {
+    body: FormulaTrialRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payroll/formulas/trial';
+};
+
+export type payrollFormulasTrialFormulaErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollFormulasTrialFormulaError = payrollFormulasTrialFormulaErrors[keyof payrollFormulasTrialFormulaErrors];
+
+export type payrollFormulasTrialFormulaResponses = {
+    /**
+     * Successful Response
+     */
+    200: FormulaTrialPublic;
+};
+
+export type payrollFormulasTrialFormulaResponse = payrollFormulasTrialFormulaResponses[keyof payrollFormulasTrialFormulaResponses];
 
 export type utilsTestEmailData = {
     body?: never;

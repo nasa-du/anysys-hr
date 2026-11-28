@@ -7186,6 +7186,169 @@
         }
       }
     },
+    "/api/v1/payroll/formulas/catalog": {
+      "get": {
+        "tags": ["payroll-formulas"],
+        "summary": "Read Formula Catalog",
+        "description": "Return the engine version, function whitelist, parameters, and fields.",
+        "operationId": "payroll-formulas-read_formula_catalog",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormulaCatalogPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/formulas/validate": {
+      "post": {
+        "tags": ["payroll-formulas"],
+        "summary": "Validate Formula",
+        "description": "Validate a draft formula without writing anything.",
+        "operationId": "payroll-formulas-validate_formula",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormulaValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormulaValidationPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      }
+    },
+    "/api/v1/payroll/formulas/trial": {
+      "post": {
+        "tags": ["payroll-formulas"],
+        "summary": "Trial Formula",
+        "description": "Evaluate a field graph against an employee/month or the synthetic sample.",
+        "operationId": "payroll-formulas-trial_formula",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FormulaTrialRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FormulaTrialPublic" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      }
+    },
     "/api/v1/utils/test-email/": {
       "post": {
         "tags": ["utils"],
@@ -8431,6 +8594,58 @@
         "type": "object",
         "title": "AttendanceRuleUpdate",
         "description": "Company default rule update; omitted fields keep their current value."
+      },
+      "AttendanceSourcePublic": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "title": "Schema Version",
+            "default": 1
+          },
+          "attendance_month_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attendance Month Id"
+          },
+          "attendance_snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attendance Snapshot Id"
+          },
+          "attendance_snapshot_version": {
+            "type": "integer",
+            "title": "Attendance Snapshot Version"
+          },
+          "attendance_calc_run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attendance Calc Run Id"
+          },
+          "calc_version": { "type": "string", "title": "Calc Version" },
+          "rules_version": { "type": "string", "title": "Rules Version" },
+          "locked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Locked At"
+          },
+          "values": {
+            "additionalProperties": { "type": "string" },
+            "type": "object",
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attendance_month_id",
+          "attendance_snapshot_id",
+          "attendance_snapshot_version",
+          "attendance_calc_run_id",
+          "calc_version",
+          "rules_version",
+          "locked_at",
+          "values"
+        ],
+        "title": "AttendanceSourcePublic"
       },
       "Blocker": {
         "properties": {
@@ -9912,6 +10127,34 @@
         "required": ["detail"],
         "title": "ErrorResponse"
       },
+      "FormulaCatalogPublic": {
+        "properties": {
+          "engine_version": { "type": "string", "title": "Engine Version" },
+          "functions": {
+            "items": { "$ref": "#/components/schemas/FormulaFunctionPublic" },
+            "type": "array",
+            "title": "Functions"
+          },
+          "numeric_parameters": {
+            "items": { "$ref": "#/components/schemas/FormulaParameterPublic" },
+            "type": "array",
+            "title": "Numeric Parameters"
+          },
+          "fields": {
+            "items": { "$ref": "#/components/schemas/FormulaFieldPublic" },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "engine_version",
+          "functions",
+          "numeric_parameters",
+          "fields"
+        ],
+        "title": "FormulaCatalogPublic"
+      },
       "FormulaErrorPublic": {
         "properties": {
           "code": { "type": "string", "title": "Code" },
@@ -9936,6 +10179,299 @@
         "required": ["code", "message"],
         "title": "FormulaErrorPublic",
         "description": "A formula detail error, carried only inside ``formula_errors[]``."
+      },
+      "FormulaFieldPublic": {
+        "properties": {
+          "field_key": { "type": "string", "title": "Field Key" },
+          "label": { "type": "string", "title": "Label" },
+          "category": { "$ref": "#/components/schemas/SalaryFieldCategory" },
+          "calc_mode": { "$ref": "#/components/schemas/SalaryFieldCalcMode" },
+          "source_key": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Source Key"
+          },
+          "default_formula": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Default Formula"
+          },
+          "fixed_value": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Fixed Value"
+          },
+          "display_order": { "type": "integer", "title": "Display Order" },
+          "visible": { "type": "boolean", "title": "Visible" },
+          "is_system": { "type": "boolean", "title": "Is System" },
+          "is_active": { "type": "boolean", "title": "Is Active" },
+          "format": {
+            "type": "string",
+            "enum": ["money", "days", "hours", "number"],
+            "title": "Format"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_key",
+          "label",
+          "category",
+          "calc_mode",
+          "source_key",
+          "default_formula",
+          "fixed_value",
+          "display_order",
+          "visible",
+          "is_system",
+          "is_active",
+          "format"
+        ],
+        "title": "FormulaFieldPublic"
+      },
+      "FormulaFunctionPublic": {
+        "properties": {
+          "name": { "type": "string", "title": "Name" },
+          "min_args": { "type": "integer", "title": "Min Args" },
+          "max_args": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Max Args"
+          },
+          "description": { "type": "string", "title": "Description" }
+        },
+        "type": "object",
+        "required": ["name", "min_args", "max_args", "description"],
+        "title": "FormulaFunctionPublic"
+      },
+      "FormulaParameterPublic": {
+        "properties": {
+          "key": { "type": "string", "title": "Key" },
+          "label": { "type": "string", "title": "Label" },
+          "kind": {
+            "type": "string",
+            "enum": ["workday", "global"],
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": ["key", "label", "kind"],
+        "title": "FormulaParameterPublic"
+      },
+      "FormulaTrialFieldPublic": {
+        "properties": {
+          "field_key": { "type": "string", "title": "Field Key" },
+          "label": { "type": "string", "title": "Label" },
+          "category": { "$ref": "#/components/schemas/SalaryFieldCategory" },
+          "calc_mode": { "$ref": "#/components/schemas/SalaryFieldCalcMode" },
+          "source": { "type": "string", "title": "Source" },
+          "source_key": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Source Key"
+          },
+          "formula": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Formula"
+          },
+          "value": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Value"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["money", "days", "hours", "number"],
+            "title": "Format"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_key",
+          "label",
+          "category",
+          "calc_mode",
+          "source",
+          "source_key",
+          "formula",
+          "value",
+          "format"
+        ],
+        "title": "FormulaTrialFieldPublic"
+      },
+      "FormulaTrialPublic": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["employee", "synthetic"],
+            "title": "Mode"
+          },
+          "sample_label": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Sample Label"
+          },
+          "engine_version": { "type": "string", "title": "Engine Version" },
+          "fields": {
+            "items": { "$ref": "#/components/schemas/FormulaTrialFieldPublic" },
+            "type": "array",
+            "title": "Fields"
+          },
+          "formula_errors": {
+            "items": { "$ref": "#/components/schemas/FormulaErrorPublic" },
+            "type": "array",
+            "title": "Formula Errors"
+          },
+          "violations": {
+            "items": {
+              "$ref": "#/components/schemas/FormulaTrialViolationPublic"
+            },
+            "type": "array",
+            "title": "Violations"
+          },
+          "warnings": {
+            "items": { "$ref": "#/components/schemas/FormulaWarningPublic" },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "attendance_source": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/AttendanceSourcePublic" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "type": "object",
+        "required": ["mode", "engine_version"],
+        "title": "FormulaTrialPublic"
+      },
+      "FormulaTrialRequest": {
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Company Id"
+          },
+          "month": {
+            "type": "string",
+            "title": "Month",
+            "examples": ["2026-09"]
+          },
+          "employee_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Employee Id",
+            "description": "留空时使用合成样例"
+          },
+          "calc_scheme_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Calc Scheme Id",
+            "description": "试算时使用的计算方案；留空使用岗位装配方案"
+          },
+          "field_key": {
+            "anyOf": [
+              { "type": "string", "maxLength": 64, "minLength": 1 },
+              { "type": "null" }
+            ],
+            "title": "Field Key",
+            "description": "试算字段"
+          },
+          "formula": {
+            "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }],
+            "title": "Formula",
+            "description": "草稿公式；留空使用生效公式"
+          },
+          "sample": {
+            "type": "boolean",
+            "title": "Sample",
+            "description": "强制使用合成样例并忽略员工",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["company_id", "month"],
+        "title": "FormulaTrialRequest"
+      },
+      "FormulaTrialViolationPublic": {
+        "properties": {
+          "check": { "type": "string", "title": "Check" },
+          "expected": { "type": "string", "title": "Expected" },
+          "actual": { "type": "string", "title": "Actual" }
+        },
+        "type": "object",
+        "required": ["check", "expected", "actual"],
+        "title": "FormulaTrialViolationPublic"
+      },
+      "FormulaValidateRequest": {
+        "properties": {
+          "field_key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Field Key"
+          },
+          "formula": { "type": "string", "minLength": 1, "title": "Formula" },
+          "calc_scheme_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Calc Scheme Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["field_key", "formula"],
+        "title": "FormulaValidateRequest"
+      },
+      "FormulaValidationPublic": {
+        "properties": {
+          "valid": { "type": "boolean", "title": "Valid" },
+          "field_key": { "type": "string", "title": "Field Key" },
+          "normalized_formula": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Normalized Formula"
+          },
+          "dependencies": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Dependencies"
+          },
+          "topological_order": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Topological Order"
+          },
+          "formula_errors": {
+            "items": { "$ref": "#/components/schemas/FormulaErrorPublic" },
+            "type": "array",
+            "title": "Formula Errors"
+          },
+          "warnings": {
+            "items": { "$ref": "#/components/schemas/FormulaWarningPublic" },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": ["valid", "field_key"],
+        "title": "FormulaValidationPublic"
+      },
+      "FormulaWarningPublic": {
+        "properties": {
+          "code": { "type": "string", "title": "Code" },
+          "message": { "type": "string", "title": "Message" },
+          "field_key": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Field Key"
+          },
+          "field_keys": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Field Keys"
+          }
+        },
+        "type": "object",
+        "required": ["code", "message"],
+        "title": "FormulaWarningPublic"
       },
       "Gender": {
         "type": "string",
@@ -12444,6 +12980,16 @@
         "type": "object",
         "required": ["company_rule", "plan_overrides", "holidays"],
         "title": "RulesSnapshot"
+      },
+      "SalaryFieldCalcMode": {
+        "type": "string",
+        "enum": ["plan", "import", "formula", "fixed"],
+        "title": "SalaryFieldCalcMode"
+      },
+      "SalaryFieldCategory": {
+        "type": "string",
+        "enum": ["earning", "addon", "deduction", "total", "reference"],
+        "title": "SalaryFieldCategory"
       },
       "SchedulePlanConflict": {
         "properties": {

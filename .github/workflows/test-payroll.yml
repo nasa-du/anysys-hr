@@ -10,8 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  # Phase 0 runs the approved fixture schemas. Case evaluation, the security
-  # corpus execution, API smokes, and formula coverage gates land with F1.
+  # F1 runs the 17 golden cases, the 18-case security corpus, the pure-engine
+  # suites, and the three formula endpoints through the production path, with
+  # the formula coverage gate from spec sections 18.5 and 20. The three
+  # calculate API smokes arrive with the C1 calculation kernel.
   test-payroll-golden:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -34,13 +36,21 @@ jobs:
       - name: Create test database
         run: uv run bash scripts/create-test-db.sh
         working-directory: backend
-      - name: Validate golden, security, schema, and error fixtures
-        run: >-
-          uv run pytest
-          tests/payroll/test_golden_cases_schema.py
-          tests/payroll/test_schemas.py
-          tests/payroll/test_error_model.py
-          tests/payroll/test_access.py
+      - name: Run golden, security, engine, and formula API gates with coverage
+        run: |
+          uv run coverage run -m pytest \
+            tests/payroll/test_golden_cases_schema.py \
+            tests/payroll/test_golden_cases.py \
+            tests/payroll/test_formula_security.py \
+            tests/payroll/test_formula_engine.py \
+            tests/payroll/test_formula_dependencies.py \
+            tests/payroll/test_formula_validation.py \
+            tests/payroll/test_formula_purity.py \
+            tests/payroll/test_formula_api.py \
+            tests/payroll/test_schemas.py \
+            tests/payroll/test_error_model.py \
+            tests/payroll/test_access.py
+          uv run coverage report --fail-under=95 --include='app/services/payroll/formula/*'
         working-directory: backend
       - run: docker compose down -v --remove-orphans
 
@@ -78,9 +88,9 @@ jobs:
         working-directory: backend
       - run: docker compose down -v --remove-orphans
 
-  # Phase 0 covers the foundation paths (defaults seed and the worker queue
-  # count). Calculation, list, summary, cost, and export budgets land with
-  # their slices per spec section 20.
+  # Foundation paths plus the F1 500-employee x 40-field formula budget.
+  # Calculation, list, summary, cost, and export budgets land with their
+  # slices per spec section 20.
   test-payroll-performance:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -103,10 +113,11 @@ jobs:
       - name: Create test database
         run: uv run bash scripts/create-test-db.sh
         working-directory: backend
-      - name: Run payroll foundation performance smoke
+      - name: Run payroll foundation and formula performance smokes
         run: >-
           uv run pytest
           tests/payroll/test_performance_smoke.py
+          tests/payroll/test_formula_performance.py
           -m performance
         working-directory: backend
       - run: docker compose down -v --remove-orphans

@@ -7349,6 +7349,603 @@
         "security": [{ "OAuth2PasswordBearer": [] }]
       }
     },
+    "/api/v1/payroll/compositions/": {
+      "get": {
+        "tags": ["payroll-compositions"],
+        "summary": "Read Compositions",
+        "description": "List the company's compositions ordered by code.",
+        "operationId": "payroll-compositions-read_compositions",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "maxLength": 100 },
+                { "type": "null" }
+              ],
+              "title": "Keyword"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+              "title": "Is Active"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompositionsPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "post": {
+        "tags": ["payroll-compositions"],
+        "summary": "Create Composition",
+        "description": "Create the identity, immutable version 1, and revision 1 atomically.",
+        "operationId": "payroll-compositions-create_composition",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CompositionCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompositionPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/compositions/{comp_id}": {
+      "get": {
+        "tags": ["payroll-compositions"],
+        "summary": "Read Composition",
+        "description": "Get one composition with its current version and usage positions.",
+        "operationId": "payroll-compositions-read_composition",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "comp_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Comp Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompositionPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "patch": {
+        "tags": ["payroll-compositions"],
+        "summary": "Update Composition",
+        "description": "Update identity metadata; amounts require a new version.",
+        "operationId": "payroll-compositions-update_composition",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "comp_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Comp Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CompositionUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompositionPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/compositions/{comp_id}/versions": {
+      "post": {
+        "tags": ["payroll-compositions"],
+        "summary": "Create Composition Version",
+        "description": "Append an immutable amount version guarded by the current version.",
+        "operationId": "payroll-compositions-create_composition_version",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "comp_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Comp Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompositionVersionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompositionVersionPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/compositions/{comp_id}/versions/": {
+      "get": {
+        "tags": ["payroll-compositions"],
+        "summary": "Read Composition Versions",
+        "description": "List the composition's amount versions newest first.",
+        "operationId": "payroll-compositions-read_composition_versions",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "comp_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Comp Id" }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompositionVersionsPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/compositions/{comp_id}/versions/{version_id}": {
+      "get": {
+        "tags": ["payroll-compositions"],
+        "summary": "Read Composition Version",
+        "description": "Get one immutable amount version by id.",
+        "operationId": "payroll-compositions-read_composition_version",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "comp_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Comp Id" }
+          },
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Version Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompositionVersionPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/compositions/{comp_id}/revisions/": {
+      "get": {
+        "tags": ["payroll-compositions"],
+        "summary": "Read Composition Revisions",
+        "description": "List the composition's identity revisions newest first.",
+        "operationId": "payroll-compositions-read_composition_revisions",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "comp_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Comp Id" }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionsPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/compositions/{comp_id}/revisions/{revision_id}": {
+      "get": {
+        "tags": ["payroll-compositions"],
+        "summary": "Read Composition Revision",
+        "description": "Get one identity revision by id.",
+        "operationId": "payroll-compositions-read_composition_revision",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "comp_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Comp Id" }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
     "/api/v1/utils/test-email/": {
       "post": {
         "tags": ["utils"],
@@ -9033,6 +9630,504 @@
         "type": "object",
         "title": "CompanyUpdate"
       },
+      "CompositionCreate": {
+        "properties": {
+          "base_salary": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Base Salary"
+          },
+          "hightemp_subsidy": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Hightemp Subsidy"
+          },
+          "performance_salary": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Performance Salary"
+          },
+          "overtime_pay": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Overtime Pay"
+          },
+          "confidentiality_allowance": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Confidentiality Allowance"
+          },
+          "social_subsidy": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Social Subsidy"
+          },
+          "noncompete_subsidy": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Noncompete Subsidy"
+          },
+          "total_package": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              { "type": "null" }
+            ],
+            "title": "Total Package"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Company Id"
+          },
+          "comp_code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[A-Z0-9_-]{1,32}$",
+            "title": "Comp Code"
+          },
+          "comp_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Comp Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          },
+          "note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_salary",
+          "hightemp_subsidy",
+          "performance_salary",
+          "overtime_pay",
+          "confidentiality_allowance",
+          "social_subsidy",
+          "noncompete_subsidy",
+          "company_id",
+          "comp_code",
+          "comp_name"
+        ],
+        "title": "CompositionCreate",
+        "description": "Identity plus version 1, created atomically."
+      },
+      "CompositionPositionPublic": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "position_code": { "type": "string", "title": "Position Code" },
+          "position_name": { "type": "string", "title": "Position Name" },
+          "is_active": { "type": "boolean", "title": "Is Active" }
+        },
+        "type": "object",
+        "required": ["id", "position_code", "position_name", "is_active"],
+        "title": "CompositionPositionPublic"
+      },
+      "CompositionPublic": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Company Id"
+          },
+          "comp_code": { "type": "string", "title": "Comp Code" },
+          "comp_name": { "type": "string", "title": "Comp Name" },
+          "is_active": { "type": "boolean", "title": "Is Active" },
+          "note": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "revision_no": { "type": "integer", "title": "Revision No" },
+          "version_count": { "type": "integer", "title": "Version Count" },
+          "position_count": { "type": "integer", "title": "Position Count" },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/CompositionPositionPublic"
+            },
+            "type": "array",
+            "title": "Positions"
+          },
+          "current_version": {
+            "$ref": "#/components/schemas/CompositionVersionPublic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "company_id",
+          "comp_code",
+          "comp_name",
+          "is_active",
+          "created_at",
+          "updated_at",
+          "revision_no",
+          "version_count",
+          "position_count",
+          "positions",
+          "current_version"
+        ],
+        "title": "CompositionPublic"
+      },
+      "CompositionUpdate": {
+        "properties": {
+          "comp_name": {
+            "anyOf": [
+              { "type": "string", "maxLength": 100, "minLength": 1 },
+              { "type": "null" }
+            ],
+            "title": "Comp Name"
+          },
+          "note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Note"
+          },
+          "is_active": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Is Active"
+          },
+          "base_revision_no": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Base Revision No"
+          },
+          "change_note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Change Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["base_revision_no"],
+        "title": "CompositionUpdate",
+        "description": "Metadata only; amount edits append an immutable version instead."
+      },
+      "CompositionVersionCreate": {
+        "properties": {
+          "base_salary": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Base Salary"
+          },
+          "hightemp_subsidy": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Hightemp Subsidy"
+          },
+          "performance_salary": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Performance Salary"
+          },
+          "overtime_pay": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Overtime Pay"
+          },
+          "confidentiality_allowance": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Confidentiality Allowance"
+          },
+          "social_subsidy": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Social Subsidy"
+          },
+          "noncompete_subsidy": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Noncompete Subsidy"
+          },
+          "total_package": {
+            "anyOf": [
+              { "type": "number", "maximum": 999999999999.99, "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              { "type": "null" }
+            ],
+            "title": "Total Package"
+          },
+          "base_version_no": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Base Version No"
+          },
+          "change_note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Change Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_salary",
+          "hightemp_subsidy",
+          "performance_salary",
+          "overtime_pay",
+          "confidentiality_allowance",
+          "social_subsidy",
+          "noncompete_subsidy",
+          "base_version_no"
+        ],
+        "title": "CompositionVersionCreate",
+        "description": "One new immutable amount version guarded by the current version number."
+      },
+      "CompositionVersionPublic": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "comp_id": { "type": "string", "format": "uuid", "title": "Comp Id" },
+          "version_no": { "type": "integer", "title": "Version No" },
+          "base_salary": { "type": "string", "title": "Base Salary" },
+          "hightemp_subsidy": { "type": "string", "title": "Hightemp Subsidy" },
+          "performance_salary": {
+            "type": "string",
+            "title": "Performance Salary"
+          },
+          "overtime_pay": { "type": "string", "title": "Overtime Pay" },
+          "confidentiality_allowance": {
+            "type": "string",
+            "title": "Confidentiality Allowance"
+          },
+          "social_subsidy": { "type": "string", "title": "Social Subsidy" },
+          "noncompete_subsidy": {
+            "type": "string",
+            "title": "Noncompete Subsidy"
+          },
+          "total_package": { "type": "string", "title": "Total Package" },
+          "change_note": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Change Note"
+          },
+          "created_by": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Created By"
+          },
+          "created_by_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Created By Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "comp_id",
+          "version_no",
+          "base_salary",
+          "hightemp_subsidy",
+          "performance_salary",
+          "overtime_pay",
+          "confidentiality_allowance",
+          "social_subsidy",
+          "noncompete_subsidy",
+          "total_package",
+          "created_at"
+        ],
+        "title": "CompositionVersionPublic"
+      },
+      "CompositionVersionsPublic": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CompositionVersionPublic"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": { "type": "integer", "title": "Count" }
+        },
+        "type": "object",
+        "required": ["data", "count"],
+        "title": "CompositionVersionsPublic"
+      },
+      "CompositionsPublic": {
+        "properties": {
+          "data": {
+            "items": { "$ref": "#/components/schemas/CompositionPublic" },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": { "type": "integer", "title": "Count" }
+        },
+        "type": "object",
+        "required": ["data", "count"],
+        "title": "CompositionsPublic"
+      },
+      "ConfigRevisionPublic": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "entity_type": {
+            "$ref": "#/components/schemas/PayrollConfigEntityType"
+          },
+          "entity_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entity Id"
+          },
+          "version_no": { "type": "integer", "title": "Version No" },
+          "snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Snapshot"
+          },
+          "change_note": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Change Note"
+          },
+          "changed_by": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Changed By"
+          },
+          "changed_by_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Changed By Name"
+          },
+          "changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Changed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "entity_type",
+          "entity_id",
+          "version_no",
+          "snapshot",
+          "changed_at"
+        ],
+        "title": "ConfigRevisionPublic"
+      },
+      "ConfigRevisionsPublic": {
+        "properties": {
+          "data": {
+            "items": { "$ref": "#/components/schemas/ConfigRevisionPublic" },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": { "type": "integer", "title": "Count" }
+        },
+        "type": "object",
+        "required": ["data", "count"],
+        "title": "ConfigRevisionsPublic"
+      },
       "ConsistencyViolationPublic": {
         "properties": {
           "employee_id": {
@@ -10355,7 +11450,7 @@
               { "type": "null" }
             ],
             "title": "Employee Id",
-            "description": "留空时使用合成样例"
+            "description": "\u7559\u7a7a\u65f6\u4f7f\u7528\u5408\u6210\u6837\u4f8b"
           },
           "calc_scheme_id": {
             "anyOf": [
@@ -10363,7 +11458,7 @@
               { "type": "null" }
             ],
             "title": "Calc Scheme Id",
-            "description": "试算时使用的计算方案；留空使用岗位装配方案"
+            "description": "\u8bd5\u7b97\u65f6\u4f7f\u7528\u7684\u8ba1\u7b97\u65b9\u6848\uff1b\u7559\u7a7a\u4f7f\u7528\u5c97\u4f4d\u88c5\u914d\u65b9\u6848"
           },
           "field_key": {
             "anyOf": [
@@ -10371,17 +11466,17 @@
               { "type": "null" }
             ],
             "title": "Field Key",
-            "description": "试算字段"
+            "description": "\u8bd5\u7b97\u5b57\u6bb5"
           },
           "formula": {
             "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }],
             "title": "Formula",
-            "description": "草稿公式；留空使用生效公式"
+            "description": "\u8349\u7a3f\u516c\u5f0f\uff1b\u7559\u7a7a\u4f7f\u7528\u751f\u6548\u516c\u5f0f"
           },
           "sample": {
             "type": "boolean",
             "title": "Sample",
-            "description": "强制使用合成样例并忽略员工",
+            "description": "\u5f3a\u5236\u4f7f\u7528\u5408\u6210\u6837\u4f8b\u5e76\u5ffd\u7565\u5458\u5de5",
             "default": false
           }
         },
@@ -11604,6 +12699,18 @@
           "created_at"
         ],
         "title": "OaTripPublic"
+      },
+      "PayrollConfigEntityType": {
+        "type": "string",
+        "enum": [
+          "compensation_composition",
+          "calc_scheme",
+          "workday_param",
+          "salary_field_def",
+          "payroll_global_param",
+          "position_payroll_config"
+        ],
+        "title": "PayrollConfigEntityType"
       },
       "PersonnelSyncPreview": {
         "properties": {

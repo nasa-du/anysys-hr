@@ -8,11 +8,21 @@ from enum import StrEnum
 
 
 class PayrollErrorCode(StrEnum):
+    # Shared references and resources
     NOT_FOUND = "not_found"
     CROSS_COMPANY = "cross_company"
     INVALID_REFERENCE = "invalid_reference"
     INACTIVE_REFERENCE = "inactive_reference"
+    REFERENCED = "referenced"
+    DEACTIVATE_BLOCKED = "deactivate_blocked"
+    DUPLICATE_CODE = "duplicate_code"
+
+    # Configuration editing
+    CONFIG_REVISION_CONFLICT = "config_revision_conflict"
+    COMPOSITION_VERSION_CONFLICT = "composition_version_conflict"
     FORMULA_INVALID = "formula_invalid"
+
+    # Assembly and calculation prerequisites
     POSITION_UNCONFIGURED = "position_unconfigured"
 
 
@@ -55,6 +65,11 @@ PAYROLL_ERROR_MESSAGES: dict[PayrollErrorCode, str] = {
     PayrollErrorCode.CROSS_COMPANY: "不能引用其他公司的数据",
     PayrollErrorCode.INVALID_REFERENCE: "引用无效",
     PayrollErrorCode.INACTIVE_REFERENCE: "引用已停用",
+    PayrollErrorCode.REFERENCED: "资源仍被引用",
+    PayrollErrorCode.DEACTIVATE_BLOCKED: "资源仍被引用，无法停用",
+    PayrollErrorCode.DUPLICATE_CODE: "编码已存在",
+    PayrollErrorCode.CONFIG_REVISION_CONFLICT: "配置已被他人修改，请刷新后重试",
+    PayrollErrorCode.COMPOSITION_VERSION_CONFLICT: "薪资构成已有新版本，请刷新后重试",
     PayrollErrorCode.FORMULA_INVALID: "公式校验未通过",
     PayrollErrorCode.POSITION_UNCONFIGURED: "该岗位未配置薪资装配",
 }

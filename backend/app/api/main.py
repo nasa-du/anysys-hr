@@ -28,6 +28,7 @@ from app.api.routes.payroll import compositions as payroll_compositions
 from app.api.routes.payroll import field_defs as payroll_field_defs
 from app.api.routes.payroll import formulas as payroll_formulas
 from app.api.routes.payroll import global_params as payroll_global_params
+from app.api.routes.payroll import position_configs as payroll_position_configs
 from app.api.routes.payroll import workday_params as payroll_workday_params
 from app.core.config import settings
 
@@ -58,6 +59,7 @@ api_router.include_router(payroll_calc_schemes.router)
 api_router.include_router(payroll_field_defs.router)
 api_router.include_router(payroll_workday_params.router)
 api_router.include_router(payroll_global_params.router)
+api_router.include_router(payroll_position_configs.router)
 api_router.include_router(utils.router)
 
 

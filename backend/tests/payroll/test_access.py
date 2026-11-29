@@ -41,4 +41,8 @@ def test_payroll_slices_expose_their_contract_endpoints() -> None:
         "/api/v1/payroll/field-defs/{field_def_id}",
         "/api/v1/payroll/field-defs/{field_def_id}/revisions/",
         "/api/v1/payroll/field-defs/{field_def_id}/revisions/{revision_id}",
+        "/api/v1/payroll/position-configs/",
+        "/api/v1/payroll/position-configs/{position_id}",
+        "/api/v1/payroll/position-configs/{position_id}/revisions/",
+        "/api/v1/payroll/position-configs/{position_id}/revisions/{revision_id}",
     }

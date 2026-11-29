@@ -4742,6 +4742,133 @@ export type PlanScopePublic = {
 export type PlanStatus = 'enabled' | 'archived';
 
 /**
+ * PositionConfigPublic
+ *
+ * One position with its assembly; unconfigured positions carry nulls.
+ */
+export type PositionConfigPublic = {
+    /**
+     * Position Id
+     */
+    position_id: string;
+    /**
+     * Position Code
+     */
+    position_code: string;
+    /**
+     * Position Name
+     */
+    position_name: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Position Is Active
+     */
+    position_is_active: boolean;
+    /**
+     * Employee Count
+     *
+     * 岗位员工数；含离职员工，薪资范围按月份判定。
+     */
+    employee_count: number;
+    /**
+     * Configured
+     */
+    configured: boolean;
+    composition?: PositionConfigReferencePublic | null;
+    calc_scheme?: PositionConfigReferencePublic | null;
+    workday_param?: PositionConfigReferencePublic | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Revision No
+     */
+    revision_no?: number;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+};
+
+/**
+ * PositionConfigReferencePublic
+ *
+ * Uniform summary of one assembled configuration reference.
+ */
+export type PositionConfigReferencePublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+};
+
+/**
+ * PositionConfigUpsert
+ *
+ * Full assembly upsert; all three references are required.
+ */
+export type PositionConfigUpsert = {
+    /**
+     * Base Revision No
+     */
+    base_revision_no: number;
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+    /**
+     * Comp Id
+     */
+    comp_id: string;
+    /**
+     * Calc Scheme Id
+     */
+    calc_scheme_id: string;
+    /**
+     * Workday Param Id
+     */
+    workday_param_id: string;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * PositionConfigsPublic
+ */
+export type PositionConfigsPublic = {
+    /**
+     * Data
+     */
+    data: Array<PositionConfigPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * PositionCreate
  */
 export type PositionCreate = {
@@ -12650,6 +12777,267 @@ export type payrollGlobalParamsReadGlobalParamRevisionResponses = {
 };
 
 export type payrollGlobalParamsReadGlobalParamRevisionResponse = payrollGlobalParamsReadGlobalParamRevisionResponses[keyof payrollGlobalParamsReadGlobalParamRevisionResponses];
+
+export type payrollPositionConfigsReadPositionConfigsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Keyword
+         */
+        keyword?: string | null;
+        /**
+         * Configured
+         */
+        configured?: boolean | null;
+        /**
+         * Position Is Active
+         */
+        position_is_active?: boolean | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/position-configs/';
+};
+
+export type payrollPositionConfigsReadPositionConfigsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollPositionConfigsReadPositionConfigsError = payrollPositionConfigsReadPositionConfigsErrors[keyof payrollPositionConfigsReadPositionConfigsErrors];
+
+export type payrollPositionConfigsReadPositionConfigsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionConfigsPublic;
+};
+
+export type payrollPositionConfigsReadPositionConfigsResponse = payrollPositionConfigsReadPositionConfigsResponses[keyof payrollPositionConfigsReadPositionConfigsResponses];
+
+export type payrollPositionConfigsDeletePositionConfigData = {
+    body?: never;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/position-configs/{position_id}';
+};
+
+export type payrollPositionConfigsDeletePositionConfigErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollPositionConfigsDeletePositionConfigError = payrollPositionConfigsDeletePositionConfigErrors[keyof payrollPositionConfigsDeletePositionConfigErrors];
+
+export type payrollPositionConfigsDeletePositionConfigResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type payrollPositionConfigsDeletePositionConfigResponse = payrollPositionConfigsDeletePositionConfigResponses[keyof payrollPositionConfigsDeletePositionConfigResponses];
+
+export type payrollPositionConfigsReadPositionConfigData = {
+    body?: never;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/position-configs/{position_id}';
+};
+
+export type payrollPositionConfigsReadPositionConfigErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollPositionConfigsReadPositionConfigError = payrollPositionConfigsReadPositionConfigErrors[keyof payrollPositionConfigsReadPositionConfigErrors];
+
+export type payrollPositionConfigsReadPositionConfigResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionConfigPublic;
+};
+
+export type payrollPositionConfigsReadPositionConfigResponse = payrollPositionConfigsReadPositionConfigResponses[keyof payrollPositionConfigsReadPositionConfigResponses];
+
+export type payrollPositionConfigsUpsertPositionConfigData = {
+    body: PositionConfigUpsert;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/position-configs/{position_id}';
+};
+
+export type payrollPositionConfigsUpsertPositionConfigErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollPositionConfigsUpsertPositionConfigError = payrollPositionConfigsUpsertPositionConfigErrors[keyof payrollPositionConfigsUpsertPositionConfigErrors];
+
+export type payrollPositionConfigsUpsertPositionConfigResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionConfigPublic;
+};
+
+export type payrollPositionConfigsUpsertPositionConfigResponse = payrollPositionConfigsUpsertPositionConfigResponses[keyof payrollPositionConfigsUpsertPositionConfigResponses];
+
+export type payrollPositionConfigsReadPositionConfigRevisionsData = {
+    body?: never;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+    };
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/position-configs/{position_id}/revisions/';
+};
+
+export type payrollPositionConfigsReadPositionConfigRevisionsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollPositionConfigsReadPositionConfigRevisionsError = payrollPositionConfigsReadPositionConfigRevisionsErrors[keyof payrollPositionConfigsReadPositionConfigRevisionsErrors];
+
+export type payrollPositionConfigsReadPositionConfigRevisionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionsPublic;
+};
+
+export type payrollPositionConfigsReadPositionConfigRevisionsResponse = payrollPositionConfigsReadPositionConfigRevisionsResponses[keyof payrollPositionConfigsReadPositionConfigRevisionsResponses];
+
+export type payrollPositionConfigsReadPositionConfigRevisionData = {
+    body?: never;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+        /**
+         * Revision Id
+         */
+        revision_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/position-configs/{position_id}/revisions/{revision_id}';
+};
+
+export type payrollPositionConfigsReadPositionConfigRevisionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollPositionConfigsReadPositionConfigRevisionError = payrollPositionConfigsReadPositionConfigRevisionErrors[keyof payrollPositionConfigsReadPositionConfigRevisionErrors];
+
+export type payrollPositionConfigsReadPositionConfigRevisionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionPublic;
+};
+
+export type payrollPositionConfigsReadPositionConfigRevisionResponse = payrollPositionConfigsReadPositionConfigRevisionResponses[keyof payrollPositionConfigsReadPositionConfigRevisionResponses];
 
 export type utilsTestEmailData = {
     body?: never;

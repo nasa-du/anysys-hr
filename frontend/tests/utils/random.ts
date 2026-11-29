@@ -24,6 +24,15 @@ export const randomPositionCode = () =>
 export const randomPositionName = () =>
   `测试岗位 ${Math.random().toString(36).substring(2, 8).toUpperCase()}`
 
+export const randomCompositionCode = () =>
+  `CM${Math.random().toString(36).substring(2, 8).toUpperCase()}`
+
+export const randomCalcSchemeCode = () =>
+  `CS${Math.random().toString(36).substring(2, 8).toUpperCase()}`
+
+export const randomWorkdayCode = () =>
+  `WD${Math.random().toString(36).substring(2, 8).toUpperCase()}`
+
 export const randomCostCenterCode = () =>
   `K${Math.random().toString(36).substring(2, 8).toUpperCase()}`
 

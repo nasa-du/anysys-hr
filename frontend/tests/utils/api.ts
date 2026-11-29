@@ -30,7 +30,10 @@ import {
   PayrollCalcSchemesService,
   PayrollCompositionsService,
   PayrollFieldDefsService,
+  PayrollPositionConfigsService,
+  PayrollWorkdayParamsService,
   type PlanDayInput,
+  type PositionConfigPublic,
   type PositionPublic,
   PositionsService,
   type RosterEntryPublic,
@@ -40,6 +43,7 @@ import {
   type SchedulePlanPublic,
   type ScheduleScopeType,
   type ShiftPublic,
+  type WorkdayParamPublic,
 } from "../../src/client"
 import { client } from "../../src/client/client.gen"
 import { firstSuperuser, firstSuperuserPassword } from "../config"
@@ -223,6 +227,52 @@ export async function replaceCalcSchemeFormulas(
   })
 }
 
+export async function createWorkdayParam(input: {
+  company_id: string
+  workday_code: string
+  workday_name: string
+  work_hours?: string
+  min_wage?: string
+  is_active?: boolean
+}): Promise<WorkdayParamPublic> {
+  await ensureAuthenticated()
+  const response = await PayrollWorkdayParamsService.createWorkdayParam({
+    body: {
+      company_id: input.company_id,
+      workday_code: input.workday_code,
+      workday_name: input.workday_name,
+      work_hours: input.work_hours ?? "8.00",
+      min_wage: input.min_wage ?? "2000.00",
+      is_active: input.is_active ?? true,
+    },
+  })
+  return response.data
+}
+
+export async function assemblePosition(input: {
+  position_id: string
+  comp_id: string
+  calc_scheme_id: string
+  workday_param_id: string
+  note?: string | null
+  base_revision_no?: number
+  change_note?: string | null
+}): Promise<PositionConfigPublic> {
+  await ensureAuthenticated()
+  const response = await PayrollPositionConfigsService.upsertPositionConfig({
+    path: { position_id: input.position_id },
+    body: {
+      comp_id: input.comp_id,
+      calc_scheme_id: input.calc_scheme_id,
+      workday_param_id: input.workday_param_id,
+      note: input.note ?? null,
+      base_revision_no: input.base_revision_no ?? 0,
+      change_note: input.change_note ?? null,
+    },
+  })
+  return response.data
+}
+
 export async function createDepartment(input: {
   company_id: string
   dept_code: string
@@ -239,9 +289,12 @@ export async function createPosition(input: {
   position_code: string
   position_name: string
   dept_id?: string | null
+  is_active?: boolean
 }): Promise<ApiPosition> {
   await ensureAuthenticated()
-  const response = await PositionsService.createPosition({ body: input })
+  const response = await PositionsService.createPosition({
+    body: { ...input, is_active: input.is_active ?? true },
+  })
   return response.data
 }
 

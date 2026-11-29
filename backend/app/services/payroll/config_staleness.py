@@ -179,3 +179,24 @@ def mark_calc_scheme_months_stale(
             PositionPayrollConfig.calc_scheme_id == calc_scheme_id,
         ),
     )
+
+
+def mark_position_config_months_stale(
+    session: Session,
+    *,
+    company_id: uuid.UUID,
+    position_id: uuid.UUID,
+) -> int:
+    """Mark months with an employee in the reassembled position."""
+    scope_exists = (
+        select(Employee.id)
+        .where(col(Employee.position_id) == position_id)
+        .exists()
+    )
+    return _mark_eligible_months(
+        session,
+        entity_type=PayrollConfigEntityType.POSITION_PAYROLL_CONFIG,
+        entity_id=position_id,
+        company_id=company_id,
+        scope_exists=scope_exists,
+    )

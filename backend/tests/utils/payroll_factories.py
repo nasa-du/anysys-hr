@@ -19,6 +19,7 @@ from app.enums import (
 from app.models import (
     CalcScheme,
     Company,
+    CompensationComposition,
     PayrollExport,
     PayrollMonth,
     Position,
@@ -71,6 +72,24 @@ def create_payroll_export(
         **overrides,
     )
     return _persist(db, job)
+
+
+def create_composition_identity(
+    db: Session,
+    *,
+    company: Company,
+    comp_code: str | None = None,
+    comp_name: str = "标准薪资构成",
+    is_active: bool = True,
+) -> CompensationComposition:
+    """Create a composition identity; amount versions are not needed here."""
+    composition = CompensationComposition(
+        company_id=company.id,
+        comp_code=comp_code or random_upper_code("COMP"),
+        comp_name=comp_name,
+        is_active=is_active,
+    )
+    return _persist(db, composition)
 
 
 def create_calc_scheme(

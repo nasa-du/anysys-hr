@@ -1,15 +1,25 @@
 """Payroll-month row creation, locking, and editability.
 
-The month row is created lazily by the first committed import or manual
-write (spec 7.2 and 8.3). Import commit and manual input serialize on the
-month row with ``SELECT ... FOR UPDATE`` and reject confirmed or paid months.
-The calculation slice owns the session-level advisory lock used across its
-multiple transactions.
+The month row is created lazily by the first committed import, manual write,
+or calculation attempt (spec 7.2 and 8.3). Import commit and manual input
+serialize on the month row with ``SELECT ... FOR UPDATE`` and reject confirmed
+or paid months.
+
+Calculation creates a ``running`` run in a short transaction before the
+result transaction, so its guard is a session-level ``pg_try_advisory_lock``
+held across both transactions and released in ``finally`` (spec 8.3). The
+lock lives on a dedicated autocommit connection so the pooled session cannot
+return it to the pool mid-operation.
 """
 
+import hashlib
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date
 
+from sqlalchemy import text
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, select
 
@@ -19,11 +29,55 @@ from app.models import PayrollMonth, get_datetime_utc
 from app.services.payroll.errors import PAYROLL_ERROR_MESSAGES, PayrollErrorCode
 
 __all__ = [
+    "calculation_lock",
     "editability_block",
     "ensure_month_editable",
     "existing_month",
     "get_or_create_month",
 ]
+
+
+def _calculation_lock_key(company_id: uuid.UUID, month: date) -> int:
+    """A deterministic signed 64-bit key; never Python's salted ``hash()``."""
+    digest = hashlib.sha256(
+        f"payroll-calc:{company_id}:{month.isoformat()}".encode()
+    ).digest()
+    return int.from_bytes(digest[:8], "big", signed=True)
+
+
+@contextmanager
+def calculation_lock(
+    session: Session, company_id: uuid.UUID, month: date
+) -> Iterator[None]:
+    """Hold the company-month calculation lock for the whole operation.
+
+    A second concurrent calculation fails fast with ``calc_in_progress``. The
+    advisory lock is session-level and survives the short run-creation
+    transaction, unlike ``pg_try_advisory_xact_lock``.
+    """
+    bind = session.get_bind()
+    if not isinstance(bind, Engine):
+        raise RuntimeError("payroll calculation requires a session bound to an engine")
+    key = _calculation_lock_key(company_id, month)
+    connection: Connection = bind.connect().execution_options(
+        isolation_level="AUTOCOMMIT"
+    )
+    acquired = connection.execute(
+        text("SELECT pg_try_advisory_lock(:key)"), {"key": key}
+    ).scalar_one()
+    if not acquired:
+        connection.close()
+        raise DomainError(
+            PayrollErrorCode.CALC_IN_PROGRESS,
+            PAYROLL_ERROR_MESSAGES[PayrollErrorCode.CALC_IN_PROGRESS],
+        )
+    try:
+        yield
+    finally:
+        try:
+            connection.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": key})
+        finally:
+            connection.close()
 
 
 def existing_month(

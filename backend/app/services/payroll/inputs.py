@@ -44,7 +44,10 @@ from app.services.payroll.common import amount_text, user_display_name
 from app.services.payroll.errors import (
     PayrollErrorCode,
 )
-from app.services.payroll.formula.catalog import field_format
+from app.services.payroll.formula.catalog import (
+    ATTENDANCE_FIELD_KEYS,
+    field_format,
+)
 
 EMPLOYEE_NOT_FOUND_MESSAGE = "员工不存在"
 DEPARTMENT_NOT_FOUND_MESSAGE = "部门不存在"
@@ -77,9 +80,7 @@ def _importable_fields(session: Session) -> list[SalaryFieldDef]:
             .where(
                 col(SalaryFieldDef.calc_mode) == SalaryFieldCalcMode.IMPORT,
                 col(SalaryFieldDef.is_active).is_(True),
-                col(SalaryFieldDef.field_key).not_in(
-                    import_columns.ATTENDANCE_FIELD_KEYS
-                ),
+                col(SalaryFieldDef.field_key).not_in(ATTENDANCE_FIELD_KEYS),
             )
             .order_by(
                 col(SalaryFieldDef.display_order).asc(),

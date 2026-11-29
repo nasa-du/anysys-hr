@@ -75,10 +75,13 @@ class DomainError(Exception):
     ``not_found`` and ``export_job_not_found`` map to HTTP 404,
     ``export_expired`` to 410, ``file_too_large`` to 413,
     ``unsupported_file_type`` to 415, and every other domain code to 409.
-    Blockers are only attached to reference and deactivation errors;
+    Blockers attach to reference/deactivation errors and to payroll
+    calculation prerequisites that list every affected employee;
     ``blocker_count`` is None for other codes so the envelope omits them.
-    ``calc_run_id`` is only present on ``calc_run_failed``. Formula detail
-    errors and consistency violations are emitted only when non-empty.
+    ``calc_run_id`` is present on failed payroll calculation outcomes
+    (``calc_run_failed``, ``formula_consistency_failed``, ``calc_timeout``).
+    Formula detail errors and consistency violations are emitted only when
+    non-empty.
     """
 
     def __init__(

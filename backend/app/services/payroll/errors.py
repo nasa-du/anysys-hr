@@ -25,8 +25,17 @@ class PayrollErrorCode(StrEnum):
     INVALID_FIELD_DEF = "invalid_field_def"
     FORMULA_INVALID = "formula_invalid"
 
-    # Assembly and calculation prerequisites
+    # Calculation prerequisites and outcomes
     POSITION_UNCONFIGURED = "position_unconfigured"
+    ATTENDANCE_MONTH_MISSING = "attendance_month_missing"
+    ATTENDANCE_MONTH_NOT_LOCKED = "attendance_month_not_locked"
+    ATTENDANCE_SUMMARY_MISSING = "attendance_summary_missing"
+    ATTENDANCE_SOURCE_INCONSISTENT = "attendance_source_inconsistent"
+    NO_EMPLOYEES_IN_SCOPE = "no_employees_in_scope"
+    CALC_IN_PROGRESS = "calc_in_progress"
+    CALC_RUN_FAILED = "calc_run_failed"
+    CALC_TIMEOUT = "calc_timeout"
+    FORMULA_CONSISTENCY_FAILED = "formula_consistency_failed"
 
     # Monthly import
     NO_IMPORTABLE_COLUMNS = "no_importable_columns"
@@ -117,7 +126,16 @@ PAYROLL_ERROR_MESSAGES: dict[PayrollErrorCode, str] = {
     PayrollErrorCode.INVALID_WORKDAY_PARAM: "工作日参数值不合法",
     PayrollErrorCode.INVALID_FIELD_DEF: "字段定义不合法",
     PayrollErrorCode.FORMULA_INVALID: "公式校验未通过",
-    PayrollErrorCode.POSITION_UNCONFIGURED: "该岗位未配置薪资装配",
+    PayrollErrorCode.POSITION_UNCONFIGURED: "该岗位未装配薪资",
+    PayrollErrorCode.ATTENDANCE_MONTH_MISSING: "考勤月份不存在",
+    PayrollErrorCode.ATTENDANCE_MONTH_NOT_LOCKED: "考勤月份未锁定",
+    PayrollErrorCode.ATTENDANCE_SUMMARY_MISSING: "员工缺少考勤月汇总",
+    PayrollErrorCode.ATTENDANCE_SOURCE_INCONSISTENT: "考勤月汇总与锁定快照不一致",
+    PayrollErrorCode.NO_EMPLOYEES_IN_SCOPE: "本月没有可核算的员工",
+    PayrollErrorCode.CALC_IN_PROGRESS: "薪资正在核算中，请稍后重试",
+    PayrollErrorCode.CALC_RUN_FAILED: "薪资核算失败",
+    PayrollErrorCode.CALC_TIMEOUT: "薪资核算超时",
+    PayrollErrorCode.FORMULA_CONSISTENCY_FAILED: "薪资核算一致性校验未通过",
     PayrollErrorCode.NO_IMPORTABLE_COLUMNS: "文件没有可导入的薪资列",
     PayrollErrorCode.DUPLICATE_COLUMN_MAPPING: "同一系统字段被映射了多次",
     PayrollErrorCode.PREVIEW_EXPIRED: "预览已过期，请重新上传或粘贴内容后再提交",

@@ -67,9 +67,13 @@ def _mark_eligible_months(
         .where(PayrollMonthSnapshot.payroll_month_id == PayrollMonth.id)
         .exists()
     )
+    # Lock every current/future month in scope, not only already-eligible ones.
+    # A calculation running on a draft month holds its month row; this save
+    # waits there, then re-evaluates the committed status and marks the month
+    # stale. Without the broader lock, a first calculation could commit after
+    # this save observed a draft month and silently miss the flag (spec 5.8).
     filters: list[Any] = [
         col(PayrollMonth.month) >= current_payroll_month(),
-        col(PayrollMonth.status).in_(ELIGIBLE_STATUSES),
         ~paid_snapshot_exists,
     ]
     if company_id is not None:
@@ -87,12 +91,16 @@ def _mark_eligible_months(
         "entity_id": str(entity_id),
         "marked_at": now.isoformat(),
     }
+    marked = 0
     for month in months:
+        if month.status not in ELIGIBLE_STATUSES:
+            continue
         month.config_stale = True
         month.config_stale_detail = dict(detail)
         month.updated_at = now
         session.add(month)
-    return len(months)
+        marked += 1
+    return marked
 
 
 def mark_composition_months_stale(
@@ -189,9 +197,7 @@ def mark_position_config_months_stale(
 ) -> int:
     """Mark months with an employee in the reassembled position."""
     scope_exists = (
-        select(Employee.id)
-        .where(col(Employee.position_id) == position_id)
-        .exists()
+        select(Employee.id).where(col(Employee.position_id) == position_id).exists()
     )
     return _mark_eligible_months(
         session,

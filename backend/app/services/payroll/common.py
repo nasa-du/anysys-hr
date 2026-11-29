@@ -1,11 +1,14 @@
 """Helpers shared by payroll services.
 
 Company checks, the Asia/Shanghai current-month boundary, the operator
-display-name snapshot used by versions and revisions, and the position blocker
-query used by deactivation guards live here so every payroll slice resolves
-them the same way.
+display-name snapshot used by versions and revisions, employee blocker lists
+shared by calculation prerequisites, and the position blocker query used by
+deactivation guards live here so every payroll slice resolves them the same
+way.
 """
 
+import uuid
+from collections.abc import Sequence
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
@@ -14,16 +17,44 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func
 from sqlmodel import Session, col, select
 
-from app.core.errors import Blocker
+from app.core.errors import Blocker, DomainError
 from app.models import Position, PositionPayrollConfig, User
 from app.services.common import (
     PAYROLL_MAX_BLOCKERS,
     BlockerQuery,
     collect_blockers,
 )
+from app.services.payroll.errors import PayrollErrorCode
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 AMOUNT_QUANTUM = Decimal("0.01")
+
+EmployeeIdentity = tuple[uuid.UUID, str, str]
+
+
+def employee_blockers(
+    employees: Sequence[EmployeeIdentity],
+) -> tuple[int, list[Blocker]]:
+    """Return the employee count and the capped blocker rows for a run."""
+    return len(employees), [
+        Blocker(
+            type="employee",
+            id=employee_id,
+            code=employee_no,
+            label=f"{employee_no} {employee_name}",
+        )
+        for employee_id, employee_no, employee_name in employees[:PAYROLL_MAX_BLOCKERS]
+    ]
+
+
+def blocked_by_employees(
+    code: PayrollErrorCode,
+    message: str,
+    employees: Sequence[EmployeeIdentity],
+) -> DomainError:
+    """A calculation prerequisite failure that lists the affected employees."""
+    count, blockers = employee_blockers(employees)
+    return DomainError(code, message, blockers=blockers, blocker_count=count)
 
 
 def amount_text(value: Decimal) -> str:

@@ -81,6 +81,21 @@ _HOUR_FIELD_KEYS = frozenset(
     {"ot_weekday_hours", "ot_weekend_hours", "ot_holiday_hours"}
 )
 
+# The nine attendance-owned values payroll reads from a locked month summary.
+# The import column registry, calculation contracts, and kernel share this one
+# vocabulary; attendance never imports payroll code.
+ATTENDANCE_FIELD_KEYS: tuple[str, ...] = (
+    "weekday_full",
+    "weekend_full",
+    "weekday_attended",
+    "weekend_attended",
+    "paid_leave_days",
+    "ot_weekday_hours",
+    "ot_weekend_hours",
+    "ot_holiday_hours",
+    "attendance_deduct",
+)
+
 
 @dataclass(frozen=True, slots=True)
 class FunctionSpec:

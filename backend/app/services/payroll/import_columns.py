@@ -33,6 +33,7 @@ from app.services.payroll.errors import (
     ImportWarningCode,
     PayrollErrorCode,
 )
+from app.services.payroll.formula.catalog import ATTENDANCE_FIELD_KEYS
 
 PAYROLL_IMPORT_FIELD_KEYS: tuple[str, ...] = (
     "phone_allowance",
@@ -44,18 +45,6 @@ PAYROLL_IMPORT_FIELD_KEYS: tuple[str, ...] = (
     "social_this",
     "tax",
     "paid_advance",
-)
-
-ATTENDANCE_FIELD_KEYS: tuple[str, ...] = (
-    "weekday_full",
-    "weekend_full",
-    "weekday_attended",
-    "weekend_attended",
-    "paid_leave_days",
-    "ot_weekday_hours",
-    "ot_weekend_hours",
-    "ot_holiday_hours",
-    "attendance_deduct",
 )
 
 EMPLOYEE_NO = "employee_no"

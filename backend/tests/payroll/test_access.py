@@ -68,4 +68,7 @@ def test_payroll_slices_expose_their_contract_endpoints() -> None:
         "/api/v1/payroll/months/recalculate-all",
         "/api/v1/payroll/calc-runs/{calc_run_id}",
         "/api/v1/payroll/snapshots/{snapshot_id}",
+        "/api/v1/payroll/results/",
+        "/api/v1/payroll/results/{employee_id}",
+        "/api/v1/payroll/results/export.xlsx",
     }

@@ -172,6 +172,15 @@ export const SALARY_FIELD_CATEGORY_LABELS: Record<SalaryFieldCategory, string> =
     reference: "参考项",
   }
 
+/** Display order shared by the payroll result table and column settings. */
+export const SALARY_FIELD_CATEGORY_ORDER: SalaryFieldCategory[] = [
+  "earning",
+  "addon",
+  "deduction",
+  "total",
+  "reference",
+]
+
 export const SALARY_FIELD_CATEGORY_OPTIONS = labelsToOptions(
   SALARY_FIELD_CATEGORY_LABELS,
 )
@@ -310,6 +319,25 @@ export const PAYROLL_STALE_BADGE_LABELS: Record<PayrollStaleBadge, string> = {
 export const PAYROLL_STALE_BADGE_OPTIONS = labelsToOptions(
   PAYROLL_STALE_BADGE_LABELS,
 )
+
+/** Stale badges shared by the month bar and the calculation page summary. */
+export function payrollMonthStaleBadges(
+  month: PayrollMonthPublic,
+): PayrollStaleBadge[] {
+  const badges: PayrollStaleBadge[] = []
+  if (month.needs_recalc) badges.push("needs_recalc")
+  if (
+    month.attendance_status === "missing" ||
+    month.attendance_status === "unlocked" ||
+    month.attendance_status === "changed"
+  ) {
+    badges.push("attendance_stale")
+  }
+  if (month.scope_stale) badges.push("scope_changed")
+  if (month.config_stale) badges.push("config_updated")
+  if (month.latest_run_failed) badges.push("last_batch_failed")
+  return badges
+}
 
 export type PayrollChecklistStatus = NonNullable<
   PayrollChecklistItemPublic["status"]

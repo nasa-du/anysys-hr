@@ -15,10 +15,12 @@ from app.services.payroll.formula.catalog import (
 )
 from app.services.payroll.formula.dependencies import (
     CompiledFormulaSet,
+    ConsistencyCheckResult,
     ConsistencyViolation,
     FormulaSetValidation,
     category_coverage_warnings,
     compile_formula_set,
+    consistency_check_results,
     consistency_violations,
     validate_formula_set,
 )
@@ -53,6 +55,7 @@ __all__ = [
     "WORKDAY_PARAMETER_KEYS",
     "CompiledFormula",
     "CompiledFormulaSet",
+    "ConsistencyCheckResult",
     "ConsistencyViolation",
     "CoverageWarning",
     "FieldCatalog",
@@ -67,6 +70,7 @@ __all__ = [
     "check_value_scale",
     "compile_formula",
     "compile_formula_set",
+    "consistency_check_results",
     "consistency_violations",
     "evaluate",
     "evaluate_prepared",

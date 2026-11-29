@@ -59,8 +59,10 @@ async function expectMonthlyShell(page: Page) {
     "v0",
   )
   await expect(monthBar.getByTestId("payroll-latest-run")).toContainText("暂无")
+  // A company without an attendance month shows "缺月考勤"; an existing but
+  // unlocked month shows "未锁定". Both mean the month is not calculable yet.
   await expect(monthBar.getByTestId("payroll-attendance-lock")).toContainText(
-    "未锁定",
+    /未锁定|缺月考勤/,
   )
   for (const action of ["导入", "重算", "确认", "发工资条", "解锁"]) {
     await expect(

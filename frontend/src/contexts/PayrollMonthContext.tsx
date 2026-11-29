@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useRouterState } from "@tanstack/react-router"
 import {
   createContext,
@@ -9,7 +10,11 @@ import {
   useRef,
   useState,
 } from "react"
-import type { CompanyPublic } from "@/client"
+import {
+  type CompanyPublic,
+  type PayrollMonthPublic,
+  PayrollMonthsService,
+} from "@/client"
 import { useCompany } from "@/contexts/CompanyContext"
 import {
   currentShanghaiMonth,
@@ -17,12 +22,13 @@ import {
   readStoredMonth,
   writeStoredMonth,
 } from "@/lib/month"
-import type {
-  PayrollAttendanceLockState,
-  PayrollCalcRunStatus,
-  PayrollCalcRunTrigger,
-  PayrollMonthStatus,
-  PayrollStaleBadge,
+import {
+  type PayrollAttendanceLockState,
+  type PayrollCalcRunStatus,
+  type PayrollCalcRunTrigger,
+  type PayrollMonthStatus,
+  type PayrollStaleBadge,
+  payrollMonthStaleBadges,
 } from "@/lib/payroll-enums"
 
 export type { PayrollAttendanceLockState } from "@/lib/payroll-enums"
@@ -112,6 +118,34 @@ function readMonthFromUrl(): string | null {
   return isMonthString(value) ? value : null
 }
 
+/**
+ * Map the month API onto the bar's display state. The bar shows the latest
+ * successful run (not a failed one) and the attendance lock state; stale
+ * badges mirror the calculation page so every monthly page speaks the same
+ * status language.
+ */
+export function payrollMonthBarState(
+  month: PayrollMonthPublic,
+): PayrollMonthState {
+  const latest = month.latest_success_run
+  return {
+    status: month.status,
+    inputVersion: month.input_version,
+    latestRun: latest
+      ? {
+          status: latest.status,
+          trigger: latest.trigger,
+          finishedAt: latest.finished_at ?? null,
+        }
+      : null,
+    attendanceLock: {
+      status: month.attendance_month_state ?? "missing",
+      lockedAt: month.attendance_locked_at ?? null,
+    },
+    staleBadges: payrollMonthStaleBadges(month),
+  }
+}
+
 export function PayrollMonthProvider({ children }: { children: ReactNode }) {
   const { selectedCompany, selectedCompanyId } = useCompany()
   const navigate = useNavigate()
@@ -186,16 +220,36 @@ export function PayrollMonthProvider({ children }: { children: ReactNode }) {
     [navigate],
   )
 
+  const monthQuery = useQuery({
+    queryKey: ["payroll", "months", "detail", selectedCompanyId, month],
+    queryFn: async (): Promise<PayrollMonthPublic> => {
+      const response = await PayrollMonthsService.readPayrollMonth({
+        path: { month },
+        query: { company_id: selectedCompanyId ?? "" },
+      })
+      return response.data
+    },
+    enabled: Boolean(selectedCompanyId && month),
+    staleTime: 15_000,
+  })
+  const monthState = useMemo(
+    () =>
+      monthQuery.data
+        ? payrollMonthBarState(monthQuery.data)
+        : DRAFT_MONTH_STATE,
+    [monthQuery.data],
+  )
+
   const value = useMemo<PayrollMonthContextValue>(
     () => ({
-      ...DRAFT_MONTH_STATE,
+      ...monthState,
       company: selectedCompany,
       companyId: selectedCompanyId,
       month,
       setMonth,
       actions,
     }),
-    [actions, month, selectedCompany, selectedCompanyId, setMonth],
+    [actions, month, monthState, selectedCompany, selectedCompanyId, setMonth],
   )
 
   return (

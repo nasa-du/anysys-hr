@@ -4,25 +4,14 @@ import { formatDateTimeShanghai } from "@/lib/datetime"
 import {
   PAYROLL_ATTENDANCE_SOURCE_STATUS_LABELS,
   PAYROLL_CALC_RUN_STATUS_LABELS,
-  type PayrollStaleBadge,
+  payrollMonthStaleBadges,
 } from "@/lib/payroll-enums"
 import { PayrollStaleBadgeView } from "../shared/StaleBadge"
 import { PayrollMonthStatusBadge } from "../shared/StatusBadge"
 
 /** Month status, counts, latest run, attendance source, and stale badges. */
 export function PayrollMonthSummary({ month }: { month: PayrollMonthPublic }) {
-  const badges: PayrollStaleBadge[] = []
-  if (month.needs_recalc) badges.push("needs_recalc")
-  if (
-    month.attendance_status === "missing" ||
-    month.attendance_status === "unlocked" ||
-    month.attendance_status === "changed"
-  ) {
-    badges.push("attendance_stale")
-  }
-  if (month.scope_stale) badges.push("scope_changed")
-  if (month.config_stale) badges.push("config_updated")
-  if (month.latest_run_failed) badges.push("last_batch_failed")
+  const badges = payrollMonthStaleBadges(month)
 
   return (
     <section

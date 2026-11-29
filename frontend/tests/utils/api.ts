@@ -30,6 +30,7 @@ import {
   PayrollCalcSchemesService,
   PayrollCompositionsService,
   PayrollFieldDefsService,
+  PayrollInputsService,
   PayrollMonthsService,
   PayrollPositionConfigsService,
   PayrollWorkdayParamsService,
@@ -313,6 +314,7 @@ export async function createCostCenter(input: {
   company_id: string
   cost_org_code: string
   cost_org_name: string
+  parent_id?: string | null
 }): Promise<ApiCostCenter> {
   await ensureAuthenticated()
   const response = await CostCentersService.createCostCenter({ body: input })
@@ -705,4 +707,41 @@ export async function bootstrapAttendanceCompany(
     await calculateMonth(company.id, month)
   }
   return { company, department, position, employee, employeeNo, shift }
+}
+
+/** Set manual payroll input values before a calculation. */
+export async function updatePayrollInput(
+  companyId: string,
+  month: string,
+  employeeId: string,
+  values: Array<{ field_key: string; value: string | null }>,
+): Promise<void> {
+  await ensureAuthenticated()
+  await PayrollInputsService.updatePayrollInput({
+    query: { company_id: companyId },
+    path: { month, employee_id: employeeId },
+    body: { values },
+  })
+}
+
+export async function confirmPayrollMonth(
+  companyId: string,
+  month: string,
+): Promise<void> {
+  await ensureAuthenticated()
+  await PayrollMonthsService.confirmPayrollMonth({
+    path: { month },
+    query: { company_id: companyId },
+  })
+}
+
+export async function payPayrollMonth(
+  companyId: string,
+  month: string,
+): Promise<void> {
+  await ensureAuthenticated()
+  await PayrollMonthsService.payPayrollMonth({
+    path: { month },
+    query: { company_id: companyId },
+  })
 }

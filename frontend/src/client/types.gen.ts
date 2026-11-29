@@ -5022,42 +5022,6 @@ export type OaTripPublic = {
 };
 
 /**
- * PayrollAttendanceSourcePublic
- *
- * Attendance identifiers frozen on a calculation run (spec 7.7).
- */
-export type PayrollAttendanceSourcePublic = {
-    /**
-     * Attendance Month Id
-     */
-    attendance_month_id?: string | null;
-    /**
-     * Attendance Snapshot Id
-     */
-    attendance_snapshot_id?: string | null;
-    /**
-     * Attendance Snapshot Version
-     */
-    attendance_snapshot_version?: number | null;
-    /**
-     * Attendance Calc Run Id
-     */
-    attendance_calc_run_id?: string | null;
-    /**
-     * Calc Version
-     */
-    calc_version?: string | null;
-    /**
-     * Rules Version
-     */
-    rules_version?: string | null;
-    /**
-     * Locked At
-     */
-    locked_at?: string | null;
-};
-
-/**
  * PayrollCalcRunBriefPublic
  *
  * Compact run relation embedded in a month or a list row.
@@ -5130,7 +5094,7 @@ export type PayrollCalcRunPublic = {
      * Input Version
      */
     input_version: number;
-    attendance: PayrollAttendanceSourcePublic;
+    attendance: app__schemas_payroll__months__PayrollAttendanceSourcePublic;
     /**
      * Started At
      */
@@ -5305,6 +5269,40 @@ export type PayrollChecklistWarningPublic = {
  * PayrollConfigEntityType
  */
 export type PayrollConfigEntityType = 'compensation_composition' | 'calc_scheme' | 'workday_param' | 'salary_field_def' | 'payroll_global_param' | 'position_payroll_config';
+
+/**
+ * PayrollFieldMetaPublic
+ *
+ * One dynamic column; ``format`` is derived by the server.
+ */
+export type PayrollFieldMetaPublic = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Label
+     */
+    label: string;
+    category: SalaryFieldCategory;
+    calc_mode: SalaryFieldCalcMode;
+    /**
+     * Source Key
+     */
+    source_key?: string | null;
+    /**
+     * Display Order
+     */
+    display_order: number;
+    /**
+     * Visible
+     */
+    visible: boolean;
+    /**
+     * Format
+     */
+    format: 'money' | 'days' | 'hours' | 'number';
+};
 
 /**
  * PayrollGlobalParamType
@@ -6135,6 +6133,448 @@ export type PayrollMonthsPublic = {
      * Count
      */
     count: number;
+};
+
+/**
+ * PayrollResultAttributionPublic
+ *
+ * The frozen department, position, and cost-center attribution.
+ */
+export type PayrollResultAttributionPublic = {
+    /**
+     * Dept Id
+     */
+    dept_id: string;
+    /**
+     * Dept Code
+     */
+    dept_code: string;
+    /**
+     * Dept Name
+     */
+    dept_name: string;
+    /**
+     * Dept Path
+     */
+    dept_path: Array<PayrollResultPathNodePublic>;
+    /**
+     * Position Id
+     */
+    position_id: string;
+    /**
+     * Position Code
+     */
+    position_code: string;
+    /**
+     * Position Name
+     */
+    position_name: string;
+    /**
+     * Cost Org Id
+     */
+    cost_org_id?: string | null;
+    /**
+     * Cost Org Code
+     */
+    cost_org_code?: string | null;
+    /**
+     * Cost Org Name
+     */
+    cost_org_name?: string | null;
+    /**
+     * Cost Org Path
+     */
+    cost_org_path: Array<PayrollResultPathNodePublic>;
+    /**
+     * Calc Scheme Id
+     */
+    calc_scheme_id: string;
+};
+
+/**
+ * PayrollResultCompositionPublic
+ */
+export type PayrollResultCompositionPublic = {
+    /**
+     * Comp Id
+     */
+    comp_id: string;
+    /**
+     * Comp Code
+     */
+    comp_code: string;
+    /**
+     * Comp Name
+     */
+    comp_name: string;
+    /**
+     * Version No
+     */
+    version_no: number;
+    /**
+     * Source Column
+     */
+    source_column: string;
+    /**
+     * Source Label
+     */
+    source_label: string;
+    /**
+     * Amount
+     */
+    amount: string;
+};
+
+/**
+ * PayrollResultConsistencyPublic
+ */
+export type PayrollResultConsistencyPublic = {
+    /**
+     * Check
+     */
+    check: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Status
+     */
+    status: 'pass' | 'fail';
+    /**
+     * Expected
+     */
+    expected: string;
+    /**
+     * Actual
+     */
+    actual: string;
+};
+
+/**
+ * PayrollResultDependencyPublic
+ */
+export type PayrollResultDependencyPublic = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Kind
+     */
+    kind: 'field' | 'composition';
+    /**
+     * Value
+     */
+    value: string;
+};
+
+/**
+ * PayrollResultDetailPublic
+ */
+export type PayrollResultDetailPublic = {
+    /**
+     * Result Id
+     */
+    result_id: string;
+    /**
+     * Month
+     */
+    month: string;
+    month_status: PayrollMonthStatus;
+    /**
+     * Data Source
+     */
+    data_source: 'current' | 'snapshot';
+    /**
+     * Snapshot Version
+     */
+    snapshot_version?: number | null;
+    employee: PayrollResultEmployeePublic;
+    attribution: PayrollResultAttributionPublic;
+    attendance_source: app__schemas_payroll__results__PayrollAttendanceSourcePublic;
+    run: PayrollResultRunPublic;
+    /**
+     * Fields
+     */
+    fields: Array<PayrollResultFieldPublic>;
+    /**
+     * Consistency
+     */
+    consistency: Array<PayrollResultConsistencyPublic>;
+    /**
+     * Warnings
+     */
+    warnings: Array<PayrollResultWarningPublic>;
+};
+
+/**
+ * PayrollResultEmployeePublic
+ */
+export type PayrollResultEmployeePublic = {
+    /**
+     * Employee Id
+     */
+    employee_id: string;
+    /**
+     * Employee No
+     */
+    employee_no: string;
+    /**
+     * Employee Name
+     */
+    employee_name: string;
+};
+
+/**
+ * PayrollResultFieldPublic
+ */
+export type PayrollResultFieldPublic = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Label
+     */
+    label: string;
+    category: SalaryFieldCategory;
+    calc_mode: SalaryFieldCalcMode;
+    /**
+     * Source Key
+     */
+    source_key?: string | null;
+    /**
+     * Display Order
+     */
+    display_order: number;
+    /**
+     * Visible
+     */
+    visible: boolean;
+    /**
+     * Format
+     */
+    format: 'money' | 'days' | 'hours' | 'number';
+    /**
+     * Value
+     */
+    value: string;
+    source: PayrollResultSource;
+    /**
+     * Produced By Run Id
+     */
+    produced_by_run_id?: string | null;
+    /**
+     * Formula
+     */
+    formula?: string | null;
+    /**
+     * Fixed Value
+     */
+    fixed_value?: string | null;
+    composition?: PayrollResultCompositionPublic | null;
+    /**
+     * Dependencies
+     */
+    dependencies: Array<PayrollResultDependencyPublic>;
+    /**
+     * Parameters
+     */
+    parameters: Array<PayrollResultParameterPublic>;
+};
+
+/**
+ * PayrollResultParameterPublic
+ */
+export type PayrollResultParameterPublic = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Value
+     */
+    value: string;
+};
+
+/**
+ * PayrollResultPathNodePublic
+ */
+export type PayrollResultPathNodePublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * PayrollResultReasonPublic
+ *
+ * A stable reason code explaining an empty or stale result list.
+ */
+export type PayrollResultReasonPublic = {
+    /**
+     * Code
+     */
+    code: 'no_month' | 'no_successful_run' | 'input_stale' | 'attendance_missing' | 'attendance_unlocked' | 'attendance_changed' | 'scope_stale' | 'config_stale' | 'latest_run_failed';
+    /**
+     * Message
+     */
+    message: string;
+};
+
+/**
+ * PayrollResultRowPublic
+ */
+export type PayrollResultRowPublic = {
+    /**
+     * Result Id
+     */
+    result_id: string;
+    employee: PayrollResultEmployeePublic;
+    attribution: PayrollResultAttributionPublic;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * PayrollResultRunPublic
+ */
+export type PayrollResultRunPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    trigger: PayrollCalcRunTrigger;
+    status: PayrollCalcRunStatus;
+    /**
+     * Config Snapshot Version
+     */
+    config_snapshot_version: number;
+    /**
+     * Input Version
+     */
+    input_version: number;
+    /**
+     * Started At
+     */
+    started_at: string;
+    /**
+     * Finished At
+     */
+    finished_at?: string | null;
+    /**
+     * Triggered By Name
+     */
+    triggered_by_name?: string | null;
+    /**
+     * Error Code
+     */
+    error_code?: string | null;
+    /**
+     * Error Message
+     */
+    error_message?: string | null;
+};
+
+/**
+ * PayrollResultSource
+ */
+export type PayrollResultSource = 'plan' | 'import' | 'formula' | 'fixed' | 'manual';
+
+/**
+ * PayrollResultTotalsPublic
+ */
+export type PayrollResultTotalsPublic = {
+    /**
+     * Employee Count
+     */
+    employee_count: number;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * PayrollResultWarningPublic
+ */
+export type PayrollResultWarningPublic = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Field Key
+     */
+    field_key?: string | null;
+    /**
+     * Field Keys
+     */
+    field_keys: Array<string>;
+    /**
+     * Calc Scheme Id
+     */
+    calc_scheme_id?: string | null;
+};
+
+/**
+ * PayrollResultsPublic
+ */
+export type PayrollResultsPublic = {
+    /**
+     * Data
+     */
+    data: Array<PayrollResultRowPublic>;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Fields
+     */
+    fields: Array<PayrollFieldMetaPublic>;
+    totals: PayrollResultTotalsPublic;
+    month: PayrollMonthPublic;
+    /**
+     * Data Source
+     */
+    data_source: 'current' | 'snapshot' | 'none';
+    /**
+     * Snapshot Version
+     */
+    snapshot_version?: number | null;
+    /**
+     * Reasons
+     */
+    reasons: Array<PayrollResultReasonPublic>;
 };
 
 /**
@@ -8459,6 +8899,88 @@ export type WorkdayParamsPublic = {
      * Count
      */
     count: number;
+};
+
+/**
+ * PayrollAttendanceSourcePublic
+ *
+ * Attendance identifiers frozen on a calculation run (spec 7.7).
+ */
+export type app__schemas_payroll__months__PayrollAttendanceSourcePublic = {
+    /**
+     * Attendance Month Id
+     */
+    attendance_month_id?: string | null;
+    /**
+     * Attendance Snapshot Id
+     */
+    attendance_snapshot_id?: string | null;
+    /**
+     * Attendance Snapshot Version
+     */
+    attendance_snapshot_version?: number | null;
+    /**
+     * Attendance Calc Run Id
+     */
+    attendance_calc_run_id?: string | null;
+    /**
+     * Calc Version
+     */
+    calc_version?: string | null;
+    /**
+     * Rules Version
+     */
+    rules_version?: string | null;
+    /**
+     * Locked At
+     */
+    locked_at?: string | null;
+};
+
+/**
+ * PayrollAttendanceSourcePublic
+ *
+ * The nine attendance values and their locked-source identifiers.
+ */
+export type app__schemas_payroll__results__PayrollAttendanceSourcePublic = {
+    /**
+     * Schema Version
+     */
+    schema_version?: number | null;
+    /**
+     * Attendance Month Id
+     */
+    attendance_month_id?: string | null;
+    /**
+     * Attendance Snapshot Id
+     */
+    attendance_snapshot_id?: string | null;
+    /**
+     * Attendance Snapshot Version
+     */
+    attendance_snapshot_version?: number | null;
+    /**
+     * Attendance Calc Run Id
+     */
+    attendance_calc_run_id?: string | null;
+    /**
+     * Calc Version
+     */
+    calc_version?: string | null;
+    /**
+     * Rules Version
+     */
+    rules_version?: string | null;
+    /**
+     * Locked At
+     */
+    locked_at?: string | null;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: string;
+    };
 };
 
 export type loginLoginAccessTokenData = {
@@ -15929,6 +16451,201 @@ export type payrollMonthsReadPayrollMonthEventsResponses = {
 };
 
 export type payrollMonthsReadPayrollMonthEventsResponse = payrollMonthsReadPayrollMonthEventsResponses[keyof payrollMonthsReadPayrollMonthEventsResponses];
+
+export type payrollResultsReadPayrollResultsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Month
+         */
+        month: string;
+        /**
+         * Dept Id
+         */
+        dept_id?: string | null;
+        /**
+         * Position Id
+         */
+        position_id?: string | null;
+        /**
+         * Cost Org Id
+         */
+        cost_org_id?: string | null;
+        /**
+         * Include Descendants
+         */
+        include_descendants?: boolean;
+        /**
+         * Unassigned
+         */
+        unassigned?: boolean;
+        /**
+         * Keyword
+         */
+        keyword?: string | null;
+        /**
+         * Sort
+         */
+        sort?: string | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/results/';
+};
+
+export type payrollResultsReadPayrollResultsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollResultsReadPayrollResultsError = payrollResultsReadPayrollResultsErrors[keyof payrollResultsReadPayrollResultsErrors];
+
+export type payrollResultsReadPayrollResultsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollResultsPublic;
+};
+
+export type payrollResultsReadPayrollResultsResponse = payrollResultsReadPayrollResultsResponses[keyof payrollResultsReadPayrollResultsResponses];
+
+export type payrollResultsExportPayrollResultsXlsxData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Month
+         */
+        month: string;
+        /**
+         * Dept Id
+         */
+        dept_id?: string | null;
+        /**
+         * Position Id
+         */
+        position_id?: string | null;
+        /**
+         * Cost Org Id
+         */
+        cost_org_id?: string | null;
+        /**
+         * Include Descendants
+         */
+        include_descendants?: boolean;
+        /**
+         * Unassigned
+         */
+        unassigned?: boolean;
+        /**
+         * Keyword
+         */
+        keyword?: string | null;
+        /**
+         * Sort
+         */
+        sort?: string | null;
+    };
+    url: '/api/v1/payroll/results/export.xlsx';
+};
+
+export type payrollResultsExportPayrollResultsXlsxErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollResultsExportPayrollResultsXlsxError = payrollResultsExportPayrollResultsXlsxErrors[keyof payrollResultsExportPayrollResultsXlsxErrors];
+
+export type payrollResultsExportPayrollResultsXlsxResponses = {
+    /**
+     * Payroll-detail Excel workbook
+     */
+    200: Blob | File;
+};
+
+export type payrollResultsExportPayrollResultsXlsxResponse = payrollResultsExportPayrollResultsXlsxResponses[keyof payrollResultsExportPayrollResultsXlsxResponses];
+
+export type payrollResultsReadPayrollResultDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Month
+         */
+        month: string;
+    };
+    url: '/api/v1/payroll/results/{employee_id}';
+};
+
+export type payrollResultsReadPayrollResultDetailErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollResultsReadPayrollResultDetailError = payrollResultsReadPayrollResultDetailErrors[keyof payrollResultsReadPayrollResultDetailErrors];
+
+export type payrollResultsReadPayrollResultDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollResultDetailPublic;
+};
+
+export type payrollResultsReadPayrollResultDetailResponse = payrollResultsReadPayrollResultDetailResponses[keyof payrollResultsReadPayrollResultDetailResponses];
 
 export type utilsTestEmailData = {
     body?: never;

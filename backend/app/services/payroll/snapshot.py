@@ -15,6 +15,7 @@ from typing import Any
 
 from sqlmodel import Session, col, select
 
+from app.enums import SalaryFieldCategory
 from app.models import (
     Company,
     Employee,
@@ -71,9 +72,11 @@ def _totals(
     return {key: fields.get(key, {}).get("value", "0.00") for key in TOTAL_FIELD_KEYS}
 
 
-def present_value(value: Decimal, field: SalaryFieldDef) -> str:
-    """Render one result value at its display scale (spec 1.2)."""
-    display_format = field_format(field.field_key, field.category)
+def present_value_for(
+    field_key: str, category: SalaryFieldCategory, value: Decimal
+) -> str:
+    """Render one value at the display scale its field format implies."""
+    display_format = field_format(field_key, category)
     quantum = DISPLAY_QUANTA.get(display_format)
     if quantum is not None:
         return format(value.quantize(quantum), "f")
@@ -81,6 +84,11 @@ def present_value(value: Decimal, field: SalaryFieldDef) -> str:
     if "." in text:
         text = text.rstrip("0").rstrip(".")
     return "0" if text in {"", "-0"} else text
+
+
+def present_value(value: Decimal, field: SalaryFieldDef) -> str:
+    """Render one result value at its display scale (spec 1.2)."""
+    return present_value_for(field.field_key, field.category, value)
 
 
 def build_payload(

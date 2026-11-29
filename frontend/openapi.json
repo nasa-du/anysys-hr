@@ -12144,6 +12144,398 @@
         }
       }
     },
+    "/api/v1/payroll/results/": {
+      "get": {
+        "tags": ["payroll-results"],
+        "summary": "Read Payroll Results",
+        "description": "List the filtered result set with dynamic fields and whole-set totals.",
+        "operationId": "payroll-results-read_payroll_results",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+              "title": "Month"
+            }
+          },
+          {
+            "name": "dept_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "uuid" },
+                { "type": "null" }
+              ],
+              "title": "Dept Id"
+            }
+          },
+          {
+            "name": "position_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "uuid" },
+                { "type": "null" }
+              ],
+              "title": "Position Id"
+            }
+          },
+          {
+            "name": "cost_org_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "uuid" },
+                { "type": "null" }
+              ],
+              "title": "Cost Org Id"
+            }
+          },
+          {
+            "name": "include_descendants",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Include Descendants"
+            }
+          },
+          {
+            "name": "unassigned",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Unassigned"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "maxLength": 100 },
+                { "type": "null" }
+              ],
+              "title": "Keyword"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "maxLength": 80 },
+                { "type": "null" }
+              ],
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollResultsPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/results/export.xlsx": {
+      "get": {
+        "tags": ["payroll-results"],
+        "summary": "Export Payroll Results Xlsx",
+        "description": "Export the filtered/sorted payroll detail and write its audit row.",
+        "operationId": "payroll-results-export_payroll_results_xlsx",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+              "title": "Month"
+            }
+          },
+          {
+            "name": "dept_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "uuid" },
+                { "type": "null" }
+              ],
+              "title": "Dept Id"
+            }
+          },
+          {
+            "name": "position_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "uuid" },
+                { "type": "null" }
+              ],
+              "title": "Position Id"
+            }
+          },
+          {
+            "name": "cost_org_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "uuid" },
+                { "type": "null" }
+              ],
+              "title": "Cost Org Id"
+            }
+          },
+          {
+            "name": "include_descendants",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Include Descendants"
+            }
+          },
+          {
+            "name": "unassigned",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Unassigned"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "maxLength": 100 },
+                { "type": "null" }
+              ],
+              "title": "Keyword"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "maxLength": 80 },
+                { "type": "null" }
+              ],
+              "title": "Sort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payroll-detail Excel workbook",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/results/{employee_id}": {
+      "get": {
+        "tags": ["payroll-results"],
+        "summary": "Read Payroll Result Detail",
+        "description": "Explain one employee's result with sources, formulas, and checks.",
+        "operationId": "payroll-results-read_payroll_result_detail",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "employee_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Employee Id"
+            }
+          },
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollResultDetailPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
     "/api/v1/utils/test-email/": {
       "post": {
         "tags": ["utils"],
@@ -18152,53 +18544,6 @@
         ],
         "title": "OaTripPublic"
       },
-      "PayrollAttendanceSourcePublic": {
-        "properties": {
-          "attendance_month_id": {
-            "anyOf": [
-              { "type": "string", "format": "uuid" },
-              { "type": "null" }
-            ],
-            "title": "Attendance Month Id"
-          },
-          "attendance_snapshot_id": {
-            "anyOf": [
-              { "type": "string", "format": "uuid" },
-              { "type": "null" }
-            ],
-            "title": "Attendance Snapshot Id"
-          },
-          "attendance_snapshot_version": {
-            "anyOf": [{ "type": "integer" }, { "type": "null" }],
-            "title": "Attendance Snapshot Version"
-          },
-          "attendance_calc_run_id": {
-            "anyOf": [
-              { "type": "string", "format": "uuid" },
-              { "type": "null" }
-            ],
-            "title": "Attendance Calc Run Id"
-          },
-          "calc_version": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Calc Version"
-          },
-          "rules_version": {
-            "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Rules Version"
-          },
-          "locked_at": {
-            "anyOf": [
-              { "type": "string", "format": "date-time" },
-              { "type": "null" }
-            ],
-            "title": "Locked At"
-          }
-        },
-        "type": "object",
-        "title": "PayrollAttendanceSourcePublic",
-        "description": "Attendance identifiers frozen on a calculation run (spec 7.7)."
-      },
       "PayrollCalcRunBriefPublic": {
         "properties": {
           "id": { "type": "string", "format": "uuid", "title": "Id" },
@@ -18279,7 +18624,7 @@
           },
           "input_version": { "type": "integer", "title": "Input Version" },
           "attendance": {
-            "$ref": "#/components/schemas/PayrollAttendanceSourcePublic"
+            "$ref": "#/components/schemas/app__schemas_payroll__months__PayrollAttendanceSourcePublic"
           },
           "started_at": {
             "type": "string",
@@ -18482,6 +18827,37 @@
           "position_payroll_config"
         ],
         "title": "PayrollConfigEntityType"
+      },
+      "PayrollFieldMetaPublic": {
+        "properties": {
+          "field_key": { "type": "string", "title": "Field Key" },
+          "label": { "type": "string", "title": "Label" },
+          "category": { "$ref": "#/components/schemas/SalaryFieldCategory" },
+          "calc_mode": { "$ref": "#/components/schemas/SalaryFieldCalcMode" },
+          "source_key": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Source Key"
+          },
+          "display_order": { "type": "integer", "title": "Display Order" },
+          "visible": { "type": "boolean", "title": "Visible" },
+          "format": {
+            "type": "string",
+            "enum": ["money", "days", "hours", "number"],
+            "title": "Format"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_key",
+          "label",
+          "category",
+          "calc_mode",
+          "display_order",
+          "visible",
+          "format"
+        ],
+        "title": "PayrollFieldMetaPublic",
+        "description": "One dynamic column; ``format`` is derived by the server."
       },
       "PayrollGlobalParamType": {
         "type": "string",
@@ -19462,6 +19838,479 @@
         "type": "object",
         "required": ["data", "count"],
         "title": "PayrollMonthsPublic"
+      },
+      "PayrollResultAttributionPublic": {
+        "properties": {
+          "dept_id": { "type": "string", "format": "uuid", "title": "Dept Id" },
+          "dept_code": { "type": "string", "title": "Dept Code" },
+          "dept_name": { "type": "string", "title": "Dept Name" },
+          "dept_path": {
+            "items": {
+              "$ref": "#/components/schemas/PayrollResultPathNodePublic"
+            },
+            "type": "array",
+            "title": "Dept Path"
+          },
+          "position_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Position Id"
+          },
+          "position_code": { "type": "string", "title": "Position Code" },
+          "position_name": { "type": "string", "title": "Position Name" },
+          "cost_org_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Cost Org Id"
+          },
+          "cost_org_code": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Cost Org Code"
+          },
+          "cost_org_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Cost Org Name"
+          },
+          "cost_org_path": {
+            "items": {
+              "$ref": "#/components/schemas/PayrollResultPathNodePublic"
+            },
+            "type": "array",
+            "title": "Cost Org Path"
+          },
+          "calc_scheme_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Calc Scheme Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dept_id",
+          "dept_code",
+          "dept_name",
+          "dept_path",
+          "position_id",
+          "position_code",
+          "position_name",
+          "cost_org_path",
+          "calc_scheme_id"
+        ],
+        "title": "PayrollResultAttributionPublic",
+        "description": "The frozen department, position, and cost-center attribution."
+      },
+      "PayrollResultCompositionPublic": {
+        "properties": {
+          "comp_id": { "type": "string", "format": "uuid", "title": "Comp Id" },
+          "comp_code": { "type": "string", "title": "Comp Code" },
+          "comp_name": { "type": "string", "title": "Comp Name" },
+          "version_no": { "type": "integer", "title": "Version No" },
+          "source_column": { "type": "string", "title": "Source Column" },
+          "source_label": { "type": "string", "title": "Source Label" },
+          "amount": { "type": "string", "title": "Amount" }
+        },
+        "type": "object",
+        "required": [
+          "comp_id",
+          "comp_code",
+          "comp_name",
+          "version_no",
+          "source_column",
+          "source_label",
+          "amount"
+        ],
+        "title": "PayrollResultCompositionPublic"
+      },
+      "PayrollResultConsistencyPublic": {
+        "properties": {
+          "check": { "type": "string", "title": "Check" },
+          "label": { "type": "string", "title": "Label" },
+          "status": {
+            "type": "string",
+            "enum": ["pass", "fail"],
+            "title": "Status"
+          },
+          "expected": { "type": "string", "title": "Expected" },
+          "actual": { "type": "string", "title": "Actual" }
+        },
+        "type": "object",
+        "required": ["check", "label", "status", "expected", "actual"],
+        "title": "PayrollResultConsistencyPublic"
+      },
+      "PayrollResultDependencyPublic": {
+        "properties": {
+          "key": { "type": "string", "title": "Key" },
+          "label": { "type": "string", "title": "Label" },
+          "kind": {
+            "type": "string",
+            "enum": ["field", "composition"],
+            "title": "Kind"
+          },
+          "value": { "type": "string", "title": "Value" }
+        },
+        "type": "object",
+        "required": ["key", "label", "kind", "value"],
+        "title": "PayrollResultDependencyPublic"
+      },
+      "PayrollResultDetailPublic": {
+        "properties": {
+          "result_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Result Id"
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "examples": ["2026-09"]
+          },
+          "month_status": { "$ref": "#/components/schemas/PayrollMonthStatus" },
+          "data_source": {
+            "type": "string",
+            "enum": ["current", "snapshot"],
+            "title": "Data Source"
+          },
+          "snapshot_version": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Snapshot Version"
+          },
+          "employee": {
+            "$ref": "#/components/schemas/PayrollResultEmployeePublic"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/PayrollResultAttributionPublic"
+          },
+          "attendance_source": {
+            "$ref": "#/components/schemas/app__schemas_payroll__results__PayrollAttendanceSourcePublic"
+          },
+          "run": { "$ref": "#/components/schemas/PayrollResultRunPublic" },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/PayrollResultFieldPublic"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "consistency": {
+            "items": {
+              "$ref": "#/components/schemas/PayrollResultConsistencyPublic"
+            },
+            "type": "array",
+            "title": "Consistency"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/PayrollResultWarningPublic"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result_id",
+          "month",
+          "month_status",
+          "data_source",
+          "employee",
+          "attribution",
+          "attendance_source",
+          "run",
+          "fields",
+          "consistency",
+          "warnings"
+        ],
+        "title": "PayrollResultDetailPublic"
+      },
+      "PayrollResultEmployeePublic": {
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Employee Id"
+          },
+          "employee_no": { "type": "string", "title": "Employee No" },
+          "employee_name": { "type": "string", "title": "Employee Name" }
+        },
+        "type": "object",
+        "required": ["employee_id", "employee_no", "employee_name"],
+        "title": "PayrollResultEmployeePublic"
+      },
+      "PayrollResultFieldPublic": {
+        "properties": {
+          "field_key": { "type": "string", "title": "Field Key" },
+          "label": { "type": "string", "title": "Label" },
+          "category": { "$ref": "#/components/schemas/SalaryFieldCategory" },
+          "calc_mode": { "$ref": "#/components/schemas/SalaryFieldCalcMode" },
+          "source_key": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Source Key"
+          },
+          "display_order": { "type": "integer", "title": "Display Order" },
+          "visible": { "type": "boolean", "title": "Visible" },
+          "format": {
+            "type": "string",
+            "enum": ["money", "days", "hours", "number"],
+            "title": "Format"
+          },
+          "value": { "type": "string", "title": "Value" },
+          "source": { "$ref": "#/components/schemas/PayrollResultSource" },
+          "produced_by_run_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Produced By Run Id"
+          },
+          "formula": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Formula"
+          },
+          "fixed_value": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Fixed Value"
+          },
+          "composition": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/PayrollResultCompositionPublic" },
+              { "type": "null" }
+            ]
+          },
+          "dependencies": {
+            "items": {
+              "$ref": "#/components/schemas/PayrollResultDependencyPublic"
+            },
+            "type": "array",
+            "title": "Dependencies"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/PayrollResultParameterPublic"
+            },
+            "type": "array",
+            "title": "Parameters"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_key",
+          "label",
+          "category",
+          "calc_mode",
+          "display_order",
+          "visible",
+          "format",
+          "value",
+          "source",
+          "dependencies",
+          "parameters"
+        ],
+        "title": "PayrollResultFieldPublic"
+      },
+      "PayrollResultParameterPublic": {
+        "properties": {
+          "key": { "type": "string", "title": "Key" },
+          "label": { "type": "string", "title": "Label" },
+          "value": { "type": "string", "title": "Value" }
+        },
+        "type": "object",
+        "required": ["key", "label", "value"],
+        "title": "PayrollResultParameterPublic"
+      },
+      "PayrollResultPathNodePublic": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "code": { "type": "string", "title": "Code" },
+          "name": { "type": "string", "title": "Name" }
+        },
+        "type": "object",
+        "required": ["id", "code", "name"],
+        "title": "PayrollResultPathNodePublic"
+      },
+      "PayrollResultReasonPublic": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "no_month",
+              "no_successful_run",
+              "input_stale",
+              "attendance_missing",
+              "attendance_unlocked",
+              "attendance_changed",
+              "scope_stale",
+              "config_stale",
+              "latest_run_failed"
+            ],
+            "title": "Code"
+          },
+          "message": { "type": "string", "title": "Message" }
+        },
+        "type": "object",
+        "required": ["code", "message"],
+        "title": "PayrollResultReasonPublic",
+        "description": "A stable reason code explaining an empty or stale result list."
+      },
+      "PayrollResultRowPublic": {
+        "properties": {
+          "result_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Result Id"
+          },
+          "employee": {
+            "$ref": "#/components/schemas/PayrollResultEmployeePublic"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/PayrollResultAttributionPublic"
+          },
+          "values": {
+            "additionalProperties": { "type": "string" },
+            "type": "object",
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": ["result_id", "employee", "attribution", "values"],
+        "title": "PayrollResultRowPublic"
+      },
+      "PayrollResultRunPublic": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "trigger": { "$ref": "#/components/schemas/PayrollCalcRunTrigger" },
+          "status": { "$ref": "#/components/schemas/PayrollCalcRunStatus" },
+          "config_snapshot_version": {
+            "type": "integer",
+            "title": "Config Snapshot Version"
+          },
+          "input_version": { "type": "integer", "title": "Input Version" },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ],
+            "title": "Finished At"
+          },
+          "triggered_by_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Triggered By Name"
+          },
+          "error_code": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Error Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "trigger",
+          "status",
+          "config_snapshot_version",
+          "input_version",
+          "started_at"
+        ],
+        "title": "PayrollResultRunPublic"
+      },
+      "PayrollResultSource": {
+        "type": "string",
+        "enum": ["plan", "import", "formula", "fixed", "manual"],
+        "title": "PayrollResultSource"
+      },
+      "PayrollResultTotalsPublic": {
+        "properties": {
+          "employee_count": { "type": "integer", "title": "Employee Count" },
+          "values": {
+            "additionalProperties": { "type": "string" },
+            "type": "object",
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": ["employee_count", "values"],
+        "title": "PayrollResultTotalsPublic"
+      },
+      "PayrollResultWarningPublic": {
+        "properties": {
+          "code": { "type": "string", "title": "Code" },
+          "message": { "type": "string", "title": "Message" },
+          "field_key": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Field Key"
+          },
+          "field_keys": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Field Keys"
+          },
+          "calc_scheme_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Calc Scheme Id"
+          }
+        },
+        "type": "object",
+        "required": ["code", "message", "field_keys"],
+        "title": "PayrollResultWarningPublic"
+      },
+      "PayrollResultsPublic": {
+        "properties": {
+          "data": {
+            "items": { "$ref": "#/components/schemas/PayrollResultRowPublic" },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": { "type": "integer", "title": "Count" },
+          "fields": {
+            "items": { "$ref": "#/components/schemas/PayrollFieldMetaPublic" },
+            "type": "array",
+            "title": "Fields"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/PayrollResultTotalsPublic"
+          },
+          "month": { "$ref": "#/components/schemas/PayrollMonthPublic" },
+          "data_source": {
+            "type": "string",
+            "enum": ["current", "snapshot", "none"],
+            "title": "Data Source"
+          },
+          "snapshot_version": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Snapshot Version"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/PayrollResultReasonPublic"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "count",
+          "fields",
+          "totals",
+          "month",
+          "data_source",
+          "reasons"
+        ],
+        "title": "PayrollResultsPublic"
       },
       "PersonnelSyncPreview": {
         "properties": {
@@ -22246,6 +23095,110 @@
         "type": "object",
         "required": ["data", "count"],
         "title": "WorkdayParamsPublic"
+      },
+      "app__schemas_payroll__months__PayrollAttendanceSourcePublic": {
+        "properties": {
+          "attendance_month_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Attendance Month Id"
+          },
+          "attendance_snapshot_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Attendance Snapshot Id"
+          },
+          "attendance_snapshot_version": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Attendance Snapshot Version"
+          },
+          "attendance_calc_run_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Attendance Calc Run Id"
+          },
+          "calc_version": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Calc Version"
+          },
+          "rules_version": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Rules Version"
+          },
+          "locked_at": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ],
+            "title": "Locked At"
+          }
+        },
+        "type": "object",
+        "title": "PayrollAttendanceSourcePublic",
+        "description": "Attendance identifiers frozen on a calculation run (spec 7.7)."
+      },
+      "app__schemas_payroll__results__PayrollAttendanceSourcePublic": {
+        "properties": {
+          "schema_version": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Schema Version"
+          },
+          "attendance_month_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Attendance Month Id"
+          },
+          "attendance_snapshot_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Attendance Snapshot Id"
+          },
+          "attendance_snapshot_version": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Attendance Snapshot Version"
+          },
+          "attendance_calc_run_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Attendance Calc Run Id"
+          },
+          "calc_version": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Calc Version"
+          },
+          "rules_version": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Rules Version"
+          },
+          "locked_at": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ],
+            "title": "Locked At"
+          },
+          "values": {
+            "additionalProperties": { "type": "string" },
+            "type": "object",
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": ["values"],
+        "title": "PayrollAttendanceSourcePublic",
+        "description": "The nine attendance values and their locked-source identifiers."
       }
     },
     "securitySchemes": {

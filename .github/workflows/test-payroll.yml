@@ -56,6 +56,8 @@ jobs:
             tests/payroll/test_calc_golden_real_db.py \
             tests/payroll/test_golden_calc_api.py \
             tests/payroll/test_months_api.py \
+            tests/payroll/test_results_api.py \
+            tests/payroll/test_results_query_counts.py \
             tests/payroll/test_schemas.py \
             tests/payroll/test_error_model.py \
             tests/payroll/test_access.py
@@ -98,8 +100,8 @@ jobs:
         working-directory: backend
       - run: docker compose down -v --remove-orphans
 
-  # Foundation paths plus the F1 500-employee x 40-field formula budget and
-  # the C1 500-employee x 40-field kernel budget. Month/list/summary/cost
+  # Foundation paths, the F1 500-employee x 40-field formula budget, the C1
+  # kernel budget, and the D1 1000-employee list pivot budget. Summary/cost
   # budgets land with their slices per spec section 20.
   test-payroll-performance:
     runs-on: ubuntu-latest
@@ -129,6 +131,7 @@ jobs:
           tests/payroll/test_performance_smoke.py
           tests/payroll/test_formula_performance.py
           tests/payroll/test_calc_performance.py
+          tests/payroll/test_results_performance.py
           -m performance
         working-directory: backend
       - run: docker compose down -v --remove-orphans

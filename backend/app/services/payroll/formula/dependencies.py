@@ -51,6 +51,21 @@ class ConsistencyViolation:
     actual: Decimal
 
 
+@dataclass(frozen=True, slots=True)
+class ConsistencyCheckResult:
+    """One category-anchored check, including the passing ones.
+
+    The payroll detail drawer explains every number, so it needs the expected
+    and actual values even when the check passed. Calculation only consumes
+    the violations.
+    """
+
+    check: str
+    expected: Decimal
+    actual: Decimal
+    passed: bool
+
+
 def _order_key(catalog: FieldCatalog, field_key: str) -> tuple[int, str]:
     field = catalog.fields_by_key[field_key]
     return (field.display_order, field.field_key)
@@ -255,22 +270,24 @@ def _category_sum(
     return _money(total)
 
 
-def consistency_violations(
+def consistency_check_results(
     catalog: FieldCatalog, values: Mapping[str, Decimal]
-) -> tuple[ConsistencyViolation, ...]:
+) -> tuple[ConsistencyCheckResult, ...]:
     """Run the five category-anchored checks in their fixed order."""
-    violations: list[ConsistencyViolation] = []
+    results: list[ConsistencyCheckResult] = []
 
     def check(check_key: str, expected: Decimal) -> None:
         actual = values.get(check_key)
         if actual is None:
             return
-        if actual != expected:
-            violations.append(
-                ConsistencyViolation(
-                    check=check_key, expected=expected, actual=_money(actual)
-                )
+        results.append(
+            ConsistencyCheckResult(
+                check=check_key,
+                expected=expected,
+                actual=actual,
+                passed=actual == expected,
             )
+        )
 
     def check_subtotal(check_key: str) -> None:
         if check_key not in values:
@@ -296,4 +313,17 @@ def consistency_violations(
     deduct_sum = values.get("deduct_sum")
     if "net" in values and gross is not None and deduct_sum is not None:
         check("net", _money(gross + deduct_sum))
-    return tuple(violations)
+    return tuple(results)
+
+
+def consistency_violations(
+    catalog: FieldCatalog, values: Mapping[str, Decimal]
+) -> tuple[ConsistencyViolation, ...]:
+    """Return only the failing checks; calculation fails on any entry."""
+    return tuple(
+        ConsistencyViolation(
+            check=result.check, expected=result.expected, actual=_money(result.actual)
+        )
+        for result in consistency_check_results(catalog, values)
+        if not result.passed
+    )

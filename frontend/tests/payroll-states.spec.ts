@@ -52,10 +52,10 @@ test("a fresh company sees the payroll empty states without month context on con
 
   await page.goto("/payroll/results")
   await expect(page.getByTestId("payroll-month-bar")).toBeVisible()
+  await expect(page.getByTestId("results-no-run")).toContainText("尚无记录")
   await expect(page.getByTestId("empty-state")).toContainText(
-    "工资列表功能建设中",
+    "还没有可展示的薪资结果",
   )
-  await expect(page.getByTestId("empty-state")).toContainText("当前薪资月份为")
 
   await page.goto("/payroll/config/compositions")
   await expect(page.getByTestId("empty-state")).toContainText("还没有薪资构成")

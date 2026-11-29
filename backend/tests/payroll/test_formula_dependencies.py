@@ -23,6 +23,7 @@ from app.services.payroll.formula import (
 )
 from app.services.payroll.formula.dependencies import (
     category_coverage_warnings,
+    consistency_check_results,
     consistency_violations,
 )
 
@@ -414,6 +415,41 @@ def test_consistency_can_be_invoked_directly() -> None:
 
 def test_consistency_skips_checks_when_subtotals_are_absent() -> None:
     assert consistency_violations(_salary_catalog(), {}) == ()
+
+
+def test_consistency_check_results_explain_passing_and_failing_checks() -> None:
+    catalog = _salary_catalog()
+    values = {
+        "base_pay": Decimal("100.00"),
+        "hightemp": Decimal("0.00"),
+        "normal_pay": Decimal("90.00"),
+        "phone_allowance": Decimal("20.00"),
+        "addon_sum": Decimal("20.00"),
+        "gross": Decimal("120.00"),
+        "social_this": Decimal("-10.00"),
+        "deduct_sum": Decimal("-10.00"),
+        "net": Decimal("110.00"),
+    }
+
+    results = consistency_check_results(catalog, values)
+
+    assert [
+        (result.check, result.expected, result.actual, result.passed)
+        for result in results
+    ] == [
+        ("normal_pay", Decimal("100.00"), Decimal("90.00"), False),
+        ("addon_sum", Decimal("20.00"), Decimal("20.00"), True),
+        ("gross", Decimal("110.00"), Decimal("120.00"), False),
+        ("deduct_sum", Decimal("-10.00"), Decimal("-10.00"), True),
+        ("net", Decimal("110.00"), Decimal("110.00"), True),
+    ]
+    assert [
+        (violation.check, violation.expected, violation.actual)
+        for violation in consistency_violations(catalog, values)
+    ] == [
+        ("normal_pay", Decimal("100.00"), Decimal("90.00")),
+        ("gross", Decimal("110.00"), Decimal("120.00")),
+    ]
 
 
 def test_consistency_raises_when_a_category_value_is_missing() -> None:

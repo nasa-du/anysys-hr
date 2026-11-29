@@ -60,6 +60,11 @@ class PayrollErrorCode(StrEnum):
     ATTENDANCE_SOURCE_STALE = "attendance_source_stale"
     SCOPE_STALE = "scope_stale"
 
+    # Results, payslips, reports, and exports
+    NO_SUCCESSFUL_RUN = "no_successful_run"
+    BATCH_TOO_LARGE = "batch_too_large"
+    ARTIFACT_WRITE_FAILED = "artifact_write_failed"
+
 
 class ImportRowErrorCode(StrEnum):
     """Row-level import errors (spec 7.11); stored on a batch row."""
@@ -160,6 +165,9 @@ PAYROLL_ERROR_MESSAGES: dict[PayrollErrorCode, str] = {
     PayrollErrorCode.INPUT_STALE: "薪资输入在核算后已变更，请重新核算",
     PayrollErrorCode.ATTENDANCE_SOURCE_STALE: "考勤来源在核算后已变化，请重新核算",
     PayrollErrorCode.SCOPE_STALE: "核算员工范围已变化，请重新核算",
+    PayrollErrorCode.NO_SUCCESSFUL_RUN: "该薪资月份尚无成功核算结果",
+    PayrollErrorCode.BATCH_TOO_LARGE: "导出数据量超过上限，请缩小筛选范围",
+    PayrollErrorCode.ARTIFACT_WRITE_FAILED: "导出文件生成失败，请重试",
 }
 
 

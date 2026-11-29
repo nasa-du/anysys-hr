@@ -49,6 +49,17 @@ WORKDAY_PARAMETER_KEYS = frozenset(
     }
 )
 
+COMPOSITION_INPUT_LABELS: dict[str, str] = {
+    "base_salary": "基本工资",
+    "hightemp_subsidy": "高温补贴",
+    "performance_salary": "绩效工资",
+    "overtime_pay": "加班费",
+    "confidentiality_allowance": "保密津贴",
+    "social_subsidy": "社保补贴",
+    "noncompete_subsidy": "竞业补贴",
+    "total_package": "总包",
+}
+
 WORKDAY_PARAMETER_LABELS: dict[str, str] = {
     "avg_pay_days": "月平均计薪天数",
     "work_hours": "日工作小时数",

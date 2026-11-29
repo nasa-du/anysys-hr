@@ -1879,6 +1879,8 @@ Employee expansion reuses `GET /employees/?company_id&position_id`.
 
 No revoke and no DELETE; commit does not calculate.
 
+> Payroll's import response models are published with a `Payroll` prefix (`PayrollImportPreviewPublic`, `PayrollImportBatchPublic`, `PayrollImportBatchesPublic`, `PayrollImportCommitPublic`, `PayrollImportMappingTemplatePublic`) because the attendance module already owns the unprefixed names in the shared OpenAPI document; the JSON shapes are unchanged. When `month` is supplied, `PayrollImportBatchesPublic` also carries a read-only month context (status, input version, active batch, and attendance source) used by the 月度导入 page.
+
 #### 12.3.9 `payroll-inputs` (3; nested under month)
 
 | Method + path | Request / query | Success response |

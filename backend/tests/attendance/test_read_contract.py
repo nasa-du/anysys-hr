@@ -239,3 +239,59 @@ def test_read_contract_imports_no_payroll_code() -> None:
         name.startswith(("app.services.payroll", "app.schemas_payroll"))
         for name in imported
     ), imported
+
+
+def test_overview_returns_locked_summaries_versions_and_inconsistencies(
+    db: Session,
+) -> None:
+    locked = _locked_month(db)
+
+    overview = read_contract.read_attendance_month_overview(
+        db, company_id=locked.company.id, month=MONTH
+    )
+
+    assert overview.attendance_month_id == locked.month.id
+    assert overview.status is AttendanceMonthStatus.LOCKED
+    assert overview.snapshot_id == locked.snapshot.id
+    assert overview.snapshot_version == 3
+    assert overview.locked_at == LOCKED_AT
+    assert overview.calc_run_id == locked.calc_run.id
+    assert overview.summaries[locked.employee.id].weekday_full == Decimal("21.0")
+    assert overview.inconsistent_employee_ids == frozenset()
+
+    other_run = create_calc_run(db, attendance_month_id=locked.month.id)
+    locked.summary.calc_run_id = other_run.id
+    db.add(locked.summary)
+    db.commit()
+
+    refreshed = read_contract.read_attendance_month_overview(
+        db, company_id=locked.company.id, month=MONTH
+    )
+    assert refreshed.inconsistent_employee_ids == frozenset({locked.employee.id})
+
+
+def test_overview_describes_missing_and_unlocked_months_without_raising(
+    db: Session,
+) -> None:
+    company = create_company(db)
+
+    missing = read_contract.read_attendance_month_overview(
+        db, company_id=company.id, month=MONTH
+    )
+    assert missing.attendance_month_id is None
+    assert missing.status is None
+    assert dict(missing.summaries) == {}
+
+    create_attendance_month(
+        db,
+        company_id=company.id,
+        month=MONTH,
+        status=AttendanceMonthStatus.CALCULATED,
+        is_stale=False,
+    )
+    unlocked = read_contract.read_attendance_month_overview(
+        db, company_id=company.id, month=MONTH
+    )
+    assert unlocked.status is AttendanceMonthStatus.CALCULATED
+    assert unlocked.snapshot_id is None
+    assert dict(unlocked.summaries) == {}

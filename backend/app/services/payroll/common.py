@@ -7,6 +7,7 @@ them the same way.
 """
 
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -22,6 +23,12 @@ from app.services.common import (
 )
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
+AMOUNT_QUANTUM = Decimal("0.01")
+
+
+def amount_text(value: Decimal) -> str:
+    """Render a payroll amount at the two-decimal input contract."""
+    return format(value.quantize(AMOUNT_QUANTUM), "f")
 
 
 def current_payroll_month() -> date:

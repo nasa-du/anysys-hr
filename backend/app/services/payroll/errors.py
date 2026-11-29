@@ -28,6 +28,46 @@ class PayrollErrorCode(StrEnum):
     # Assembly and calculation prerequisites
     POSITION_UNCONFIGURED = "position_unconfigured"
 
+    # Monthly import
+    NO_IMPORTABLE_COLUMNS = "no_importable_columns"
+    DUPLICATE_COLUMN_MAPPING = "duplicate_column_mapping"
+    PREVIEW_EXPIRED = "preview_expired"
+    IMPORT_COMMIT_CONFLICT = "import_commit_conflict"
+    NO_VALID_RECORDS = "no_valid_records"
+    SCOPE_CHANGED = "scope_changed"
+
+    # Manual monthly input
+    EMPLOYEE_OUT_OF_SCOPE = "employee_out_of_scope"
+    FIELD_NOT_IMPORTABLE = "field_not_importable"
+
+    # Month editability
+    MONTH_CONFIRMED = "month_confirmed"
+    MONTH_PAID = "month_paid"
+
+
+class ImportRowErrorCode(StrEnum):
+    """Row-level import errors (spec 7.11); stored on a batch row."""
+
+    UNKNOWN_EMPLOYEE = "unknown_employee"
+    OUT_OF_EMPLOYMENT = "out_of_employment"
+    DUPLICATE_EMPLOYEE_NO = "duplicate_employee_no"
+    MISSING_REQUIRED = "missing_required"
+    INVALID_NUMBER = "invalid_number"
+    IMPORT_VALUE_SCALE = "import_value_scale"
+    INVALID_RANGE = "invalid_range"
+
+
+class ImportWarningCode(StrEnum):
+    """Row-, column-, and impact-level warnings (spec 7.11)."""
+
+    NAME_MISMATCH = "name_mismatch"
+    ATTENDANCE_COLUMN_IGNORED = "attendance_column_ignored"
+    NON_IMPORTABLE_COLUMN_IGNORED = "non_importable_column_ignored"
+    UNKNOWN_COLUMN_IGNORED = "unknown_column_ignored"
+    MISSING_EMPLOYEE = "missing_employee"
+    MANUAL_OVERWRITE = "manual_overwrite"
+    SIGN_NORMALIZED = "sign_normalized"
+
 
 class FormulaErrorCode(StrEnum):
     SYNTAX_ERROR = "formula_syntax_error"
@@ -78,4 +118,25 @@ PAYROLL_ERROR_MESSAGES: dict[PayrollErrorCode, str] = {
     PayrollErrorCode.INVALID_FIELD_DEF: "字段定义不合法",
     PayrollErrorCode.FORMULA_INVALID: "公式校验未通过",
     PayrollErrorCode.POSITION_UNCONFIGURED: "该岗位未配置薪资装配",
+    PayrollErrorCode.NO_IMPORTABLE_COLUMNS: "文件没有可导入的薪资列",
+    PayrollErrorCode.DUPLICATE_COLUMN_MAPPING: "同一系统字段被映射了多次",
+    PayrollErrorCode.PREVIEW_EXPIRED: "预览已过期，请重新上传或粘贴内容后再提交",
+    PayrollErrorCode.IMPORT_COMMIT_CONFLICT: "批次已被其他操作更新，请刷新后重试",
+    PayrollErrorCode.NO_VALID_RECORDS: "没有有效记录，无法提交",
+    PayrollErrorCode.SCOPE_CHANGED: "员工范围已变化，请重新预览后再提交",
+    PayrollErrorCode.EMPLOYEE_OUT_OF_SCOPE: "员工不在本月薪资范围内",
+    PayrollErrorCode.FIELD_NOT_IMPORTABLE: "该字段不是可导入字段",
+    PayrollErrorCode.MONTH_CONFIRMED: "薪资月份已确认，不能修改输入",
+    PayrollErrorCode.MONTH_PAID: "薪资月份已发放，不能修改输入",
+}
+
+
+IMPORT_WARNING_MESSAGES: dict[ImportWarningCode, str] = {
+    ImportWarningCode.NAME_MISMATCH: "姓名与系统不一致，以工号为准",
+    ImportWarningCode.ATTENDANCE_COLUMN_IGNORED: "考勤自有列已忽略，值来自考勤锁定月",
+    ImportWarningCode.NON_IMPORTABLE_COLUMN_IGNORED: "非导入字段列已忽略",
+    ImportWarningCode.UNKNOWN_COLUMN_IGNORED: "未知列已忽略",
+    ImportWarningCode.MISSING_EMPLOYEE: "员工不在文件中，出现的列将按 0 写入",
+    ImportWarningCode.MANUAL_OVERWRITE: "将覆盖手工值",
+    ImportWarningCode.SIGN_NORMALIZED: "正数扣款已转为负数",
 }

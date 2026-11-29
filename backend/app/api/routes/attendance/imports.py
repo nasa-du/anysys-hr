@@ -1,4 +1,3 @@
-import json
 import uuid
 from datetime import date
 from typing import Annotated, Any
@@ -6,7 +5,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 
 from app.api.deps import CurrentUser, SessionDep, attendance_access
-from app.core.errors import DomainError, ErrorResponse
+from app.core.errors import ErrorResponse
 from app.enums import ImportBatchStatus, ImportDataType, ImportSeverity
 from app.schemas_attendance.common import MonthString
 from app.schemas_attendance.imports import (
@@ -18,10 +17,9 @@ from app.schemas_attendance.imports import (
     ImportMappingTemplatePublic,
     ImportPreviewPublic,
 )
-from app.services.attendance import import_mapping
 from app.services.attendance import imports as import_service
-from app.services.attendance.errors import AttendanceErrorCode
 from app.services.importing import parsing as import_parsing
+from app.services.importing.header import decode_column_mapping
 
 router = APIRouter(
     prefix="/attendance/imports",
@@ -36,8 +34,6 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     415: {"model": ErrorResponse},
     422: {"model": ErrorResponse},
 }
-
-INVALID_MAPPING_MESSAGE = "列映射格式不正确"
 
 Skip = Annotated[int, Query(ge=0)]
 Limit = Annotated[int, Query(ge=1, le=500)]
@@ -67,7 +63,7 @@ def preview_imports(
         content = file.file.read(import_parsing.MAX_FILE_BYTES + 1)
         file_name = file.filename
 
-    overrides = _decode_column_mapping(column_mapping)
+    overrides = decode_column_mapping(column_mapping)
     return import_service.preview_import(
         session,
         company_id=company_id,
@@ -199,17 +195,3 @@ def discard_import(session: SessionDep, batch_id: uuid.UUID) -> Any:
 def revoke_import(session: SessionDep, batch_id: uuid.UUID) -> Any:
     """Revoke the active committed batch in an editable month."""
     return import_service.revoke_batch(session, batch_id)
-
-
-def _decode_column_mapping(raw: str | None) -> dict[str, str | int | None] | None:
-    if not raw:
-        return None
-    try:
-        decoded = json.loads(raw)
-    except json.JSONDecodeError:
-        raise DomainError(
-            AttendanceErrorCode.IMPORT_PARSE_FAILED,
-            INVALID_MAPPING_MESSAGE,
-            field_errors={"column_mapping": INVALID_MAPPING_MESSAGE},
-        )
-    return import_mapping.normalize_overrides(decoded)

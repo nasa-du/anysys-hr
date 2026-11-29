@@ -1,7 +1,6 @@
 """Employee business rules: records, assignments, managers, and lifecycle."""
 
 import uuid
-from collections import defaultdict
 from typing import Any
 
 from fastapi.exceptions import RequestValidationError
@@ -26,6 +25,7 @@ from app.schemas_basic import (
     EmployeeUpdate,
 )
 from app.services.common import ACTIVE_EMPLOYEE_STATUSES, paginate
+from app.services.departments import descendant_department_ids
 
 EMPLOYEE_NOT_FOUND_MESSAGE = "员工不存在"
 COMPANY_NOT_FOUND_MESSAGE = "公司不存在"
@@ -263,27 +263,6 @@ def get_employee(session: Session, employee_id: uuid.UUID) -> EmployeePublic:
     return _public_one(session, get_employee_or_404(session, employee_id))
 
 
-def _descendant_department_ids(
-    session: Session, department: Department
-) -> set[uuid.UUID]:
-    """The department and every descendant, scoped to its company."""
-    departments = session.exec(
-        select(Department).where(col(Department.company_id) == department.company_id)
-    ).all()
-    children: dict[uuid.UUID | None, list[uuid.UUID]] = defaultdict(list)
-    for item in departments:
-        children[item.parent_id].append(item.id)
-
-    ids = {department.id}
-    pending = [department.id]
-    while pending:
-        for child_id in children.get(pending.pop(), []):
-            if child_id not in ids:
-                ids.add(child_id)
-                pending.append(child_id)
-    return ids
-
-
 def list_employees(
     session: Session,
     *,
@@ -325,7 +304,7 @@ def list_employees(
         if department is None:
             raise DomainError("not_found", DEPARTMENT_NOT_FOUND_MESSAGE)
         filters.append(
-            col(Employee.dept_id).in_(_descendant_department_ids(session, department))
+            col(Employee.dept_id).in_(descendant_department_ids(session, department))
         )
 
     if position_id is not None:

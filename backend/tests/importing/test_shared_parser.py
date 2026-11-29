@@ -74,3 +74,21 @@ def test_shared_import_modules_import_no_feature_module(module: ModuleType) -> N
         name.startswith(("app.services.attendance", "app.services.payroll"))
         for name in imported
     ), imported
+
+
+def test_duplicate_source_columns_keep_first_by_default_and_can_be_fatal() -> None:
+    parsed = parsing.parse_paste(text="工号,工号\nE101,E102\n")
+    fields = {"employee_no": header.FieldSpec(required=True, aliases=("工号",))}
+
+    table = header.detect_header(parsed, fields)
+    assert table.mapping["employee_no"].index == 0
+
+    with pytest.raises(DomainError) as exc_info:
+        header.detect_header(
+            parsed,
+            fields,
+            duplicate_error_code="duplicate_column_mapping",
+            duplicate_source_fatal=True,
+        )
+    assert exc_info.value.code == "duplicate_column_mapping"
+    assert exc_info.value.field_errors == {"employee_no": "列重复映射"}

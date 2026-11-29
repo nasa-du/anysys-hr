@@ -1073,6 +1073,36 @@ export type Body_login_login_access_token = {
 };
 
 /**
+ * Body_payroll-imports-preview_imports
+ */
+export type Body_payroll_imports_preview_imports = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * File
+     */
+    file?: Blob | File | null;
+    /**
+     * Text
+     */
+    text?: string | null;
+    /**
+     * Sheet Name
+     */
+    sheet_name?: string | null;
+    /**
+     * Column Mapping
+     */
+    column_mapping?: string | null;
+};
+
+/**
  * CalcRunPublic
  */
 export type CalcRunPublic = {
@@ -3672,6 +3702,37 @@ export type HolidaysPublic = {
 };
 
 /**
+ * ImportAttendanceCoveragePublic
+ *
+ * Alignment between the payroll scope and the attendance month summary.
+ */
+export type ImportAttendanceCoveragePublic = {
+    /**
+     * Status
+     */
+    status: 'missing' | 'unlocked' | 'locked';
+    /**
+     * Attendance Month Id
+     */
+    attendance_month_id?: string | null;
+    /**
+     * Snapshot Version
+     */
+    snapshot_version?: number | null;
+    /**
+     * Locked At
+     */
+    locked_at?: string | null;
+    /**
+     * Summary Count
+     */
+    summary_count: number;
+    missing: ImportImpactGroupPublic;
+    extra: ImportImpactGroupPublic;
+    inconsistent: ImportImpactGroupPublic;
+};
+
+/**
  * ImportBatchErrorPublic
  */
 export type ImportBatchErrorPublic = {
@@ -3867,6 +3928,75 @@ export type ImportBatchRecordsPublic = {
 };
 
 /**
+ * ImportBatchRowPublic
+ */
+export type ImportBatchRowPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Source Row Number
+     */
+    source_row_number: number;
+    /**
+     * Employee Id
+     */
+    employee_id?: string | null;
+    /**
+     * Employee No Raw
+     */
+    employee_no_raw?: string | null;
+    /**
+     * Employee No
+     */
+    employee_no?: string | null;
+    /**
+     * Employee Name
+     */
+    employee_name?: string | null;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: unknown;
+    };
+    status: PayrollImportRowStatus;
+    /**
+     * Error Code
+     */
+    error_code?: string | null;
+    /**
+     * Error Message
+     */
+    error_message?: string | null;
+    /**
+     * Warnings
+     */
+    warnings: Array<ImportRowWarningPublic>;
+    /**
+     * Raw Row
+     */
+    raw_row: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * ImportBatchRowsPublic
+ */
+export type ImportBatchRowsPublic = {
+    /**
+     * Data
+     */
+    data: Array<ImportBatchRowPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * ImportBatchStatus
  */
 export type ImportBatchStatus = 'preview' | 'committed' | 'superseded' | 'discarded' | 'revoked';
@@ -3905,6 +4035,34 @@ export type ImportCommitPublic = {
 };
 
 /**
+ * ImportCounts
+ */
+export type ImportCounts = {
+    /**
+     * Source Rows
+     */
+    source_rows: number;
+    /**
+     * Valid Records
+     */
+    valid_records: number;
+    /**
+     * Error Records
+     */
+    error_records: number;
+    /**
+     * Warning Records
+     */
+    warning_records: number;
+    /**
+     * Warning Counts
+     */
+    warning_counts: {
+        [key: string]: number;
+    };
+};
+
+/**
  * ImportDataType
  */
 export type ImportDataType = 'punch' | 'trip' | 'ot' | 'leave';
@@ -3929,6 +4087,28 @@ export type ImportEmployeeStats = {
      * Affected
      */
     affected?: number;
+};
+
+/**
+ * ImportIgnoredColumnPublic
+ */
+export type ImportIgnoredColumnPublic = {
+    /**
+     * Column
+     */
+    column: string;
+    /**
+     * Kind
+     */
+    kind: 'attendance' | 'non_importable' | 'unknown';
+    /**
+     * Field Key
+     */
+    field_key?: string | null;
+    /**
+     * Warning Code
+     */
+    warning_code: string;
 };
 
 /**
@@ -3981,6 +4161,132 @@ export type ImportImpactBatch = {
 };
 
 /**
+ * ImportImpactEmployeePublic
+ */
+export type ImportImpactEmployeePublic = {
+    /**
+     * Employee Id
+     */
+    employee_id: string;
+    /**
+     * Employee No
+     */
+    employee_no: string;
+    /**
+     * Employee Name
+     */
+    employee_name: string;
+};
+
+/**
+ * ImportImpactGroupPublic
+ */
+export type ImportImpactGroupPublic = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Employees
+     */
+    employees: Array<ImportImpactEmployeePublic>;
+};
+
+/**
+ * ImportImpactPublic
+ *
+ * What committing the batch will change, computed at preview time.
+ */
+export type ImportImpactPublic = {
+    added: ImportImpactGroupPublic;
+    changed: ImportImpactGroupPublic;
+    zeroed: ImportImpactGroupPublic;
+    missing: ImportImpactGroupPublic;
+    manual_overwrites: ImportManualOverwriteGroupPublic;
+};
+
+/**
+ * ImportIssuePublic
+ *
+ * One row-, column-, or impact-level error or warning.
+ */
+export type ImportIssuePublic = {
+    /**
+     * Source Row Number
+     */
+    source_row_number?: number | null;
+    /**
+     * Column Name
+     */
+    column_name?: string | null;
+    /**
+     * Employee No
+     */
+    employee_no?: string | null;
+    /**
+     * Field Key
+     */
+    field_key?: string | null;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Message
+     */
+    message: string;
+    severity: ImportSeverity;
+};
+
+/**
+ * ImportManualOverwriteGroupPublic
+ */
+export type ImportManualOverwriteGroupPublic = {
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Values
+     */
+    values: Array<ImportManualOverwritePublic>;
+};
+
+/**
+ * ImportManualOverwritePublic
+ */
+export type ImportManualOverwritePublic = {
+    /**
+     * Employee Id
+     */
+    employee_id: string;
+    /**
+     * Employee No
+     */
+    employee_no: string;
+    /**
+     * Employee Name
+     */
+    employee_name: string;
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Field Label
+     */
+    field_label: string;
+    /**
+     * Old Value
+     */
+    old_value: string;
+    /**
+     * New Value
+     */
+    new_value: string;
+};
+
+/**
  * ImportMappingTemplatePublic
  */
 export type ImportMappingTemplatePublic = {
@@ -4018,6 +4324,76 @@ export type ImportMappingTemplatePublic = {
 };
 
 /**
+ * ImportMonthAttendanceSamplePublic
+ */
+export type ImportMonthAttendanceSamplePublic = {
+    /**
+     * Employee Id
+     */
+    employee_id: string;
+    /**
+     * Employee No
+     */
+    employee_no: string;
+    /**
+     * Employee Name
+     */
+    employee_name: string;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * ImportMonthContextPublic
+ *
+ * Month state shown by the import page without a month endpoint.
+ */
+export type ImportMonthContextPublic = {
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Exists
+     */
+    exists: boolean;
+    status: PayrollMonthStatus;
+    /**
+     * Input Version
+     */
+    input_version: number;
+    /**
+     * Active Batch Id
+     */
+    active_batch_id?: string | null;
+    /**
+     * Attendance Status
+     */
+    attendance_status: 'missing' | 'unlocked' | 'locked';
+    /**
+     * Attendance Month Id
+     */
+    attendance_month_id?: string | null;
+    /**
+     * Attendance Snapshot Version
+     */
+    attendance_snapshot_version?: number | null;
+    /**
+     * Attendance Locked At
+     */
+    attendance_locked_at?: string | null;
+    /**
+     * Attendance Summary Count
+     */
+    attendance_summary_count: number;
+    attendance_sample?: ImportMonthAttendanceSamplePublic | null;
+};
+
+/**
  * ImportPreviewPublic
  */
 export type ImportPreviewPublic = {
@@ -4047,6 +4423,71 @@ export type ImportPreviewPublic = {
      * Commit Blocked Reason
      */
     commit_blocked_reason?: string | null;
+};
+
+/**
+ * ImportRowWarningPublic
+ */
+export type ImportRowWarningPublic = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Field Key
+     */
+    field_key?: string | null;
+};
+
+/**
+ * ImportSamplePublic
+ */
+export type ImportSamplePublic = {
+    /**
+     * Source Row Number
+     */
+    source_row_number: number;
+    /**
+     * Employee Id
+     */
+    employee_id?: string | null;
+    /**
+     * Employee No
+     */
+    employee_no?: string | null;
+    /**
+     * Employee Name
+     */
+    employee_name?: string | null;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: string;
+    };
+    /**
+     * Attendance Values
+     */
+    attendance_values?: {
+        [key: string]: string;
+    } | null;
+    status: PayrollImportRowStatus;
+    /**
+     * Error Code
+     */
+    error_code?: string | null;
+    /**
+     * Error Message
+     */
+    error_message?: string | null;
+    /**
+     * Warnings
+     */
+    warnings: Array<ImportRowWarningPublic>;
 };
 
 /**
@@ -4131,6 +4572,29 @@ export type InputBatches = {
     trip?: InputBatchInfo | null;
     ot?: InputBatchInfo | null;
     leave?: InputBatchInfo | null;
+};
+
+/**
+ * InputFieldMetaPublic
+ */
+export type InputFieldMetaPublic = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Label
+     */
+    label: string;
+    category: SalaryFieldCategory;
+    /**
+     * Display Order
+     */
+    display_order: number;
+    /**
+     * Format
+     */
+    format: 'money' | 'days' | 'hours' | 'number';
 };
 
 /**
@@ -4488,6 +4952,474 @@ export type PayrollConfigEntityType = 'compensation_composition' | 'calc_scheme'
  * PayrollGlobalParamType
  */
 export type PayrollGlobalParamType = 'number' | 'json';
+
+/**
+ * PayrollImportBatchPublic
+ */
+export type PayrollImportBatchPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Month
+     */
+    month: string;
+    status: PayrollImportBatchStatus;
+    source: PayrollImportBatchSource;
+    /**
+     * File Name
+     */
+    file_name?: string | null;
+    /**
+     * File Size
+     */
+    file_size?: number | null;
+    /**
+     * File Sha256
+     */
+    file_sha256?: string | null;
+    /**
+     * Sheet Name
+     */
+    sheet_name?: string | null;
+    /**
+     * Header Row Number
+     */
+    header_row_number?: number | null;
+    /**
+     * Header Columns
+     */
+    header_columns: Array<unknown>;
+    /**
+     * Column Mapping
+     */
+    column_mapping: {
+        [key: string]: unknown;
+    };
+    /**
+     * Parser Version
+     */
+    parser_version: string;
+    /**
+     * Source Rows
+     */
+    source_rows: number;
+    /**
+     * Valid Records
+     */
+    valid_records: number;
+    /**
+     * Error Records
+     */
+    error_records: number;
+    /**
+     * Warning Records
+     */
+    warning_records: number;
+    /**
+     * Warning Counts
+     */
+    warning_counts: {
+        [key: string]: unknown;
+    };
+    /**
+     * Operator Id
+     */
+    operator_id?: string | null;
+    /**
+     * Operator Name
+     */
+    operator_name?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Committed At
+     */
+    committed_at?: string | null;
+    /**
+     * Superseded At
+     */
+    superseded_at?: string | null;
+    /**
+     * Discarded At
+     */
+    discarded_at?: string | null;
+    /**
+     * Expires At
+     */
+    expires_at?: string | null;
+    /**
+     * Superseded By Batch Id
+     */
+    superseded_by_batch_id?: string | null;
+    /**
+     * Discard Reason
+     */
+    discard_reason?: string | null;
+    /**
+     * Payroll Month Id
+     */
+    payroll_month_id?: string | null;
+    counts: ImportCounts;
+    /**
+     * Can Commit
+     */
+    can_commit: boolean;
+    /**
+     * Commit Blocked Reason
+     */
+    commit_blocked_reason?: string | null;
+    /**
+     * Ignored Columns
+     */
+    ignored_columns: Array<ImportIgnoredColumnPublic>;
+    /**
+     * Samples
+     */
+    samples?: Array<ImportSamplePublic> | null;
+    impact?: ImportImpactPublic | null;
+};
+
+/**
+ * PayrollImportBatchSource
+ */
+export type PayrollImportBatchSource = 'upload' | 'paste';
+
+/**
+ * PayrollImportBatchStatus
+ */
+export type PayrollImportBatchStatus = 'preview' | 'committed' | 'superseded' | 'discarded';
+
+/**
+ * PayrollImportBatchesPublic
+ */
+export type PayrollImportBatchesPublic = {
+    /**
+     * Data
+     */
+    data: Array<PayrollImportBatchPublic>;
+    /**
+     * Count
+     */
+    count: number;
+    month?: ImportMonthContextPublic | null;
+};
+
+/**
+ * PayrollImportCommitPublic
+ */
+export type PayrollImportCommitPublic = {
+    batch: PayrollImportBatchPublic;
+    /**
+     * Superseded Batch Id
+     */
+    superseded_batch_id?: string | null;
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Input Version
+     */
+    input_version: number;
+    /**
+     * Needs Recalc
+     */
+    needs_recalc: boolean;
+};
+
+/**
+ * PayrollImportMappingTemplatePublic
+ */
+export type PayrollImportMappingTemplatePublic = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Column Mapping
+     */
+    column_mapping: {
+        [key: string]: string;
+    };
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * PayrollImportPreviewPublic
+ */
+export type PayrollImportPreviewPublic = {
+    batch: PayrollImportBatchPublic;
+    stats: ImportCounts;
+    /**
+     * Errors
+     */
+    errors: Array<ImportIssuePublic>;
+    /**
+     * Warnings
+     */
+    warnings: Array<ImportIssuePublic>;
+    /**
+     * Error Total
+     */
+    error_total: number;
+    /**
+     * Warning Total
+     */
+    warning_total: number;
+    /**
+     * Samples
+     */
+    samples: Array<ImportSamplePublic>;
+    impact: ImportImpactPublic;
+    attendance_coverage: ImportAttendanceCoveragePublic;
+    /**
+     * Ignored Columns
+     */
+    ignored_columns: Array<ImportIgnoredColumnPublic>;
+    /**
+     * Can Commit
+     */
+    can_commit: boolean;
+    /**
+     * Commit Blocked Reason
+     */
+    commit_blocked_reason?: string | null;
+};
+
+/**
+ * PayrollImportRowStatus
+ */
+export type PayrollImportRowStatus = 'valid' | 'error' | 'skipped';
+
+/**
+ * PayrollInputEmployeePublic
+ */
+export type PayrollInputEmployeePublic = {
+    /**
+     * Employee Id
+     */
+    employee_id: string;
+    /**
+     * Employee No
+     */
+    employee_no: string;
+    /**
+     * Employee Name
+     */
+    employee_name: string;
+    /**
+     * Dept Id
+     */
+    dept_id: string;
+    /**
+     * Dept Name
+     */
+    dept_name: string;
+    /**
+     * Position Id
+     */
+    position_id: string;
+    /**
+     * Position Name
+     */
+    position_name: string;
+};
+
+/**
+ * PayrollInputFieldPublic
+ */
+export type PayrollInputFieldPublic = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Label
+     */
+    label: string;
+    category: SalaryFieldCategory;
+    /**
+     * Display Order
+     */
+    display_order: number;
+    /**
+     * Format
+     */
+    format: 'money' | 'days' | 'hours' | 'number';
+    /**
+     * Value
+     */
+    value: string;
+    source?: PayrollInputSource | null;
+    /**
+     * Source Batch Id
+     */
+    source_batch_id?: string | null;
+    /**
+     * Updated By Name
+     */
+    updated_by_name?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+};
+
+/**
+ * PayrollInputPublic
+ */
+export type PayrollInputPublic = {
+    employee: PayrollInputEmployeePublic;
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Input Version
+     */
+    input_version: number;
+    /**
+     * Fields
+     */
+    fields: Array<PayrollInputFieldPublic>;
+    /**
+     * Warnings
+     */
+    warnings: Array<PayrollInputWarningPublic>;
+};
+
+/**
+ * PayrollInputRowPublic
+ */
+export type PayrollInputRowPublic = {
+    /**
+     * Employee Id
+     */
+    employee_id: string;
+    /**
+     * Employee No
+     */
+    employee_no: string;
+    /**
+     * Employee Name
+     */
+    employee_name: string;
+    /**
+     * Dept Id
+     */
+    dept_id: string;
+    /**
+     * Dept Name
+     */
+    dept_name: string;
+    /**
+     * Position Id
+     */
+    position_id: string;
+    /**
+     * Position Name
+     */
+    position_name: string;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * PayrollInputSource
+ */
+export type PayrollInputSource = 'import' | 'manual';
+
+/**
+ * PayrollInputUpdate
+ */
+export type PayrollInputUpdate = {
+    /**
+     * Values
+     */
+    values: Array<PayrollInputValueUpdate>;
+};
+
+/**
+ * PayrollInputValueUpdate
+ */
+export type PayrollInputValueUpdate = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Value
+     */
+    value?: string | null;
+};
+
+/**
+ * PayrollInputWarningPublic
+ */
+export type PayrollInputWarningPublic = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Message
+     */
+    message: string;
+};
+
+/**
+ * PayrollInputsPublic
+ */
+export type PayrollInputsPublic = {
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Input Version
+     */
+    input_version: number;
+    /**
+     * Fields
+     */
+    fields: Array<InputFieldMetaPublic>;
+    /**
+     * Data
+     */
+    data: Array<PayrollInputRowPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * PayrollMonthStatus
+ */
+export type PayrollMonthStatus = 'draft' | 'calculated' | 'confirmed' | 'paid';
 
 /**
  * PersonnelSyncPreview
@@ -13038,6 +13970,513 @@ export type payrollPositionConfigsReadPositionConfigRevisionResponses = {
 };
 
 export type payrollPositionConfigsReadPositionConfigRevisionResponse = payrollPositionConfigsReadPositionConfigRevisionResponses[keyof payrollPositionConfigsReadPositionConfigRevisionResponses];
+
+export type payrollImportsPreviewImportsData = {
+    body: Body_payroll_imports_preview_imports;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payroll/imports/preview';
+};
+
+export type payrollImportsPreviewImportsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Content Too Large
+     */
+    413: ErrorResponse;
+    /**
+     * Unsupported Media Type
+     */
+    415: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollImportsPreviewImportsError = payrollImportsPreviewImportsErrors[keyof payrollImportsPreviewImportsErrors];
+
+export type payrollImportsPreviewImportsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollImportPreviewPublic;
+};
+
+export type payrollImportsPreviewImportsResponse = payrollImportsPreviewImportsResponses[keyof payrollImportsPreviewImportsResponses];
+
+export type payrollImportsReadMappingTemplateData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/imports/mapping-template';
+};
+
+export type payrollImportsReadMappingTemplateErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Content Too Large
+     */
+    413: ErrorResponse;
+    /**
+     * Unsupported Media Type
+     */
+    415: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollImportsReadMappingTemplateError = payrollImportsReadMappingTemplateErrors[keyof payrollImportsReadMappingTemplateErrors];
+
+export type payrollImportsReadMappingTemplateResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollImportMappingTemplatePublic;
+};
+
+export type payrollImportsReadMappingTemplateResponse = payrollImportsReadMappingTemplateResponses[keyof payrollImportsReadMappingTemplateResponses];
+
+export type payrollImportsReadImportBatchesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Month
+         */
+        month?: string | null;
+        /**
+         * Status
+         */
+        status?: PayrollImportBatchStatus | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/imports/';
+};
+
+export type payrollImportsReadImportBatchesErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Content Too Large
+     */
+    413: ErrorResponse;
+    /**
+     * Unsupported Media Type
+     */
+    415: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollImportsReadImportBatchesError = payrollImportsReadImportBatchesErrors[keyof payrollImportsReadImportBatchesErrors];
+
+export type payrollImportsReadImportBatchesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollImportBatchesPublic;
+};
+
+export type payrollImportsReadImportBatchesResponse = payrollImportsReadImportBatchesResponses[keyof payrollImportsReadImportBatchesResponses];
+
+export type payrollImportsReadImportBatchData = {
+    body?: never;
+    path: {
+        /**
+         * Batch Id
+         */
+        batch_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/imports/{batch_id}';
+};
+
+export type payrollImportsReadImportBatchErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Content Too Large
+     */
+    413: ErrorResponse;
+    /**
+     * Unsupported Media Type
+     */
+    415: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollImportsReadImportBatchError = payrollImportsReadImportBatchErrors[keyof payrollImportsReadImportBatchErrors];
+
+export type payrollImportsReadImportBatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollImportBatchPublic;
+};
+
+export type payrollImportsReadImportBatchResponse = payrollImportsReadImportBatchResponses[keyof payrollImportsReadImportBatchResponses];
+
+export type payrollImportsReadImportBatchRowsData = {
+    body?: never;
+    path: {
+        /**
+         * Batch Id
+         */
+        batch_id: string;
+    };
+    query?: {
+        /**
+         * Status
+         */
+        status?: PayrollImportRowStatus | null;
+        /**
+         * Severity
+         */
+        severity?: ImportSeverity | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/imports/{batch_id}/rows';
+};
+
+export type payrollImportsReadImportBatchRowsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Content Too Large
+     */
+    413: ErrorResponse;
+    /**
+     * Unsupported Media Type
+     */
+    415: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollImportsReadImportBatchRowsError = payrollImportsReadImportBatchRowsErrors[keyof payrollImportsReadImportBatchRowsErrors];
+
+export type payrollImportsReadImportBatchRowsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportBatchRowsPublic;
+};
+
+export type payrollImportsReadImportBatchRowsResponse = payrollImportsReadImportBatchRowsResponses[keyof payrollImportsReadImportBatchRowsResponses];
+
+export type payrollImportsCommitImportData = {
+    body?: never;
+    path: {
+        /**
+         * Batch Id
+         */
+        batch_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/imports/{batch_id}/commit';
+};
+
+export type payrollImportsCommitImportErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Content Too Large
+     */
+    413: ErrorResponse;
+    /**
+     * Unsupported Media Type
+     */
+    415: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollImportsCommitImportError = payrollImportsCommitImportErrors[keyof payrollImportsCommitImportErrors];
+
+export type payrollImportsCommitImportResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollImportCommitPublic;
+};
+
+export type payrollImportsCommitImportResponse = payrollImportsCommitImportResponses[keyof payrollImportsCommitImportResponses];
+
+export type payrollImportsDiscardImportData = {
+    body?: never;
+    path: {
+        /**
+         * Batch Id
+         */
+        batch_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/imports/{batch_id}/discard';
+};
+
+export type payrollImportsDiscardImportErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Content Too Large
+     */
+    413: ErrorResponse;
+    /**
+     * Unsupported Media Type
+     */
+    415: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollImportsDiscardImportError = payrollImportsDiscardImportErrors[keyof payrollImportsDiscardImportErrors];
+
+export type payrollImportsDiscardImportResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollImportBatchPublic;
+};
+
+export type payrollImportsDiscardImportResponse = payrollImportsDiscardImportResponses[keyof payrollImportsDiscardImportResponses];
+
+export type payrollInputsReadPayrollInputsData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Dept Id
+         */
+        dept_id?: string | null;
+        /**
+         * Position Id
+         */
+        position_id?: string | null;
+        /**
+         * Keyword
+         */
+        keyword?: string | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/months/{month}/inputs/';
+};
+
+export type payrollInputsReadPayrollInputsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollInputsReadPayrollInputsError = payrollInputsReadPayrollInputsErrors[keyof payrollInputsReadPayrollInputsErrors];
+
+export type payrollInputsReadPayrollInputsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollInputsPublic;
+};
+
+export type payrollInputsReadPayrollInputsResponse = payrollInputsReadPayrollInputsResponses[keyof payrollInputsReadPayrollInputsResponses];
+
+export type payrollInputsReadPayrollInputData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/months/{month}/inputs/{employee_id}';
+};
+
+export type payrollInputsReadPayrollInputErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollInputsReadPayrollInputError = payrollInputsReadPayrollInputErrors[keyof payrollInputsReadPayrollInputErrors];
+
+export type payrollInputsReadPayrollInputResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollInputPublic;
+};
+
+export type payrollInputsReadPayrollInputResponse = payrollInputsReadPayrollInputResponses[keyof payrollInputsReadPayrollInputResponses];
+
+export type payrollInputsUpdatePayrollInputData = {
+    body: PayrollInputUpdate;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/months/{month}/inputs/{employee_id}';
+};
+
+export type payrollInputsUpdatePayrollInputErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollInputsUpdatePayrollInputError = payrollInputsUpdatePayrollInputErrors[keyof payrollInputsUpdatePayrollInputErrors];
+
+export type payrollInputsUpdatePayrollInputResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollInputPublic;
+};
+
+export type payrollInputsUpdatePayrollInputResponse = payrollInputsUpdatePayrollInputResponses[keyof payrollInputsUpdatePayrollInputResponses];
 
 export type utilsTestEmailData = {
     body?: never;

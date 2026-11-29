@@ -1,6 +1,7 @@
 """Department business rules: CRUD, tree reads, hierarchy, and blockers."""
 
 import uuid
+from collections import defaultdict
 
 from sqlalchemy import ColumnElement, func, or_, update
 from sqlalchemy.exc import IntegrityError
@@ -123,6 +124,26 @@ def _public_many(
 
 def _public_one(session: Session, department: Department) -> DepartmentPublic:
     return _public_many(session, [department])[0]
+
+
+def descendant_department_ids(
+    session: Session, department: Department
+) -> set[uuid.UUID]:
+    """The department and every descendant, scoped to its company."""
+    departments = session.exec(
+        select(Department).where(col(Department.company_id) == department.company_id)
+    ).all()
+    children: dict[uuid.UUID | None, list[uuid.UUID]] = defaultdict(list)
+    for item in departments:
+        children[item.parent_id].append(item.id)
+    ids = {department.id}
+    pending = [department.id]
+    while pending:
+        for child_id in children.get(pending.pop(), []):
+            if child_id not in ids:
+                ids.add(child_id)
+                pending.append(child_id)
+    return ids
 
 
 def get_department(session: Session, department_id: uuid.UUID) -> DepartmentPublic:

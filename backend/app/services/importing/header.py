@@ -10,6 +10,7 @@ The module is feature-neutral: it carries no module's column registry and
 imports no feature code.
 """
 
+import json
 import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -32,6 +33,7 @@ UNKNOWN_FIELD_TEMPLATE = "未知列映射字段：{field}"
 NO_HEADER_MESSAGE = "无法识别表头，请确认文件包含规范的中文列名"
 MISSING_COLUMNS_MESSAGE = "缺少必填列：{columns}"
 DUPLICATE_MAPPING_MESSAGE = "同一列不能映射到多个字段：{columns}"
+DUPLICATE_SOURCE_MESSAGE = "同一字段不能映射到多列：{columns}"
 INVALID_MAPPING_MESSAGE = "列映射格式不正确"
 
 
@@ -98,8 +100,15 @@ def detect_header(
     fields: Mapping[str, FieldSpec],
     *,
     overrides: dict[str, str | int | None] | None = None,
+    duplicate_error_code: str = ImportErrorCode.MISSING_REQUIRED_COLUMN,
+    duplicate_source_fatal: bool = False,
 ) -> DetectedTable:
-    """Detect the header row, resolve the mapping, and split off data rows."""
+    """Detect the header row, resolve the mapping, and split off data rows.
+
+    ``duplicate_error_code`` lets a feature module raise its own stable code
+    for two fields mapped to one column; the default stays compatible with
+    the attendance vocabulary.
+    """
     if not sheet.rows:
         raise _missing_required_error(fields, _required_fields(fields))
 
@@ -123,10 +132,20 @@ def detect_header(
         )
 
     header_columns = list(header_row.cells)
-    mapping = _detect_mapping(header_columns, aliases)
+    mapping = _detect_mapping(
+        header_columns,
+        aliases,
+        duplicate_error_code=duplicate_error_code,
+        duplicate_source_fatal=duplicate_source_fatal,
+    )
     if overrides:
         mapping = _apply_overrides(header_columns, fields, mapping, overrides)
-    _validate_mapping(header_columns, fields, mapping)
+    _validate_mapping(
+        header_columns,
+        fields,
+        mapping,
+        duplicate_error_code=duplicate_error_code,
+    )
 
     used = {ref.index for ref in mapping.values()}
     ignored = [
@@ -151,15 +170,28 @@ def _row_match_count(cells: list[str], aliases: dict[str, tuple[str, ...]]) -> i
 
 
 def _detect_mapping(
-    header_columns: list[str], aliases: dict[str, tuple[str, ...]]
+    header_columns: list[str],
+    aliases: dict[str, tuple[str, ...]],
+    *,
+    duplicate_error_code: str,
+    duplicate_source_fatal: bool,
 ) -> dict[str, ColumnRef]:
     normalized = [normalize_header(column) for column in header_columns]
     mapping: dict[str, ColumnRef] = {}
     for field, field_aliases in aliases.items():
-        for index, column in enumerate(normalized):
-            if column in field_aliases:
-                mapping[field] = ColumnRef(column=header_columns[index], index=index)
-                break
+        matches = [
+            index for index, column in enumerate(normalized) if column in field_aliases
+        ]
+        if len(matches) > 1 and duplicate_source_fatal:
+            columns = "、".join(header_columns[index] for index in matches)
+            raise DomainError(
+                duplicate_error_code,
+                DUPLICATE_SOURCE_MESSAGE.format(columns=columns),
+                field_errors={field: DUPLICATE_COLUMN},
+            )
+        if matches:
+            index = matches[0]
+            mapping[field] = ColumnRef(column=header_columns[index], index=index)
     return mapping
 
 
@@ -231,6 +263,8 @@ def _validate_mapping(
     header_columns: list[str],
     fields: Mapping[str, FieldSpec],
     mapping: dict[str, ColumnRef],
+    *,
+    duplicate_error_code: str,
 ) -> None:
     missing = [
         field
@@ -256,10 +290,27 @@ def _validate_mapping(
             if len(assigned) > 1
         )
         raise DomainError(
-            ImportErrorCode.MISSING_REQUIRED_COLUMN,
+            duplicate_error_code,
             DUPLICATE_MAPPING_MESSAGE.format(columns=columns),
             field_errors=duplicated,
         )
+
+
+def decode_column_mapping(
+    raw: str | None,
+) -> dict[str, str | int | None] | None:
+    """Decode the multipart ``column_mapping`` field shared by import routes."""
+    if not raw:
+        return None
+    try:
+        decoded = json.loads(raw)
+    except json.JSONDecodeError:
+        raise DomainError(
+            ImportErrorCode.IMPORT_PARSE_FAILED,
+            INVALID_MAPPING_MESSAGE,
+            field_errors={"column_mapping": INVALID_MAPPING_MESSAGE},
+        )
+    return normalize_overrides(decoded)
 
 
 def normalize_overrides(raw: Any) -> dict[str, str | int | None]:

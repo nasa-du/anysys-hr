@@ -56,6 +56,30 @@ export const PAYROLL_ATTENDANCE_LOCK_LABELS: Record<
   missing: "缺月考勤",
 }
 
+export const PAYROLL_ATTENDANCE_FIELD_KEYS = [
+  "weekday_full",
+  "weekend_full",
+  "weekday_attended",
+  "weekend_attended",
+  "paid_leave_days",
+  "ot_weekday_hours",
+  "ot_weekend_hours",
+  "ot_holiday_hours",
+  "attendance_deduct",
+] as const
+
+export const PAYROLL_ATTENDANCE_FIELD_LABELS: Record<string, string> = {
+  weekday_full: "工作日满勤",
+  weekend_full: "周末满勤",
+  weekday_attended: "工作日出勤",
+  weekend_attended: "周末出勤",
+  paid_leave_days: "带薪假天数",
+  ot_weekday_hours: "工作日加班",
+  ot_weekend_hours: "周末加班",
+  ot_holiday_hours: "节假日加班",
+  attendance_deduct: "考勤扣款",
+}
+
 export type PayrollImportBatchStatus =
   | "preview"
   | "committed"
@@ -70,6 +94,16 @@ export const PAYROLL_IMPORT_BATCH_STATUS_LABELS: Record<
   committed: "已生效",
   superseded: "已替代",
   discarded: "已丢弃",
+}
+
+export const PAYROLL_IMPORT_BATCH_STATUS_BADGE: Record<
+  PayrollImportBatchStatus,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
+  preview: "outline",
+  committed: "default",
+  superseded: "secondary",
+  discarded: "destructive",
 }
 
 export type PayrollImportBatchSource = "upload" | "paste"

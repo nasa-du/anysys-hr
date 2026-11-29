@@ -7,10 +7,12 @@ tables. Attendance imports no payroll code.
 """
 
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
+from types import MappingProxyType
 
 from sqlmodel import Session, col, select
 
@@ -32,9 +34,11 @@ SUMMARY_MISSING_MESSAGE = "员工缺少考勤月汇总"
 SOURCE_INCONSISTENT_MESSAGE = "考勤月汇总与锁定快照的计算批次不一致"
 
 __all__ = [
+    "AttendanceMonthOverview",
     "AttendanceReadErrorCode",
     "AttendanceSource",
     "AttendanceSourceValues",
+    "read_attendance_month_overview",
     "read_locked_month_summary",
 ]
 
@@ -96,6 +100,87 @@ def _summary_values(summary: AttendanceMonthSummary) -> AttendanceSourceValues:
         ot_weekend_hours=_quantized(summary.ot_weekend_hours, AMOUNT_QUANTUM),
         ot_holiday_hours=_quantized(summary.ot_holiday_hours, AMOUNT_QUANTUM),
         attendance_deduct=_quantized(summary.attendance_deduct, AMOUNT_QUANTUM),
+    )
+
+
+@dataclass(frozen=True)
+class AttendanceMonthOverview:
+    """Read-only month coverage used by payroll preview and the source card.
+
+    The month may be missing or unlocked; callers decide whether that blocks
+    their operation. ``summaries`` contains every month-summary row keyed by
+    employee, and ``inconsistent_employee_ids`` marks summaries whose calc run
+    disagrees with the latest locked snapshot.
+    """
+
+    attendance_month_id: uuid.UUID | None
+    status: AttendanceMonthStatus | None
+    snapshot_id: uuid.UUID | None
+    snapshot_version: int | None
+    locked_at: datetime | None
+    calc_run_id: uuid.UUID | None
+    summaries: Mapping[uuid.UUID, AttendanceSourceValues]
+    inconsistent_employee_ids: frozenset[uuid.UUID]
+
+
+def read_attendance_month_overview(
+    session: Session, *, company_id: uuid.UUID, month: date
+) -> AttendanceMonthOverview:
+    """Return month status, latest snapshot, and every summary value.
+
+    Unlike ``read_locked_month_summary`` this never raises for a missing or
+    unlocked month: preview needs to describe the source without blocking the
+    file import. Calculation still calls the strict per-employee contract.
+    """
+    month_start = month.replace(day=1)
+    month_row = session.exec(
+        select(AttendanceMonth).where(
+            col(AttendanceMonth.company_id) == company_id,
+            col(AttendanceMonth.month) == month_start,
+        )
+    ).first()
+    if month_row is None:
+        return AttendanceMonthOverview(
+            attendance_month_id=None,
+            status=None,
+            snapshot_id=None,
+            snapshot_version=None,
+            locked_at=None,
+            calc_run_id=None,
+            summaries=MappingProxyType({}),
+            inconsistent_employee_ids=frozenset(),
+        )
+
+    snapshot = session.exec(
+        select(AttendanceMonthSnapshot)
+        .where(
+            col(AttendanceMonthSnapshot.attendance_month_id) == month_row.id,
+        )
+        .order_by(
+            col(AttendanceMonthSnapshot.version).desc(),
+            col(AttendanceMonthSnapshot.id).desc(),
+        )
+    ).first()
+    summaries: dict[uuid.UUID, AttendanceSourceValues] = {}
+    inconsistent: set[uuid.UUID] = set()
+    for summary in session.exec(
+        select(AttendanceMonthSummary).where(
+            col(AttendanceMonthSummary.attendance_month_id) == month_row.id,
+        )
+    ).all():
+        summaries[summary.employee_id] = _summary_values(summary)
+        if snapshot is not None and summary.calc_run_id != snapshot.calc_run_id:
+            inconsistent.add(summary.employee_id)
+
+    return AttendanceMonthOverview(
+        attendance_month_id=month_row.id,
+        status=month_row.status,
+        snapshot_id=snapshot.id if snapshot is not None else None,
+        snapshot_version=snapshot.version if snapshot is not None else None,
+        locked_at=snapshot.locked_at if snapshot is not None else None,
+        calc_run_id=snapshot.calc_run_id if snapshot is not None else None,
+        summaries=MappingProxyType(summaries),
+        inconsistent_employee_ids=frozenset(inconsistent),
     )
 
 

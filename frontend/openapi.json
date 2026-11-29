@@ -7946,6 +7946,973 @@
         }
       }
     },
+    "/api/v1/payroll/calc-schemes/": {
+      "get": {
+        "tags": ["payroll-calc-schemes"],
+        "summary": "Read Calc Schemes",
+        "description": "List the company's calculation schemes ordered by code.",
+        "operationId": "payroll-calc-schemes-read_calc_schemes",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "maxLength": 100 },
+                { "type": "null" }
+              ],
+              "title": "Keyword"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+              "title": "Is Active"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalcSchemesPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "post": {
+        "tags": ["payroll-calc-schemes"],
+        "summary": "Create Calc Scheme",
+        "description": "Create a scheme and its first aggregate revision.",
+        "operationId": "payroll-calc-schemes-create_calc_scheme",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CalcSchemeCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalcSchemePublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/calc-schemes/{scheme_id}": {
+      "get": {
+        "tags": ["payroll-calc-schemes"],
+        "summary": "Read Calc Scheme",
+        "description": "Get one scheme with revision, override, and usage counts.",
+        "operationId": "payroll-calc-schemes-read_calc_scheme",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "scheme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scheme Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalcSchemePublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "patch": {
+        "tags": ["payroll-calc-schemes"],
+        "summary": "Update Calc Scheme",
+        "description": "Edit scheme metadata in place and append a revision.",
+        "operationId": "payroll-calc-schemes-update_calc_scheme",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "scheme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scheme Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CalcSchemeUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalcSchemePublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/calc-schemes/{scheme_id}/formulas/": {
+      "get": {
+        "tags": ["payroll-calc-schemes"],
+        "summary": "Read Calc Scheme Formulas",
+        "description": "Return overrides and the effective formula set with dependencies.",
+        "operationId": "payroll-calc-schemes-read_calc_scheme_formulas",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "scheme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scheme Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalcSchemeFormulasPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "put": {
+        "tags": ["payroll-calc-schemes"],
+        "summary": "Replace Calc Scheme Formulas",
+        "description": "Replace the full override set; omission deletes an override.",
+        "operationId": "payroll-calc-schemes-replace_calc_scheme_formulas",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "scheme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scheme Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalcSchemeFormulasUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalcSchemeFormulasPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/calc-schemes/{scheme_id}/revisions/": {
+      "get": {
+        "tags": ["payroll-calc-schemes"],
+        "summary": "Read Calc Scheme Revisions",
+        "description": "List the scheme's revisions newest first.",
+        "operationId": "payroll-calc-schemes-read_calc_scheme_revisions",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "scheme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scheme Id"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionsPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/calc-schemes/{scheme_id}/revisions/{revision_id}": {
+      "get": {
+        "tags": ["payroll-calc-schemes"],
+        "summary": "Read Calc Scheme Revision",
+        "description": "Get one scheme revision by id.",
+        "operationId": "payroll-calc-schemes-read_calc_scheme_revision",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "scheme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scheme Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/field-defs/": {
+      "get": {
+        "tags": ["payroll-field-defs"],
+        "summary": "Read Field Defs",
+        "description": "List global salary fields in display order with derived formats.",
+        "operationId": "payroll-field-defs-read_field_defs",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "$ref": "#/components/schemas/SalaryFieldCategory" },
+                { "type": "null" }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "calc_mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "$ref": "#/components/schemas/SalaryFieldCalcMode" },
+                { "type": "null" }
+              ],
+              "title": "Calc Mode"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+              "title": "Is Active"
+            }
+          },
+          {
+            "name": "visible",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+              "title": "Visible"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "maxLength": 100 },
+                { "type": "null" }
+              ],
+              "title": "Keyword"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FieldDefsPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "post": {
+        "tags": ["payroll-field-defs"],
+        "summary": "Create Field Def",
+        "description": "Create a custom formula, import, or fixed field.",
+        "operationId": "payroll-field-defs-create_field_def",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FieldDefCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FieldDefPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/field-defs/{field_def_id}": {
+      "get": {
+        "tags": ["payroll-field-defs"],
+        "summary": "Read Field Def",
+        "description": "Get one field definition.",
+        "operationId": "payroll-field-defs-read_field_def",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "field_def_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Field Def Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FieldDefPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "patch": {
+        "tags": ["payroll-field-defs"],
+        "summary": "Update Field Def",
+        "description": "Edit label, formula, fixed value, order, visibility, note, or active state.",
+        "operationId": "payroll-field-defs-update_field_def",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "field_def_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Field Def Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FieldDefUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FieldDefPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/field-defs/{field_def_id}/revisions/": {
+      "get": {
+        "tags": ["payroll-field-defs"],
+        "summary": "Read Field Def Revisions",
+        "description": "List the field's revisions newest first.",
+        "operationId": "payroll-field-defs-read_field_def_revisions",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "field_def_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Field Def Id"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionsPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/field-defs/{field_def_id}/revisions/{revision_id}": {
+      "get": {
+        "tags": ["payroll-field-defs"],
+        "summary": "Read Field Def Revision",
+        "description": "Get one field revision by id.",
+        "operationId": "payroll-field-defs-read_field_def_revision",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "field_def_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Field Def Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
     "/api/v1/payroll/workday-params/": {
       "get": {
         "tags": ["payroll-workday-params"],
@@ -10363,6 +11330,254 @@
         "required": ["data", "count"],
         "title": "CalcRunsPublic"
       },
+      "CalcSchemeCreate": {
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Company Id"
+          },
+          "calc_code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[A-Z0-9_-]{1,32}$",
+            "title": "Calc Code"
+          },
+          "calc_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Calc Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          },
+          "note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["company_id", "calc_code", "calc_name"],
+        "title": "CalcSchemeCreate"
+      },
+      "CalcSchemeFormulaInput": {
+        "properties": {
+          "field_key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Field Key"
+          },
+          "formula": { "type": "string", "minLength": 1, "title": "Formula" },
+          "note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["field_key", "formula"],
+        "title": "CalcSchemeFormulaInput"
+      },
+      "CalcSchemeFormulasPublic": {
+        "properties": {
+          "scheme_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scheme Id"
+          },
+          "revision_no": { "type": "integer", "title": "Revision No" },
+          "engine_version": { "type": "string", "title": "Engine Version" },
+          "formula_hash": { "type": "string", "title": "Formula Hash" },
+          "valid": { "type": "boolean", "title": "Valid" },
+          "overrides": {
+            "items": {
+              "$ref": "#/components/schemas/CalcSchemeOverridePublic"
+            },
+            "type": "array",
+            "title": "Overrides"
+          },
+          "effective_formulas": {
+            "items": { "$ref": "#/components/schemas/EffectiveFormulaPublic" },
+            "type": "array",
+            "title": "Effective Formulas"
+          },
+          "topological_order": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Topological Order"
+          },
+          "formula_errors": {
+            "items": { "$ref": "#/components/schemas/FormulaErrorPublic" },
+            "type": "array",
+            "title": "Formula Errors"
+          },
+          "warnings": {
+            "items": { "$ref": "#/components/schemas/FormulaWarningPublic" },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scheme_id",
+          "revision_no",
+          "engine_version",
+          "formula_hash",
+          "valid",
+          "overrides",
+          "effective_formulas",
+          "topological_order"
+        ],
+        "title": "CalcSchemeFormulasPublic"
+      },
+      "CalcSchemeFormulasUpdate": {
+        "properties": {
+          "formulas": {
+            "items": { "$ref": "#/components/schemas/CalcSchemeFormulaInput" },
+            "type": "array",
+            "title": "Formulas"
+          },
+          "base_revision_no": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Base Revision No"
+          },
+          "change_note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Change Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["formulas", "base_revision_no"],
+        "title": "CalcSchemeFormulasUpdate",
+        "description": "Aggregate save: the submitted list is the complete override set."
+      },
+      "CalcSchemeOverridePublic": {
+        "properties": {
+          "field_key": { "type": "string", "title": "Field Key" },
+          "label": { "type": "string", "title": "Label" },
+          "formula": { "type": "string", "title": "Formula" },
+          "note": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": ["field_key", "label", "formula"],
+        "title": "CalcSchemeOverridePublic"
+      },
+      "CalcSchemePublic": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Company Id"
+          },
+          "calc_code": { "type": "string", "title": "Calc Code" },
+          "calc_name": { "type": "string", "title": "Calc Name" },
+          "is_active": { "type": "boolean", "title": "Is Active" },
+          "note": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "revision_no": { "type": "integer", "title": "Revision No" },
+          "override_count": { "type": "integer", "title": "Override Count" },
+          "position_count": { "type": "integer", "title": "Position Count" }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "company_id",
+          "calc_code",
+          "calc_name",
+          "is_active",
+          "created_at",
+          "updated_at",
+          "revision_no",
+          "override_count",
+          "position_count"
+        ],
+        "title": "CalcSchemePublic"
+      },
+      "CalcSchemeUpdate": {
+        "properties": {
+          "base_revision_no": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Base Revision No"
+          },
+          "change_note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Change Note"
+          },
+          "calc_name": {
+            "anyOf": [
+              { "type": "string", "maxLength": 100, "minLength": 1 },
+              { "type": "null" }
+            ],
+            "title": "Calc Name"
+          },
+          "note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Note"
+          },
+          "is_active": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Is Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["base_revision_no"],
+        "title": "CalcSchemeUpdate",
+        "description": "Metadata only; formula overrides change through the aggregate PUT."
+      },
+      "CalcSchemesPublic": {
+        "properties": {
+          "data": {
+            "items": { "$ref": "#/components/schemas/CalcSchemePublic" },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": { "type": "integer", "title": "Count" }
+        },
+        "type": "object",
+        "required": ["data", "count"],
+        "title": "CalcSchemesPublic"
+      },
       "CompaniesPublic": {
         "properties": {
           "data": {
@@ -11598,6 +12813,38 @@
         "required": ["data", "count"],
         "title": "DepartmentsPublic"
       },
+      "EffectiveFormulaPublic": {
+        "properties": {
+          "field_key": { "type": "string", "title": "Field Key" },
+          "label": { "type": "string", "title": "Label" },
+          "source": {
+            "type": "string",
+            "enum": ["override", "default"],
+            "title": "Source"
+          },
+          "formula": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Formula"
+          },
+          "normalized_formula": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Normalized Formula"
+          },
+          "dependencies": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Dependencies"
+          },
+          "parameters": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Parameters"
+          }
+        },
+        "type": "object",
+        "required": ["field_key", "label", "source"],
+        "title": "EffectiveFormulaPublic"
+      },
       "EmployeeCreate": {
         "properties": {
           "employee_no": {
@@ -12057,6 +13304,209 @@
         "type": "object",
         "required": ["detail"],
         "title": "ErrorResponse"
+      },
+      "FieldDefCreate": {
+        "properties": {
+          "field_key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Field Key"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "category": { "$ref": "#/components/schemas/SalaryFieldCategory" },
+          "calc_mode": { "$ref": "#/components/schemas/SalaryFieldCalcMode" },
+          "default_formula": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Default Formula"
+          },
+          "fixed_value": {
+            "anyOf": [
+              { "type": "number" },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,19}0*$)\\d{0,14}\\.\\d{0,4}0*$)"
+              },
+              { "type": "null" }
+            ],
+            "title": "Fixed Value"
+          },
+          "display_order": {
+            "anyOf": [
+              { "type": "integer", "minimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Display Order"
+          },
+          "visible": { "type": "boolean", "title": "Visible", "default": true },
+          "note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["field_key", "label", "category", "calc_mode"],
+        "title": "FieldDefCreate",
+        "description": "Custom field creation; system fields exist only through seeding."
+      },
+      "FieldDefPublic": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "field_key": { "type": "string", "title": "Field Key" },
+          "label": { "type": "string", "title": "Label" },
+          "category": { "$ref": "#/components/schemas/SalaryFieldCategory" },
+          "calc_mode": { "$ref": "#/components/schemas/SalaryFieldCalcMode" },
+          "source_key": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Source Key"
+          },
+          "fixed_value": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Fixed Value"
+          },
+          "default_formula": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Default Formula"
+          },
+          "system_default_formula": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "System Default Formula"
+          },
+          "display_order": { "type": "integer", "title": "Display Order" },
+          "visible": { "type": "boolean", "title": "Visible" },
+          "is_system": { "type": "boolean", "title": "Is System" },
+          "is_active": { "type": "boolean", "title": "Is Active" },
+          "note": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Note"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["money", "days", "hours", "number"],
+            "title": "Format"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "revision_no": { "type": "integer", "title": "Revision No" },
+          "warnings": {
+            "items": { "$ref": "#/components/schemas/FormulaWarningPublic" },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "field_key",
+          "label",
+          "category",
+          "calc_mode",
+          "display_order",
+          "visible",
+          "is_system",
+          "is_active",
+          "format",
+          "created_at",
+          "updated_at",
+          "revision_no"
+        ],
+        "title": "FieldDefPublic"
+      },
+      "FieldDefUpdate": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              { "type": "string", "maxLength": 100, "minLength": 1 },
+              { "type": "null" }
+            ],
+            "title": "Label"
+          },
+          "default_formula": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Default Formula"
+          },
+          "fixed_value": {
+            "anyOf": [
+              { "type": "number" },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,19}0*$)\\d{0,14}\\.\\d{0,4}0*$)"
+              },
+              { "type": "null" }
+            ],
+            "title": "Fixed Value"
+          },
+          "display_order": {
+            "anyOf": [
+              { "type": "integer", "minimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Display Order"
+          },
+          "visible": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Visible"
+          },
+          "note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Note"
+          },
+          "is_active": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Is Active"
+          },
+          "base_revision_no": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Base Revision No"
+          },
+          "change_note": {
+            "anyOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "null" }
+            ],
+            "title": "Change Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["base_revision_no"],
+        "title": "FieldDefUpdate",
+        "description": "Editable subset: identity columns are absent so 422 rejects them."
+      },
+      "FieldDefsPublic": {
+        "properties": {
+          "data": {
+            "items": { "$ref": "#/components/schemas/FieldDefPublic" },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": { "type": "integer", "title": "Count" }
+        },
+        "type": "object",
+        "required": ["data", "count"],
+        "title": "FieldDefsPublic"
       },
       "FormulaCatalogPublic": {
         "properties": {

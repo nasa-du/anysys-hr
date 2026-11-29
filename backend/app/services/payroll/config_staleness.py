@@ -145,3 +145,37 @@ def mark_global_param_months_stale(
         company_id=None,
         scope_exists=None,
     )
+
+
+def mark_field_def_months_stale(
+    session: Session,
+    *,
+    field_def_id: uuid.UUID,
+) -> int:
+    """Mark every eligible current month; field definitions are system-wide."""
+    return _mark_eligible_months(
+        session,
+        entity_type=PayrollConfigEntityType.SALARY_FIELD_DEF,
+        entity_id=field_def_id,
+        company_id=None,
+        scope_exists=None,
+    )
+
+
+def mark_calc_scheme_months_stale(
+    session: Session,
+    *,
+    company_id: uuid.UUID,
+    calc_scheme_id: uuid.UUID,
+) -> int:
+    """Mark months whose positions reference one calculation scheme."""
+    return _mark_eligible_months(
+        session,
+        entity_type=PayrollConfigEntityType.CALC_SCHEME,
+        entity_id=calc_scheme_id,
+        company_id=company_id,
+        scope_exists=_position_scope_exists(
+            company_id,
+            PositionPayrollConfig.calc_scheme_id == calc_scheme_id,
+        ),
+    )

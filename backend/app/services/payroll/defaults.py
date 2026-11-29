@@ -351,6 +351,24 @@ SYSTEM_SALARY_FIELDS: tuple[_SalaryFieldDefault, ...] = (
 )
 
 
+def _system_default_formulas() -> dict[str, str]:
+    """Return the shipped default formula for each system formula field.
+
+    The field-definition API exposes this separately from the current
+    ``default_formula`` so the editor can restore a shipped default after an
+    administrator edit without duplicating the seed in the frontend.
+    """
+    formulas: dict[str, str] = {}
+    for field in SYSTEM_SALARY_FIELDS:
+        formula = field["default_formula"]
+        if formula is not None:
+            formulas[field["field_key"]] = formula
+    return formulas
+
+
+SYSTEM_DEFAULT_FORMULAS = _system_default_formulas()
+
+
 # Confidentiality tier labels and amounts come from the payroll policy text in
 # the requirement (five tiers); levels 5..1 follow employee.confidentiality_level,
 # where 5 is the highest tier. High-temperature tier labels and amounts follow

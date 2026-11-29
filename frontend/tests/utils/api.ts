@@ -11,6 +11,7 @@ import {
   AttendanceSchedulePlansService,
   AttendanceShiftsService,
   type CalcRunPublic,
+  type CalcSchemePublic,
   CompaniesService,
   type CompanyPublic,
   type CompositionPublic,
@@ -22,15 +23,20 @@ import {
   type EmployeePublic,
   type EmployeeStatus,
   EmployeesService,
+  type FieldDefPublic,
   type HolidayDayType,
   type HolidayPublic,
   LoginService,
+  PayrollCalcSchemesService,
   PayrollCompositionsService,
+  PayrollFieldDefsService,
   type PlanDayInput,
   type PositionPublic,
   PositionsService,
   type RosterEntryPublic,
   type RosterState,
+  type SalaryFieldCalcMode,
+  type SalaryFieldCategory,
   type SchedulePlanPublic,
   type ScheduleScopeType,
   type ShiftPublic,
@@ -133,6 +139,88 @@ export async function createComposition(input: {
     },
   })
   return response.data
+}
+
+/** Update one field's default formula with optimistic concurrency. */
+export async function updateFieldDefDefault(
+  fieldId: string,
+  baseRevisionNo: number,
+  defaultFormula: string,
+): Promise<void> {
+  await ensureAuthenticated()
+  await PayrollFieldDefsService.updateFieldDef({
+    path: { field_def_id: fieldId },
+    body: {
+      default_formula: defaultFormula,
+      base_revision_no: baseRevisionNo,
+    },
+  })
+}
+
+/** Create one custom field through the public API. */
+export async function createFieldDef(input: {
+  field_key: string
+  label: string
+  category?: SalaryFieldCategory
+  calc_mode?: SalaryFieldCalcMode
+  default_formula?: string | null
+}): Promise<FieldDefPublic> {
+  await ensureAuthenticated()
+  const response = await PayrollFieldDefsService.createFieldDef({
+    body: {
+      field_key: input.field_key,
+      label: input.label,
+      category: input.category ?? "addon",
+      calc_mode: input.calc_mode ?? "formula",
+      default_formula: input.default_formula ?? null,
+    },
+  })
+  return response.data
+}
+
+/** Reset a system field's default formula so specs start from the shipped state. */
+export async function ensureSystemFieldDefault(
+  fieldKey: string,
+  defaultFormula: string,
+): Promise<void> {
+  await ensureAuthenticated()
+  const response = await PayrollFieldDefsService.readFieldDefs({
+    query: { keyword: fieldKey, skip: 0, limit: 10 },
+  })
+  const field = response.data.data.find((item) => item.field_key === fieldKey)
+  if (!field) throw new Error(`Field ${fieldKey} not found`)
+  if (field.default_formula === defaultFormula) return
+  await updateFieldDefDefault(field.id, field.revision_no, defaultFormula)
+}
+
+export async function createCalcScheme(input: {
+  company_id: string
+  calc_code: string
+  calc_name: string
+}): Promise<CalcSchemePublic> {
+  await ensureAuthenticated()
+  const response = await PayrollCalcSchemesService.createCalcScheme({
+    body: {
+      company_id: input.company_id,
+      calc_code: input.calc_code,
+      calc_name: input.calc_name,
+      is_active: true,
+    },
+  })
+  return response.data
+}
+
+/** Replace a scheme's complete override set through the aggregate PUT. */
+export async function replaceCalcSchemeFormulas(
+  schemeId: string,
+  baseRevisionNo: number,
+  formulas: Array<{ field_key: string; formula: string }>,
+): Promise<void> {
+  await ensureAuthenticated()
+  await PayrollCalcSchemesService.replaceCalcSchemeFormulas({
+    path: { scheme_id: schemeId },
+    body: { formulas, base_revision_no: baseRevisionNo },
+  })
 }
 
 export async function createDepartment(input: {

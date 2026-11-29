@@ -17,10 +17,9 @@ from typing import Literal
 from sqlmodel import Session, col, select
 
 from app.core.errors import DomainError
-from app.enums import PayrollGlobalParamType, SalaryFieldCalcMode
+from app.enums import SalaryFieldCalcMode
 from app.models import (
     CalcScheme,
-    CalcSchemeFormula,
     CompensationComposition,
     CompensationCompositionVersion,
     Employee,
@@ -52,6 +51,7 @@ from app.services.attendance.read_contract import (
     read_locked_month_summary,
 )
 from app.services.companies import get_company_or_404
+from app.services.payroll import field_catalog
 from app.services.payroll.errors import (
     PAYROLL_ERROR_MESSAGES,
     FormulaErrorCode,
@@ -60,7 +60,6 @@ from app.services.payroll.errors import (
 from app.services.payroll.formula import (
     ENGINE_VERSION,
     FUNCTIONS,
-    WORKDAY_PARAMETER_KEYS,
     ConsistencyViolation,
     FieldCatalog,
     FieldMeta,
@@ -74,6 +73,7 @@ from app.services.payroll.formula import (
 from app.services.payroll.formula.catalog import WORKDAY_PARAMETER_LABELS
 from app.services.payroll.formula.scheme import SchemeFieldResult
 from app.services.payroll.formula.validation import CoverageWarning
+from app.services.payroll.formula_config import load_scheme_overrides
 
 SAMPLE_LABEL = "合成样例"
 
@@ -171,62 +171,6 @@ def _display_value(value: Decimal, format_value: str) -> Decimal:
     return value.quantize(quantum)
 
 
-def _load_field_rows(session: Session) -> list[SalaryFieldDef]:
-    return list(
-        session.exec(
-            select(SalaryFieldDef).order_by(
-                col(SalaryFieldDef.display_order), col(SalaryFieldDef.field_key)
-            )
-        ).all()
-    )
-
-
-def _field_meta(row: SalaryFieldDef) -> FieldMeta:
-    return FieldMeta(
-        field_key=row.field_key,
-        label=row.label,
-        category=row.category,
-        calc_mode=row.calc_mode,
-        source_key=row.source_key,
-        default_formula=row.default_formula,
-        fixed_value=row.fixed_value,
-        display_order=row.display_order,
-        visible=row.visible,
-        is_system=row.is_system,
-        is_active=row.is_active,
-    )
-
-
-def _numeric_global_params(session: Session) -> list[PayrollGlobalParam]:
-    return list(
-        session.exec(
-            select(PayrollGlobalParam)
-            .where(
-                PayrollGlobalParam.is_active,
-                PayrollGlobalParam.value_type == PayrollGlobalParamType.NUMBER,
-            )
-            .order_by(
-                col(PayrollGlobalParam.display_order), col(PayrollGlobalParam.key)
-            )
-        ).all()
-    )
-
-
-def _load_catalog(
-    session: Session,
-) -> tuple[FieldCatalog, list[PayrollGlobalParam]]:
-    rows = _load_field_rows(session)
-    numeric_globals = _numeric_global_params(session)
-    parameter_keys = set(WORKDAY_PARAMETER_KEYS) | {
-        param.key for param in numeric_globals
-    }
-    catalog = FieldCatalog(
-        fields=(_field_meta(row) for row in rows),
-        parameter_keys=parameter_keys,
-    )
-    return catalog, numeric_globals
-
-
 def _public_formula_error(error: FormulaError) -> FormulaErrorPublic:
     return FormulaErrorPublic(
         code=error.code.value,
@@ -246,18 +190,6 @@ def _public_warning(warning: CoverageWarning) -> FormulaWarningPublic:
     )
 
 
-def _scheme_overrides(session: Session, calc_scheme_id: uuid.UUID) -> dict[str, str]:
-    rows = session.exec(
-        select(CalcSchemeFormula, SalaryFieldDef)
-        .join(
-            SalaryFieldDef,
-            col(CalcSchemeFormula.field_def_id) == col(SalaryFieldDef.id),
-        )
-        .where(CalcSchemeFormula.calc_scheme_id == calc_scheme_id)
-    ).all()
-    return {field.field_key: formula.formula_expr for formula, field in rows}
-
-
 def _load_scheme(session: Session, calc_scheme_id: uuid.UUID) -> CalcScheme:
     scheme = session.get(CalcScheme, calc_scheme_id)
     if scheme is None:
@@ -268,7 +200,7 @@ def _load_scheme(session: Session, calc_scheme_id: uuid.UUID) -> CalcScheme:
 def get_catalog(session: Session, *, company_id: uuid.UUID) -> FormulaCatalogPublic:
     """Return the engine vocabulary and field metadata for the editor."""
     get_company_or_404(session, company_id)
-    catalog, numeric_globals = _load_catalog(session)
+    catalog, numeric_globals = field_catalog.load_catalog(session)
 
     numeric_parameters: list[FormulaParameterPublic] = [
         FormulaParameterPublic(key=key, label=label, kind="workday")
@@ -325,7 +257,7 @@ def validate_formula(
     calc_scheme_id: uuid.UUID | None = None,
 ) -> FormulaValidationPublic:
     """Validate one draft formula in its effective scheme context."""
-    catalog, _ = _load_catalog(session)
+    catalog, _ = field_catalog.load_catalog(session)
     field = catalog.fields_by_key.get(field_key)
     if field is None:
         error = FormulaError(
@@ -355,7 +287,7 @@ def validate_formula(
     overrides: dict[str, str] = {}
     if calc_scheme_id is not None:
         scheme = _load_scheme(session, calc_scheme_id)
-        overrides = _scheme_overrides(session, scheme.id)
+        overrides = load_scheme_overrides(session, [scheme.id]).get(scheme.id, {})
 
     draft_catalog = catalog
     if not field.is_active:
@@ -488,7 +420,7 @@ def _synthetic_context(
     company_id: uuid.UUID,
     calc_scheme_id: uuid.UUID | None,
 ) -> _TrialContext:
-    catalog, numeric_globals = _load_catalog(session)
+    catalog, numeric_globals = field_catalog.load_catalog(session)
     inputs = dict(SYNTHETIC_COMPOSITION)
     _materialize_missing_imports(catalog, inputs)
     inputs.update(SYNTHETIC_ATTENDANCE_VALUES)
@@ -501,7 +433,7 @@ def _synthetic_context(
             company_id=company_id,
             request_provided=True,
         )
-        overrides = _scheme_overrides(session, scheme.id)
+        overrides = load_scheme_overrides(session, [scheme.id]).get(scheme.id, {})
 
     params = dict(SYNTHETIC_WORKDAY_PARAMS)
     params.update(_global_param_values(numeric_globals))
@@ -583,7 +515,7 @@ def _employee_context(
             session, company_id=company_id, month=month, employee_id=employee_id
         )
     )
-    catalog, numeric_globals = _load_catalog(session)
+    catalog, numeric_globals = field_catalog.load_catalog(session)
     _materialize_missing_imports(catalog, inputs)
     attendance = read_locked_month_summary(
         session, company_id=company_id, month=month, employee_id=employee_id
@@ -599,7 +531,7 @@ def _employee_context(
         catalog=catalog,
         inputs=inputs,
         params=params,
-        overrides=_scheme_overrides(session, scheme.id),
+        overrides=load_scheme_overrides(session, [scheme.id]).get(scheme.id, {}),
         attendance=attendance,
     )
 

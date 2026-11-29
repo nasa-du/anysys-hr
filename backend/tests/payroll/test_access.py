@@ -32,4 +32,13 @@ def test_payroll_slices_expose_their_contract_endpoints() -> None:
         "/api/v1/payroll/global-params/{param_id}",
         "/api/v1/payroll/global-params/{param_id}/revisions/",
         "/api/v1/payroll/global-params/{param_id}/revisions/{revision_id}",
+        "/api/v1/payroll/calc-schemes/",
+        "/api/v1/payroll/calc-schemes/{scheme_id}",
+        "/api/v1/payroll/calc-schemes/{scheme_id}/formulas/",
+        "/api/v1/payroll/calc-schemes/{scheme_id}/revisions/",
+        "/api/v1/payroll/calc-schemes/{scheme_id}/revisions/{revision_id}",
+        "/api/v1/payroll/field-defs/",
+        "/api/v1/payroll/field-defs/{field_def_id}",
+        "/api/v1/payroll/field-defs/{field_def_id}/revisions/",
+        "/api/v1/payroll/field-defs/{field_def_id}/revisions/{revision_id}",
     }

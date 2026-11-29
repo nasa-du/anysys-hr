@@ -136,6 +136,25 @@ export const SALARY_FIELD_CATEGORY_OPTIONS = labelsToOptions(
   SALARY_FIELD_CATEGORY_LABELS,
 )
 
+export type SalaryFieldFormat = "money" | "days" | "hours" | "number"
+
+export const SALARY_FIELD_FORMAT_LABELS: Record<SalaryFieldFormat, string> = {
+  money: "金额",
+  days: "天数",
+  hours: "小时",
+  number: "数值",
+}
+
+export const SALARY_FIELD_FORMAT_SCALE_HINTS: Record<
+  SalaryFieldFormat,
+  string
+> = {
+  money: "2 位小数",
+  days: "1 位小数",
+  hours: "2 位小数",
+  number: "最多 4 位小数",
+}
+
 export type SalaryFieldCalcMode = "plan" | "import" | "formula" | "fixed"
 
 export const SALARY_FIELD_CALC_MODE_LABELS: Record<
@@ -148,10 +167,13 @@ export const SALARY_FIELD_CALC_MODE_LABELS: Record<
   fixed: "固定值",
 }
 
-/** Custom fields may not use the composition-driven ``plan`` mode. */
-export const CUSTOM_FIELD_CALC_MODE_OPTIONS = labelsToOptions(
+export const SALARY_FIELD_CALC_MODE_OPTIONS = labelsToOptions(
   SALARY_FIELD_CALC_MODE_LABELS,
-).filter((option) => option.value !== "plan")
+)
+
+/** Custom fields may not use the composition-driven ``plan`` mode. */
+export const CUSTOM_FIELD_CALC_MODE_OPTIONS =
+  SALARY_FIELD_CALC_MODE_OPTIONS.filter((option) => option.value !== "plan")
 
 export type PayrollGlobalParamType = "number" | "json"
 

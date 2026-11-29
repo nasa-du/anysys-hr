@@ -32,6 +32,7 @@ async function createScheme(page: Page) {
   await page.getByTestId("scheme-create-submit").click()
   await expect(page.getByTestId("calc-scheme-table")).toContainText(code)
   await expect(page.getByTestId("calc-scheme-detail")).toContainText(name)
+  await expect(page.locator('[data-slot="sheet-content"]')).toHaveCount(0)
   return { code, name }
 }
 
@@ -131,12 +132,13 @@ test("edits scheme metadata, shows revisions, and deactivates an unreferenced sc
   const { name } = await createScheme(page)
 
   await page.getByTestId("scheme-edit-button").click()
-  await expect(
-    page.getByRole("heading", { name: `编辑计算方案 · ${name}` }),
-  ).toBeVisible()
-  await page.getByLabel(/^方案名称/).fill(`${name}（新）`)
-  await page.getByTestId("scheme-edit-change-note").fill("更名")
-  await page.getByRole("button", { name: "保存", exact: true }).click()
+  const editDrawer = page.getByRole("dialog").filter({
+    has: page.getByRole("heading", { name: `编辑计算方案 · ${name}` }),
+  })
+  await expect(editDrawer).toBeVisible()
+  await editDrawer.getByLabel(/^方案名称/).fill(`${name}（新）`)
+  await editDrawer.getByTestId("scheme-edit-change-note").fill("更名")
+  await editDrawer.getByRole("button", { name: "保存", exact: true }).click()
 
   await expect(page.getByTestId("calc-scheme-detail")).toContainText(
     `${name}（新）`,
@@ -148,10 +150,13 @@ test("edits scheme metadata, shows revisions, and deactivates an unreferenced sc
   ).toHaveCount(0)
   await expect(page.locator('[data-slot="sheet-content"]')).toHaveCount(0)
   await page.getByTestId("scheme-edit-button").click()
-  await expect(
-    page.getByRole("heading", { name: `编辑计算方案 · ${name}（新）` }),
-  ).toBeVisible()
-  await page.getByTestId("scheme-active-switch").click()
-  await page.getByRole("button", { name: "保存", exact: true }).click()
+  const reopenedDrawer = page.getByRole("dialog").filter({
+    has: page.getByRole("heading", { name: `编辑计算方案 · ${name}（新）` }),
+  })
+  await expect(reopenedDrawer).toBeVisible()
+  await reopenedDrawer.getByTestId("scheme-active-switch").click()
+  await reopenedDrawer
+    .getByRole("button", { name: "保存", exact: true })
+    .click()
   await expect(page.getByTestId("calc-scheme-detail")).toContainText("停用")
 })

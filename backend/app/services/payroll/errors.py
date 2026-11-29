@@ -49,9 +49,16 @@ class PayrollErrorCode(StrEnum):
     EMPLOYEE_OUT_OF_SCOPE = "employee_out_of_scope"
     FIELD_NOT_IMPORTABLE = "field_not_importable"
 
-    # Month editability
+    # Month editability, transitions, and gates
     MONTH_CONFIRMED = "month_confirmed"
     MONTH_PAID = "month_paid"
+    MONTH_NOT_CALCULATED = "month_not_calculated"
+    INVALID_MONTH_TRANSITION = "invalid_month_transition"
+    MONTH_NOT_EMPTY = "month_not_empty"
+    LATEST_RUN_FAILED = "latest_run_failed"
+    INPUT_STALE = "input_stale"
+    ATTENDANCE_SOURCE_STALE = "attendance_source_stale"
+    SCOPE_STALE = "scope_stale"
 
 
 class ImportRowErrorCode(StrEnum):
@@ -146,6 +153,13 @@ PAYROLL_ERROR_MESSAGES: dict[PayrollErrorCode, str] = {
     PayrollErrorCode.FIELD_NOT_IMPORTABLE: "该字段不是可导入字段",
     PayrollErrorCode.MONTH_CONFIRMED: "薪资月份已确认，不能修改输入",
     PayrollErrorCode.MONTH_PAID: "薪资月份已发放，不能修改输入",
+    PayrollErrorCode.MONTH_NOT_CALCULATED: "薪资月份尚未核算",
+    PayrollErrorCode.INVALID_MONTH_TRANSITION: "当前薪资月份状态不允许该操作",
+    PayrollErrorCode.MONTH_NOT_EMPTY: "仅能删除从未核算、未导入的空草稿月",
+    PayrollErrorCode.LATEST_RUN_FAILED: "最近的核算批次失败，请先重新核算",
+    PayrollErrorCode.INPUT_STALE: "薪资输入在核算后已变更，请重新核算",
+    PayrollErrorCode.ATTENDANCE_SOURCE_STALE: "考勤来源在核算后已变化，请重新核算",
+    PayrollErrorCode.SCOPE_STALE: "核算员工范围已变化，请重新核算",
 }
 
 

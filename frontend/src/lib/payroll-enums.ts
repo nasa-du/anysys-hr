@@ -2,6 +2,12 @@
 // enum vocabulary from ``docs/specs/payroll-management.md`` section 4.24.
 // Components import labels from here instead of hardcoding Chinese strings.
 
+import type {
+  PayrollChecklistItemPublic,
+  PayrollMonthPublic,
+  RecalcAllMonthPublic,
+} from "@/client"
+
 function labelsToOptions<T extends string>(
   labels: Record<T, string>,
 ): Array<{ value: T; label: string }> {
@@ -260,7 +266,7 @@ export const PAYROLL_MONTH_EVENT_LABELS: Record<PayrollMonthEventType, string> =
   {
     confirmed: "确认",
     unconfirmed: "取消确认",
-    paid: "发工资条",
+    paid: "发放",
     unlocked: "解锁",
   }
 
@@ -304,3 +310,42 @@ export const PAYROLL_STALE_BADGE_LABELS: Record<PayrollStaleBadge, string> = {
 export const PAYROLL_STALE_BADGE_OPTIONS = labelsToOptions(
   PAYROLL_STALE_BADGE_LABELS,
 )
+
+export type PayrollChecklistStatus = NonNullable<
+  PayrollChecklistItemPublic["status"]
+>
+
+export const PAYROLL_CHECKLIST_STATUS_LABELS: Record<
+  PayrollChecklistStatus,
+  string
+> = {
+  pass: "通过",
+  warn: "提示",
+  block: "阻塞",
+}
+
+export type PayrollAttendanceSourceStatus = NonNullable<
+  PayrollMonthPublic["attendance_status"]
+>
+
+export const PAYROLL_ATTENDANCE_SOURCE_STATUS_LABELS: Record<
+  PayrollAttendanceSourceStatus,
+  string
+> = {
+  not_calculated: "尚未核算",
+  missing: "缺月考勤",
+  unlocked: "未锁定",
+  changed: "考勤已变化",
+  fresh: "最新",
+}
+
+export type PayrollRecalcMonthOutcome = RecalcAllMonthPublic["outcome"]
+
+export const PAYROLL_RECALC_OUTCOME_LABELS: Record<
+  PayrollRecalcMonthOutcome,
+  string
+> = {
+  recalculated: "已重算",
+  skipped: "已跳过",
+  failed: "失败",
+}

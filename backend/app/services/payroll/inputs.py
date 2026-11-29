@@ -355,59 +355,60 @@ def put_input(
 
     now = get_datetime_utc()
     try:
-        month_row = month_state.get_or_create_month(session, company_id, month)
-        month_state.ensure_month_editable(month_row)
-        _ensure_in_scope(employee, month)
+        with month_state.calculation_lock(session, company_id, month):
+            month_row = month_state.get_or_create_month(session, company_id, month)
+            month_state.ensure_month_editable(month_row)
+            _ensure_in_scope(employee, month)
 
-        input_row = session.exec(
-            select(PayrollMonthInput)
-            .where(
-                col(PayrollMonthInput.payroll_month_id) == month_row.id,
-                col(PayrollMonthInput.employee_id) == employee.id,
-            )
-            .with_for_update()
-        ).first()
-        if input_row is None:
-            input_row = PayrollMonthInput(
-                payroll_month_id=month_row.id,
-                employee_id=employee.id,
-                created_at=now,
-                updated_at=now,
-            )
-            session.add(input_row)
-            session.flush()
-        else:
-            input_row.updated_at = now
-            session.add(input_row)
-
-        existing = _values_for_employee(session, month_row, employee.id)
-        for field, value in prepared:
-            current = existing.get(field.field_key)
-            if current is None:
-                session.add(
-                    PayrollInputValue(
-                        input_id=input_row.id,
-                        field_def_id=field.id,
-                        value=value,
-                        source=PayrollInputSource.MANUAL,
-                        source_batch_id=None,
-                        updated_by=actor.id,
-                        updated_by_name=user_display_name(actor),
-                        updated_at=now,
-                    )
+            input_row = session.exec(
+                select(PayrollMonthInput)
+                .where(
+                    col(PayrollMonthInput.payroll_month_id) == month_row.id,
+                    col(PayrollMonthInput.employee_id) == employee.id,
                 )
+                .with_for_update()
+            ).first()
+            if input_row is None:
+                input_row = PayrollMonthInput(
+                    payroll_month_id=month_row.id,
+                    employee_id=employee.id,
+                    created_at=now,
+                    updated_at=now,
+                )
+                session.add(input_row)
+                session.flush()
             else:
-                current.value = value
-                current.source = PayrollInputSource.MANUAL
-                current.source_batch_id = None
-                current.updated_by = actor.id
-                current.updated_by_name = user_display_name(actor)
-                current.updated_at = now
-                session.add(current)
-        month_row.input_version += 1
-        month_row.updated_at = now
-        session.add(month_row)
-        session.commit()
+                input_row.updated_at = now
+                session.add(input_row)
+
+            existing = _values_for_employee(session, month_row, employee.id)
+            for field, value in prepared:
+                current = existing.get(field.field_key)
+                if current is None:
+                    session.add(
+                        PayrollInputValue(
+                            input_id=input_row.id,
+                            field_def_id=field.id,
+                            value=value,
+                            source=PayrollInputSource.MANUAL,
+                            source_batch_id=None,
+                            updated_by=actor.id,
+                            updated_by_name=user_display_name(actor),
+                            updated_at=now,
+                        )
+                    )
+                else:
+                    current.value = value
+                    current.source = PayrollInputSource.MANUAL
+                    current.source_batch_id = None
+                    current.updated_by = actor.id
+                    current.updated_by_name = user_display_name(actor)
+                    current.updated_at = now
+                    session.add(current)
+            month_row.input_version += 1
+            month_row.updated_at = now
+            session.add(month_row)
+            session.commit()
     except DomainError:
         session.rollback()
         raise

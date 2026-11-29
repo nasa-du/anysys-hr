@@ -47,13 +47,20 @@ def _calculation_lock_key(company_id: uuid.UUID, month: date) -> int:
 
 @contextmanager
 def calculation_lock(
-    session: Session, company_id: uuid.UUID, month: date
+    session: Session,
+    company_id: uuid.UUID,
+    month: date,
+    *,
+    busy_code: PayrollErrorCode | None = None,
 ) -> Iterator[None]:
-    """Hold the company-month calculation lock for the whole operation.
+    """Hold the company-month serial lock for the whole operation.
 
-    A second concurrent calculation fails fast with ``calc_in_progress``. The
-    advisory lock is session-level and survives the short run-creation
-    transaction, unlike ``pg_try_advisory_xact_lock``.
+    Calculation, manual input, import commit, confirm, unconfirm, pay, unlock,
+    and delete share this lock. A second concurrent operation fails fast with
+    ``calc_in_progress`` unless the caller supplies its own conflict code
+    (import commit uses ``import_commit_conflict``). The advisory lock is
+    session-level and survives the short run-creation transaction, unlike
+    ``pg_try_advisory_xact_lock``.
     """
     bind = session.get_bind()
     if not isinstance(bind, Engine):
@@ -67,10 +74,8 @@ def calculation_lock(
     ).scalar_one()
     if not acquired:
         connection.close()
-        raise DomainError(
-            PayrollErrorCode.CALC_IN_PROGRESS,
-            PAYROLL_ERROR_MESSAGES[PayrollErrorCode.CALC_IN_PROGRESS],
-        )
+        code = busy_code or PayrollErrorCode.CALC_IN_PROGRESS
+        raise DomainError(code, PAYROLL_ERROR_MESSAGES[code])
     try:
         yield
     finally:

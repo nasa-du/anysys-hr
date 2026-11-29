@@ -223,6 +223,10 @@ def _calculate_locked(
             error_message=error.message,
             summary=_domain_error_summary(error),
         )
+        # The API contract attaches the persisted run id to every failed
+        # calculation response so the page can open the retained run.
+        if error.calc_run_id is None:
+            error.calc_run_id = run.id
         raise
     except CalculationContractError as error:
         session.rollback()

@@ -30,6 +30,7 @@ import {
   PayrollCalcSchemesService,
   PayrollCompositionsService,
   PayrollFieldDefsService,
+  PayrollMonthsService,
   PayrollPositionConfigsService,
   PayrollWorkdayParamsService,
   type PlanDayInput,
@@ -46,6 +47,7 @@ import {
   type WorkdayParamPublic,
 } from "../../src/client"
 import { client } from "../../src/client/client.gen"
+import { getErrorDetail } from "../../src/lib/api-error"
 import { firstSuperuser, firstSuperuserPassword } from "../config"
 import { todayShanghai } from "./date"
 import {
@@ -180,6 +182,15 @@ export async function createFieldDef(input: {
     },
   })
   return response.data
+}
+
+/** Read every global payroll field definition (system and custom). */
+export async function readAllFieldDefs(): Promise<FieldDefPublic[]> {
+  await ensureAuthenticated()
+  const response = await PayrollFieldDefsService.readFieldDefs({
+    query: { skip: 0, limit: 500 },
+  })
+  return response.data.data
 }
 
 /** Reset a system field's default formula so specs start from the shipped state. */
@@ -559,6 +570,30 @@ export async function unlockMonth(
     body: { reason },
   })
   return response.data
+}
+
+/**
+ * Attempt a payroll calculation and return the domain error code on failure.
+ * Successful calls return `null`; the test can then read the month API.
+ */
+export async function tryCalculatePayrollMonth(
+  companyId: string,
+  month: string,
+  refreshAttendance = false,
+): Promise<string | null> {
+  await ensureAuthenticated()
+  try {
+    await PayrollMonthsService.calculatePayrollMonth({
+      path: { month },
+      query: {
+        company_id: companyId,
+        refresh_attendance: refreshAttendance,
+      },
+    })
+    return null
+  } catch (error) {
+    return getErrorDetail(error)?.code ?? "unknown"
+  }
 }
 
 /** Change one rule field so calculated months become stale. */

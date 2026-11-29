@@ -1239,6 +1239,84 @@ export type CalcRunSummary = {
 };
 
 /**
+ * CalcRunSummaryPublic
+ *
+ * Persisted run summary, including capped failure detail (spec 4.11).
+ */
+export type CalcRunSummaryPublic = {
+    /**
+     * Employee Count
+     */
+    employee_count?: number;
+    /**
+     * Result Count
+     */
+    result_count?: number;
+    /**
+     * Totals
+     */
+    totals?: {
+        [key: string]: string;
+    };
+    /**
+     * Negative Net Count
+     */
+    negative_net_count?: number;
+    /**
+     * Warning Count
+     */
+    warning_count?: number;
+    /**
+     * Warning Counts
+     */
+    warning_counts?: {
+        [key: string]: number;
+    };
+    /**
+     * Warnings
+     */
+    warnings?: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Formula Error Count
+     */
+    formula_error_count?: number;
+    /**
+     * Violation Count
+     */
+    violation_count?: number;
+    /**
+     * Elapsed Ms
+     */
+    elapsed_ms?: number;
+    /**
+     * Error Code
+     */
+    error_code?: string | null;
+    /**
+     * Message
+     */
+    message?: string | null;
+    /**
+     * Blocker Count
+     */
+    blocker_count?: number;
+    /**
+     * Blockers
+     */
+    blockers?: Array<Blocker>;
+    /**
+     * Formula Errors
+     */
+    formula_errors?: Array<FormulaErrorPublic>;
+    /**
+     * Violations
+     */
+    violations?: Array<ConsistencyViolationPublic>;
+};
+
+/**
  * CalcRunTrigger
  */
 export type CalcRunTrigger = 'initial' | 'manual' | 'reimport' | 'roster_change' | 'rule_change' | 'holiday_change';
@@ -4944,6 +5022,286 @@ export type OaTripPublic = {
 };
 
 /**
+ * PayrollAttendanceSourcePublic
+ *
+ * Attendance identifiers frozen on a calculation run (spec 7.7).
+ */
+export type PayrollAttendanceSourcePublic = {
+    /**
+     * Attendance Month Id
+     */
+    attendance_month_id?: string | null;
+    /**
+     * Attendance Snapshot Id
+     */
+    attendance_snapshot_id?: string | null;
+    /**
+     * Attendance Snapshot Version
+     */
+    attendance_snapshot_version?: number | null;
+    /**
+     * Attendance Calc Run Id
+     */
+    attendance_calc_run_id?: string | null;
+    /**
+     * Calc Version
+     */
+    calc_version?: string | null;
+    /**
+     * Rules Version
+     */
+    rules_version?: string | null;
+    /**
+     * Locked At
+     */
+    locked_at?: string | null;
+};
+
+/**
+ * PayrollCalcRunBriefPublic
+ *
+ * Compact run relation embedded in a month or a list row.
+ */
+export type PayrollCalcRunBriefPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    trigger: PayrollCalcRunTrigger;
+    status: PayrollCalcRunStatus;
+    /**
+     * Config Snapshot Version
+     */
+    config_snapshot_version: number;
+    /**
+     * Input Version
+     */
+    input_version: number;
+    /**
+     * Started At
+     */
+    started_at: string;
+    /**
+     * Finished At
+     */
+    finished_at?: string | null;
+    /**
+     * Triggered By Name
+     */
+    triggered_by_name?: string | null;
+    /**
+     * Error Code
+     */
+    error_code?: string | null;
+    /**
+     * Error Message
+     */
+    error_message?: string | null;
+    summary?: CalcRunSummaryPublic | null;
+};
+
+/**
+ * PayrollCalcRunPublic
+ */
+export type PayrollCalcRunPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Payroll Month Id
+     */
+    payroll_month_id: string;
+    /**
+     * Month
+     */
+    month: string;
+    trigger: PayrollCalcRunTrigger;
+    status: PayrollCalcRunStatus;
+    /**
+     * Config Snapshot Version
+     */
+    config_snapshot_version: number;
+    /**
+     * Input Version
+     */
+    input_version: number;
+    attendance: PayrollAttendanceSourcePublic;
+    /**
+     * Started At
+     */
+    started_at: string;
+    /**
+     * Finished At
+     */
+    finished_at?: string | null;
+    /**
+     * Triggered By
+     */
+    triggered_by?: string | null;
+    /**
+     * Triggered By Name
+     */
+    triggered_by_name?: string | null;
+    /**
+     * Error Code
+     */
+    error_code?: string | null;
+    /**
+     * Error Message
+     */
+    error_message?: string | null;
+    summary?: CalcRunSummaryPublic | null;
+    /**
+     * Config Snapshot
+     */
+    config_snapshot?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Input Snapshot
+     */
+    input_snapshot?: {
+        [key: string]: unknown;
+    } | null;
+};
+
+/**
+ * PayrollCalcRunStatus
+ */
+export type PayrollCalcRunStatus = 'running' | 'succeeded' | 'failed';
+
+/**
+ * PayrollCalcRunTrigger
+ */
+export type PayrollCalcRunTrigger = 'initial' | 'manual' | 'attendance_refresh';
+
+/**
+ * PayrollCalcRunsPublic
+ */
+export type PayrollCalcRunsPublic = {
+    /**
+     * Data
+     */
+    data: Array<PayrollCalcRunPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * PayrollChecklistItemPublic
+ */
+export type PayrollChecklistItemPublic = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Status
+     */
+    status: 'pass' | 'warn' | 'block';
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Count
+     */
+    count?: number;
+    /**
+     * Blockers
+     */
+    blockers?: Array<Blocker>;
+    /**
+     * Blocker Count
+     */
+    blocker_count?: number;
+};
+
+/**
+ * PayrollChecklistPublic
+ */
+export type PayrollChecklistPublic = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Exists
+     */
+    exists: boolean;
+    status: PayrollMonthStatus;
+    /**
+     * Can Calculate
+     */
+    can_calculate: boolean;
+    /**
+     * Can Confirm
+     */
+    can_confirm: boolean;
+    /**
+     * Can Pay
+     */
+    can_pay: boolean;
+    /**
+     * Checks
+     */
+    checks?: Array<PayrollChecklistItemPublic>;
+    /**
+     * Warnings
+     */
+    warnings?: Array<PayrollChecklistWarningPublic>;
+};
+
+/**
+ * PayrollChecklistWarningPublic
+ */
+export type PayrollChecklistWarningPublic = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Count
+     */
+    count?: number;
+    /**
+     * Employee Id
+     */
+    employee_id?: string | null;
+    /**
+     * Employee No
+     */
+    employee_no?: string | null;
+    /**
+     * Employee Name
+     */
+    employee_name?: string | null;
+    /**
+     * Field Key
+     */
+    field_key?: string | null;
+};
+
+/**
  * PayrollConfigEntityType
  */
 export type PayrollConfigEntityType = 'compensation_composition' | 'calc_scheme' | 'workday_param' | 'salary_field_def' | 'payroll_global_param' | 'position_payroll_config';
@@ -5417,9 +5775,367 @@ export type PayrollInputsPublic = {
 };
 
 /**
+ * PayrollMonthBatchPublic
+ *
+ * The active committed import batch summary shown by the month bar.
+ */
+export type PayrollMonthBatchPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    status: PayrollImportBatchStatus;
+    source: PayrollImportBatchSource;
+    /**
+     * File Name
+     */
+    file_name?: string | null;
+    /**
+     * Source Rows
+     */
+    source_rows?: number;
+    /**
+     * Valid Records
+     */
+    valid_records?: number;
+    /**
+     * Error Records
+     */
+    error_records?: number;
+    /**
+     * Warning Records
+     */
+    warning_records?: number;
+    /**
+     * Committed At
+     */
+    committed_at?: string | null;
+    /**
+     * Operator Name
+     */
+    operator_name?: string | null;
+};
+
+/**
+ * PayrollMonthCountsPublic
+ */
+export type PayrollMonthCountsPublic = {
+    /**
+     * Employee Count
+     */
+    employee_count?: number;
+    /**
+     * Result Count
+     */
+    result_count?: number;
+    /**
+     * Negative Net Count
+     */
+    negative_net_count?: number;
+};
+
+/**
+ * PayrollMonthEventPublic
+ */
+export type PayrollMonthEventPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    event: PayrollMonthEventType;
+    from_status: PayrollMonthStatus;
+    to_status: PayrollMonthStatus;
+    /**
+     * Calc Run Id
+     */
+    calc_run_id?: string | null;
+    /**
+     * Snapshot Id
+     */
+    snapshot_id?: string | null;
+    /**
+     * Reason
+     */
+    reason?: string | null;
+    /**
+     * Operator Id
+     */
+    operator_id?: string | null;
+    /**
+     * Operator Name
+     */
+    operator_name?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * PayrollMonthEventType
+ */
+export type PayrollMonthEventType = 'confirmed' | 'unconfirmed' | 'paid' | 'unlocked';
+
+/**
+ * PayrollMonthEventsPublic
+ */
+export type PayrollMonthEventsPublic = {
+    /**
+     * Data
+     */
+    data: Array<PayrollMonthEventPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * PayrollMonthPublic
+ */
+export type PayrollMonthPublic = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Exists
+     */
+    exists: boolean;
+    status: PayrollMonthStatus;
+    /**
+     * Input Version
+     */
+    input_version: number;
+    /**
+     * Config Stale
+     */
+    config_stale?: boolean;
+    /**
+     * Config Stale Detail
+     */
+    config_stale_detail?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Calculated At
+     */
+    calculated_at?: string | null;
+    /**
+     * Confirmed At
+     */
+    confirmed_at?: string | null;
+    /**
+     * Paid At
+     */
+    paid_at?: string | null;
+    /**
+     * Unlock Reason
+     */
+    unlock_reason?: string | null;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+    latest_calc_run?: PayrollCalcRunBriefPublic | null;
+    latest_success_run?: PayrollCalcRunBriefPublic | null;
+    latest_snapshot?: PayrollMonthSnapshotBriefPublic | null;
+    active_batch?: PayrollMonthBatchPublic | null;
+    counts?: PayrollMonthCountsPublic;
+    /**
+     * Input Stale
+     */
+    input_stale?: boolean;
+    /**
+     * Attendance Status
+     */
+    attendance_status?: 'not_calculated' | 'missing' | 'unlocked' | 'changed' | 'fresh';
+    /**
+     * Attendance Month State
+     */
+    attendance_month_state?: 'missing' | 'unlocked' | 'locked';
+    /**
+     * Attendance Month Id
+     */
+    attendance_month_id?: string | null;
+    /**
+     * Attendance Snapshot Version
+     */
+    attendance_snapshot_version?: number | null;
+    /**
+     * Attendance Locked At
+     */
+    attendance_locked_at?: string | null;
+    /**
+     * Scope Stale
+     */
+    scope_stale?: boolean;
+    /**
+     * Needs Recalc
+     */
+    needs_recalc?: boolean;
+    /**
+     * Latest Run Failed
+     */
+    latest_run_failed?: boolean;
+    /**
+     * Has Paid Snapshot
+     */
+    has_paid_snapshot?: boolean;
+};
+
+/**
+ * PayrollMonthSnapshotBriefPublic
+ */
+export type PayrollMonthSnapshotBriefPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Paid At
+     */
+    paid_at: string;
+    /**
+     * Paid By
+     */
+    paid_by: string;
+    /**
+     * Paid By Name
+     */
+    paid_by_name: string;
+    /**
+     * Schema Version
+     */
+    schema_version?: number | null;
+    /**
+     * Headcount
+     */
+    headcount?: number;
+    /**
+     * Result Count
+     */
+    result_count?: number;
+    /**
+     * Totals
+     */
+    totals?: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * PayrollMonthSnapshotPublic
+ */
+export type PayrollMonthSnapshotPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Paid At
+     */
+    paid_at: string;
+    /**
+     * Paid By
+     */
+    paid_by: string;
+    /**
+     * Paid By Name
+     */
+    paid_by_name: string;
+    /**
+     * Schema Version
+     */
+    schema_version?: number | null;
+    /**
+     * Headcount
+     */
+    headcount?: number;
+    /**
+     * Result Count
+     */
+    result_count?: number;
+    /**
+     * Totals
+     */
+    totals?: {
+        [key: string]: string;
+    };
+    /**
+     * Payroll Month Id
+     */
+    payroll_month_id: string;
+    /**
+     * Calc Run Id
+     */
+    calc_run_id: string;
+    /**
+     * Payload
+     */
+    payload?: {
+        [key: string]: unknown;
+    } | null;
+};
+
+/**
+ * PayrollMonthSnapshotsPublic
+ */
+export type PayrollMonthSnapshotsPublic = {
+    /**
+     * Data
+     */
+    data: Array<PayrollMonthSnapshotBriefPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * PayrollMonthStatus
  */
 export type PayrollMonthStatus = 'draft' | 'calculated' | 'confirmed' | 'paid';
+
+/**
+ * PayrollMonthUnlock
+ */
+export type PayrollMonthUnlock = {
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
+ * PayrollMonthsPublic
+ */
+export type PayrollMonthsPublic = {
+    /**
+     * Data
+     */
+    data: Array<PayrollMonthPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
 
 /**
  * PersonnelSyncPreview
@@ -6016,6 +6732,72 @@ export type PunchRecordPublic = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * RecalcAllMonthPublic
+ */
+export type RecalcAllMonthPublic = {
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Outcome
+     */
+    outcome: 'recalculated' | 'skipped' | 'failed';
+    /**
+     * Run Id
+     */
+    run_id?: string | null;
+    /**
+     * Error Code
+     */
+    error_code?: string | null;
+    /**
+     * Message
+     */
+    message?: string | null;
+    /**
+     * Hint
+     */
+    hint?: string | null;
+};
+
+/**
+ * RecalcAllPublic
+ */
+export type RecalcAllPublic = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Data
+     */
+    data?: Array<RecalcAllMonthPublic>;
+    /**
+     * Recalculated Count
+     */
+    recalculated_count?: number;
+    /**
+     * Skipped Count
+     */
+    skipped_count?: number;
+    /**
+     * Failed Count
+     */
+    failed_count?: number;
+};
+
+/**
+ * RecalculateAllRequest
+ */
+export type RecalculateAllRequest = {
+    /**
+     * Company Id
+     */
+    company_id: string;
 };
 
 /**
@@ -14477,6 +15259,676 @@ export type payrollInputsUpdatePayrollInputResponses = {
 };
 
 export type payrollInputsUpdatePayrollInputResponse = payrollInputsUpdatePayrollInputResponses[keyof payrollInputsUpdatePayrollInputResponses];
+
+export type payrollMonthsReadPayrollMonthsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Year
+         */
+        year?: number | null;
+    };
+    url: '/api/v1/payroll/months/';
+};
+
+export type payrollMonthsReadPayrollMonthsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsReadPayrollMonthsError = payrollMonthsReadPayrollMonthsErrors[keyof payrollMonthsReadPayrollMonthsErrors];
+
+export type payrollMonthsReadPayrollMonthsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollMonthsPublic;
+};
+
+export type payrollMonthsReadPayrollMonthsResponse = payrollMonthsReadPayrollMonthsResponses[keyof payrollMonthsReadPayrollMonthsResponses];
+
+export type payrollMonthsRecalculateAllPayrollMonthsData = {
+    body: RecalculateAllRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payroll/months/recalculate-all';
+};
+
+export type payrollMonthsRecalculateAllPayrollMonthsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsRecalculateAllPayrollMonthsError = payrollMonthsRecalculateAllPayrollMonthsErrors[keyof payrollMonthsRecalculateAllPayrollMonthsErrors];
+
+export type payrollMonthsRecalculateAllPayrollMonthsResponses = {
+    /**
+     * Successful Response
+     */
+    200: RecalcAllPublic;
+};
+
+export type payrollMonthsRecalculateAllPayrollMonthsResponse = payrollMonthsRecalculateAllPayrollMonthsResponses[keyof payrollMonthsRecalculateAllPayrollMonthsResponses];
+
+export type payrollMonthsDeletePayrollMonthData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/months/{month}';
+};
+
+export type payrollMonthsDeletePayrollMonthErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsDeletePayrollMonthError = payrollMonthsDeletePayrollMonthErrors[keyof payrollMonthsDeletePayrollMonthErrors];
+
+export type payrollMonthsDeletePayrollMonthResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type payrollMonthsDeletePayrollMonthResponse = payrollMonthsDeletePayrollMonthResponses[keyof payrollMonthsDeletePayrollMonthResponses];
+
+export type payrollMonthsReadPayrollMonthData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/months/{month}';
+};
+
+export type payrollMonthsReadPayrollMonthErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsReadPayrollMonthError = payrollMonthsReadPayrollMonthErrors[keyof payrollMonthsReadPayrollMonthErrors];
+
+export type payrollMonthsReadPayrollMonthResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollMonthPublic;
+};
+
+export type payrollMonthsReadPayrollMonthResponse = payrollMonthsReadPayrollMonthResponses[keyof payrollMonthsReadPayrollMonthResponses];
+
+export type payrollMonthsReadPayrollMonthChecklistData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/months/{month}/checklist';
+};
+
+export type payrollMonthsReadPayrollMonthChecklistErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsReadPayrollMonthChecklistError = payrollMonthsReadPayrollMonthChecklistErrors[keyof payrollMonthsReadPayrollMonthChecklistErrors];
+
+export type payrollMonthsReadPayrollMonthChecklistResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollChecklistPublic;
+};
+
+export type payrollMonthsReadPayrollMonthChecklistResponse = payrollMonthsReadPayrollMonthChecklistResponses[keyof payrollMonthsReadPayrollMonthChecklistResponses];
+
+export type payrollMonthsCalculatePayrollMonthData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Refresh Attendance
+         */
+        refresh_attendance?: boolean;
+    };
+    url: '/api/v1/payroll/months/{month}/calculate';
+};
+
+export type payrollMonthsCalculatePayrollMonthErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsCalculatePayrollMonthError = payrollMonthsCalculatePayrollMonthErrors[keyof payrollMonthsCalculatePayrollMonthErrors];
+
+export type payrollMonthsCalculatePayrollMonthResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollCalcRunPublic;
+};
+
+export type payrollMonthsCalculatePayrollMonthResponse = payrollMonthsCalculatePayrollMonthResponses[keyof payrollMonthsCalculatePayrollMonthResponses];
+
+export type payrollMonthsConfirmPayrollMonthData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/months/{month}/confirm';
+};
+
+export type payrollMonthsConfirmPayrollMonthErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsConfirmPayrollMonthError = payrollMonthsConfirmPayrollMonthErrors[keyof payrollMonthsConfirmPayrollMonthErrors];
+
+export type payrollMonthsConfirmPayrollMonthResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollMonthPublic;
+};
+
+export type payrollMonthsConfirmPayrollMonthResponse = payrollMonthsConfirmPayrollMonthResponses[keyof payrollMonthsConfirmPayrollMonthResponses];
+
+export type payrollMonthsUnconfirmPayrollMonthData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/months/{month}/unconfirm';
+};
+
+export type payrollMonthsUnconfirmPayrollMonthErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsUnconfirmPayrollMonthError = payrollMonthsUnconfirmPayrollMonthErrors[keyof payrollMonthsUnconfirmPayrollMonthErrors];
+
+export type payrollMonthsUnconfirmPayrollMonthResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollMonthPublic;
+};
+
+export type payrollMonthsUnconfirmPayrollMonthResponse = payrollMonthsUnconfirmPayrollMonthResponses[keyof payrollMonthsUnconfirmPayrollMonthResponses];
+
+export type payrollMonthsPayPayrollMonthData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/months/{month}/pay';
+};
+
+export type payrollMonthsPayPayrollMonthErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsPayPayrollMonthError = payrollMonthsPayPayrollMonthErrors[keyof payrollMonthsPayPayrollMonthErrors];
+
+export type payrollMonthsPayPayrollMonthResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollMonthPublic;
+};
+
+export type payrollMonthsPayPayrollMonthResponse = payrollMonthsPayPayrollMonthResponses[keyof payrollMonthsPayPayrollMonthResponses];
+
+export type payrollMonthsUnlockPayrollMonthData = {
+    body: PayrollMonthUnlock;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/payroll/months/{month}/unlock';
+};
+
+export type payrollMonthsUnlockPayrollMonthErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsUnlockPayrollMonthError = payrollMonthsUnlockPayrollMonthErrors[keyof payrollMonthsUnlockPayrollMonthErrors];
+
+export type payrollMonthsUnlockPayrollMonthResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollMonthPublic;
+};
+
+export type payrollMonthsUnlockPayrollMonthResponse = payrollMonthsUnlockPayrollMonthResponses[keyof payrollMonthsUnlockPayrollMonthResponses];
+
+export type payrollMonthsReadPayrollCalcRunsData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/months/{month}/calc-runs/';
+};
+
+export type payrollMonthsReadPayrollCalcRunsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsReadPayrollCalcRunsError = payrollMonthsReadPayrollCalcRunsErrors[keyof payrollMonthsReadPayrollCalcRunsErrors];
+
+export type payrollMonthsReadPayrollCalcRunsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollCalcRunsPublic;
+};
+
+export type payrollMonthsReadPayrollCalcRunsResponse = payrollMonthsReadPayrollCalcRunsResponses[keyof payrollMonthsReadPayrollCalcRunsResponses];
+
+export type payrollMonthsReadPayrollCalcRunData = {
+    body?: never;
+    path: {
+        /**
+         * Calc Run Id
+         */
+        calc_run_id: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Include Snapshot
+         */
+        include_snapshot?: boolean;
+    };
+    url: '/api/v1/payroll/calc-runs/{calc_run_id}';
+};
+
+export type payrollMonthsReadPayrollCalcRunErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsReadPayrollCalcRunError = payrollMonthsReadPayrollCalcRunErrors[keyof payrollMonthsReadPayrollCalcRunErrors];
+
+export type payrollMonthsReadPayrollCalcRunResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollCalcRunPublic;
+};
+
+export type payrollMonthsReadPayrollCalcRunResponse = payrollMonthsReadPayrollCalcRunResponses[keyof payrollMonthsReadPayrollCalcRunResponses];
+
+export type payrollMonthsReadPayrollMonthSnapshotsData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/months/{month}/snapshots/';
+};
+
+export type payrollMonthsReadPayrollMonthSnapshotsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsReadPayrollMonthSnapshotsError = payrollMonthsReadPayrollMonthSnapshotsErrors[keyof payrollMonthsReadPayrollMonthSnapshotsErrors];
+
+export type payrollMonthsReadPayrollMonthSnapshotsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollMonthSnapshotsPublic;
+};
+
+export type payrollMonthsReadPayrollMonthSnapshotsResponse = payrollMonthsReadPayrollMonthSnapshotsResponses[keyof payrollMonthsReadPayrollMonthSnapshotsResponses];
+
+export type payrollMonthsReadPayrollMonthSnapshotData = {
+    body?: never;
+    path: {
+        /**
+         * Snapshot Id
+         */
+        snapshot_id: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Include Payload
+         */
+        include_payload?: boolean;
+    };
+    url: '/api/v1/payroll/snapshots/{snapshot_id}';
+};
+
+export type payrollMonthsReadPayrollMonthSnapshotErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsReadPayrollMonthSnapshotError = payrollMonthsReadPayrollMonthSnapshotErrors[keyof payrollMonthsReadPayrollMonthSnapshotErrors];
+
+export type payrollMonthsReadPayrollMonthSnapshotResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollMonthSnapshotPublic;
+};
+
+export type payrollMonthsReadPayrollMonthSnapshotResponse = payrollMonthsReadPayrollMonthSnapshotResponses[keyof payrollMonthsReadPayrollMonthSnapshotResponses];
+
+export type payrollMonthsReadPayrollMonthEventsData = {
+    body?: never;
+    path: {
+        /**
+         * Month
+         */
+        month: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/months/{month}/events/';
+};
+
+export type payrollMonthsReadPayrollMonthEventsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollMonthsReadPayrollMonthEventsError = payrollMonthsReadPayrollMonthEventsErrors[keyof payrollMonthsReadPayrollMonthEventsErrors];
+
+export type payrollMonthsReadPayrollMonthEventsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayrollMonthEventsPublic;
+};
+
+export type payrollMonthsReadPayrollMonthEventsResponse = payrollMonthsReadPayrollMonthEventsResponses[keyof payrollMonthsReadPayrollMonthEventsResponses];
 
 export type utilsTestEmailData = {
     body?: never;

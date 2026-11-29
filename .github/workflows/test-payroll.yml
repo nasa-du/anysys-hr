@@ -13,9 +13,9 @@ jobs:
   # F1 runs the 17 golden cases, the 18-case security corpus, the pure-engine
   # suites, and the three formula endpoints through the production path. C1
   # adds the pure calculation kernel, its golden/consistency/context/attendance
-  # adapter tests, and the real-database golden cases. Coverage gates both
-  # formula/* and calc/* from spec sections 18.5 and 20. The three calculate
-  # API smokes arrive with the C2 month lifecycle endpoint.
+  # adapter tests, and the real-database golden cases. C2 adds the month
+  # lifecycle contract plus the three calculate API smokes. Coverage gates both
+  # formula/* and calc/* from spec sections 18.5 and 20.
   test-payroll-golden:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -54,6 +54,8 @@ jobs:
             tests/payroll/test_calc_context.py \
             tests/payroll/test_calc_runner.py \
             tests/payroll/test_calc_golden_real_db.py \
+            tests/payroll/test_golden_calc_api.py \
+            tests/payroll/test_months_api.py \
             tests/payroll/test_schemas.py \
             tests/payroll/test_error_model.py \
             tests/payroll/test_access.py

@@ -989,67 +989,73 @@ def commit_batch(
 
     superseded_id: uuid.UUID | None = None
     try:
-        month_row = month_state.get_or_create_month(
-            session, batch.company_id, batch.month
-        )
-        month_state.ensure_month_editable(month_row)
-
-        target = _get_batch_for_update(session, batch.id)
-        if target.status is PayrollImportBatchStatus.COMMITTED:
-            return _commit_result(session, target)
-        if target.status is not PayrollImportBatchStatus.PREVIEW:
-            raise DomainError(
-                PayrollErrorCode.IMPORT_COMMIT_CONFLICT, COMMIT_CONFLICT_MESSAGE
-            )
-
-        current = _current_committed(session, target)
-        current_id = current.id if current is not None else None
-        if current_id != prior_committed_id:
-            raise DomainError(
-                PayrollErrorCode.IMPORT_COMMIT_CONFLICT, COMMIT_CONFLICT_MESSAGE
-            )
-
-        rows = _valid_rows_with_employees(session, target.id)
-        registry = import_columns.build_registry(session)
-        scoped = import_columns.scoped_employees(
-            session, company_id=target.company_id, month=target.month
-        )
-        _revalidate_scope(rows, scoped)
-        present_fields = _present_fields(target, registry)
-        if not present_fields:
-            raise DomainError(
-                PayrollErrorCode.NO_VALID_RECORDS, NO_VALID_RECORDS_MESSAGE
-            )
-
-        if current is not None:
-            superseded_id = current.id
-            current.status = PayrollImportBatchStatus.SUPERSEDED
-            current.superseded_at = now
-            current.superseded_by_batch_id = target.id
-            session.add(current)
-            session.flush()
-
-        _write_inputs(
+        with month_state.calculation_lock(
             session,
-            month_row=month_row,
-            scoped=scoped,
-            rows=rows,
-            present_fields=present_fields,
-            batch=target,
-            operator=operator,
-            now=now,
-        )
-        month_row.input_version += 1
-        month_row.updated_at = now
-        session.add(month_row)
+            batch.company_id,
+            batch.month,
+            busy_code=PayrollErrorCode.IMPORT_COMMIT_CONFLICT,
+        ):
+            month_row = month_state.get_or_create_month(
+                session, batch.company_id, batch.month
+            )
+            month_state.ensure_month_editable(month_row)
 
-        target.status = PayrollImportBatchStatus.COMMITTED
-        target.committed_at = now
-        target.expires_at = None
-        target.payroll_month_id = month_row.id
-        session.add(target)
-        _save_mapping_template(session, target)
-        session.commit()
+            target = _get_batch_for_update(session, batch.id)
+            if target.status is PayrollImportBatchStatus.COMMITTED:
+                return _commit_result(session, target)
+            if target.status is not PayrollImportBatchStatus.PREVIEW:
+                raise DomainError(
+                    PayrollErrorCode.IMPORT_COMMIT_CONFLICT, COMMIT_CONFLICT_MESSAGE
+                )
+
+            current = _current_committed(session, target)
+            current_id = current.id if current is not None else None
+            if current_id != prior_committed_id:
+                raise DomainError(
+                    PayrollErrorCode.IMPORT_COMMIT_CONFLICT, COMMIT_CONFLICT_MESSAGE
+                )
+
+            rows = _valid_rows_with_employees(session, target.id)
+            registry = import_columns.build_registry(session)
+            scoped = import_columns.scoped_employees(
+                session, company_id=target.company_id, month=target.month
+            )
+            _revalidate_scope(rows, scoped)
+            present_fields = _present_fields(target, registry)
+            if not present_fields:
+                raise DomainError(
+                    PayrollErrorCode.NO_VALID_RECORDS, NO_VALID_RECORDS_MESSAGE
+                )
+
+            if current is not None:
+                superseded_id = current.id
+                current.status = PayrollImportBatchStatus.SUPERSEDED
+                current.superseded_at = now
+                current.superseded_by_batch_id = target.id
+                session.add(current)
+                session.flush()
+
+            _write_inputs(
+                session,
+                month_row=month_row,
+                scoped=scoped,
+                rows=rows,
+                present_fields=present_fields,
+                batch=target,
+                operator=operator,
+                now=now,
+            )
+            month_row.input_version += 1
+            month_row.updated_at = now
+            session.add(month_row)
+
+            target.status = PayrollImportBatchStatus.COMMITTED
+            target.committed_at = now
+            target.expires_at = None
+            target.payroll_month_id = month_row.id
+            session.add(target)
+            _save_mapping_template(session, target)
+            session.commit()
     except IntegrityError:
         session.rollback()
         raise DomainError(

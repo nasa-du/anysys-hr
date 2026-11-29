@@ -51,17 +51,20 @@ async function switchCompany(page: Page, name: string) {
 }
 
 async function expectMonthlyShell(page: Page) {
-  await expect(page.getByTestId("payroll-month-bar")).toBeVisible()
-  await expect(page.getByLabel("薪资月份")).toBeVisible()
-  await expect(page.getByTestId("payroll-status-badge")).toBeVisible()
-  await expect(page.getByTestId("payroll-input-version")).toContainText("v0")
-  await expect(page.getByTestId("payroll-latest-run")).toContainText("暂无")
-  await expect(page.getByTestId("payroll-attendance-lock")).toContainText(
+  const monthBar = page.getByTestId("payroll-month-bar")
+  await expect(monthBar).toBeVisible()
+  await expect(monthBar.getByLabel("薪资月份")).toBeVisible()
+  await expect(monthBar.getByTestId("payroll-status-badge")).toBeVisible()
+  await expect(monthBar.getByTestId("payroll-input-version")).toContainText(
+    "v0",
+  )
+  await expect(monthBar.getByTestId("payroll-latest-run")).toContainText("暂无")
+  await expect(monthBar.getByTestId("payroll-attendance-lock")).toContainText(
     "未锁定",
   )
   for (const action of ["导入", "重算", "确认", "发工资条", "解锁"]) {
     await expect(
-      page.getByRole("button", { name: action, exact: true }),
+      monthBar.getByRole("button", { name: action, exact: true }),
     ).toBeVisible()
   }
 }

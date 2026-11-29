@@ -18,8 +18,19 @@ from app.models import PayrollConfigRevision, User, get_datetime_utc
 from app.schemas_payroll.config import ConfigRevisionPublic, ConfigRevisionsPublic
 from app.services.common import paginate
 from app.services.payroll.common import user_display_name
+from app.services.payroll.errors import PayrollErrorCode
 
 REVISION_NOT_FOUND_MESSAGE = "配置修订不存在"
+REVISION_CONFLICT_MESSAGE = "配置已被他人修改，请刷新后重试"
+
+
+def revision_conflict_error() -> DomainError:
+    """The 409 returned when ``base_revision_no`` is stale."""
+    return DomainError(
+        PayrollErrorCode.CONFIG_REVISION_CONFLICT,
+        REVISION_CONFLICT_MESSAGE,
+        field_errors={"base_revision_no": REVISION_CONFLICT_MESSAGE},
+    )
 
 
 def current_revision_no(
@@ -36,6 +47,29 @@ def current_revision_no(
         )
     ).one()
     return revision_no or 0
+
+
+def latest_revision_numbers(
+    session: Session,
+    *,
+    entity_type: PayrollConfigEntityType,
+    entity_ids: list[uuid.UUID],
+) -> dict[uuid.UUID, int]:
+    """Return each entity's highest revision number in one query."""
+    if not entity_ids:
+        return {}
+    rows = session.exec(
+        select(
+            col(PayrollConfigRevision.entity_id),
+            func.max(col(PayrollConfigRevision.version_no)),
+        )
+        .where(
+            PayrollConfigRevision.entity_type == entity_type,
+            col(PayrollConfigRevision.entity_id).in_(entity_ids),
+        )
+        .group_by(col(PayrollConfigRevision.entity_id))
+    ).all()
+    return dict(rows)
 
 
 def append_revision(

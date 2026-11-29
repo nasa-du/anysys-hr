@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { attendanceAdjustmentsCreateAdjustmentData, attendanceAdjustmentsCreateAdjustmentErrors, attendanceAdjustmentsCreateAdjustmentResponses, attendanceAdjustmentsReadAdjustmentData, attendanceAdjustmentsReadAdjustmentErrors, attendanceAdjustmentsReadAdjustmentResponses, attendanceAdjustmentsReadAdjustmentsData, attendanceAdjustmentsReadAdjustmentsErrors, attendanceAdjustmentsReadAdjustmentsResponses, attendanceExportsExportDetailCsvData, attendanceExportsExportDetailCsvErrors, attendanceExportsExportDetailCsvResponses, attendanceExportsExportPayrollCsvData, attendanceExportsExportPayrollCsvErrors, attendanceExportsExportPayrollCsvResponses, attendanceHolidaysCopyYearData, attendanceHolidaysCopyYearErrors, attendanceHolidaysCopyYearResponses, attendanceHolidaysCreateHolidayData, attendanceHolidaysCreateHolidayErrors, attendanceHolidaysCreateHolidayResponses, attendanceHolidaysDeleteHolidayData, attendanceHolidaysDeleteHolidayErrors, attendanceHolidaysDeleteHolidayResponses, attendanceHolidaysPreviewCopyYearData, attendanceHolidaysPreviewCopyYearErrors, attendanceHolidaysPreviewCopyYearResponses, attendanceHolidaysReadHolidaysData, attendanceHolidaysReadHolidaysErrors, attendanceHolidaysReadHolidaysResponses, attendanceHolidaysUpdateHolidayData, attendanceHolidaysUpdateHolidayErrors, attendanceHolidaysUpdateHolidayResponses, attendanceImportsCommitImportData, attendanceImportsCommitImportErrors, attendanceImportsCommitImportResponses, attendanceImportsDiscardImportData, attendanceImportsDiscardImportErrors, attendanceImportsDiscardImportResponses, attendanceImportsPreviewImportsData, attendanceImportsPreviewImportsErrors, attendanceImportsPreviewImportsResponses, attendanceImportsReadImportBatchData, attendanceImportsReadImportBatchErrors, attendanceImportsReadImportBatchErrorsData, attendanceImportsReadImportBatchErrorsErrors, attendanceImportsReadImportBatchErrorsResponses, attendanceImportsReadImportBatchesData, attendanceImportsReadImportBatchesErrors, attendanceImportsReadImportBatchesResponses, attendanceImportsReadImportBatchRecordsData, attendanceImportsReadImportBatchRecordsErrors, attendanceImportsReadImportBatchRecordsResponses, attendanceImportsReadImportBatchResponses, attendanceImportsReadMappingTemplateData, attendanceImportsReadMappingTemplateErrors, attendanceImportsReadMappingTemplateResponses, attendanceImportsRevokeImportData, attendanceImportsRevokeImportErrors, attendanceImportsRevokeImportResponses, attendanceMonthsCalculateMonthData, attendanceMonthsCalculateMonthErrors, attendanceMonthsCalculateMonthResponses, attendanceMonthsConfirmMonthData, attendanceMonthsConfirmMonthErrors, attendanceMonthsConfirmMonthResponses, attendanceMonthsLockMonthData, attendanceMonthsLockMonthErrors, attendanceMonthsLockMonthResponses, attendanceMonthsReadCalcRunData, attendanceMonthsReadCalcRunErrors, attendanceMonthsReadCalcRunResponses, attendanceMonthsReadCalcRunsData, attendanceMonthsReadCalcRunsErrors, attendanceMonthsReadCalcRunsResponses, attendanceMonthsReadMonthData, attendanceMonthsReadMonthErrors, attendanceMonthsReadMonthResponses, attendanceMonthsReadMonthsData, attendanceMonthsReadMonthsErrors, attendanceMonthsReadMonthsResponses, attendanceMonthsReadSnapshotData, attendanceMonthsReadSnapshotErrors, attendanceMonthsReadSnapshotResponses, attendanceMonthsReadSnapshotsData, attendanceMonthsReadSnapshotsErrors, attendanceMonthsReadSnapshotsResponses, attendanceMonthsUnconfirmMonthData, attendanceMonthsUnconfirmMonthErrors, attendanceMonthsUnconfirmMonthResponses, attendanceMonthsUnlockMonthData, attendanceMonthsUnlockMonthErrors, attendanceMonthsUnlockMonthResponses, attendanceResultsReadDayDetailData, attendanceResultsReadDayDetailErrors, attendanceResultsReadDayDetailResponses, attendanceResultsReadDayResultsData, attendanceResultsReadDayResultsErrors, attendanceResultsReadDayResultsResponses, attendanceResultsReadMonthSummariesData, attendanceResultsReadMonthSummariesErrors, attendanceResultsReadMonthSummariesResponses, attendanceResultsReadResultCalendarData, attendanceResultsReadResultCalendarErrors, attendanceResultsReadResultCalendarResponses, attendanceRosterBatchRosterEntriesData, attendanceRosterBatchRosterEntriesErrors, attendanceRosterBatchRosterEntriesResponses, attendanceRosterCreateRosterEntryData, attendanceRosterCreateRosterEntryErrors, attendanceRosterCreateRosterEntryResponses, attendanceRosterDeleteRosterEntryData, attendanceRosterDeleteRosterEntryErrors, attendanceRosterDeleteRosterEntryResponses, attendanceRosterReadEmployeeCalendarData, attendanceRosterReadEmployeeCalendarErrors, attendanceRosterReadEmployeeCalendarResponses, attendanceRosterReadRosterDayData, attendanceRosterReadRosterDayErrors, attendanceRosterReadRosterDayResponses, attendanceRosterReadRosterEmployeesData, attendanceRosterReadRosterEmployeesErrors, attendanceRosterReadRosterEmployeesResponses, attendanceRosterReadRosterEntriesData, attendanceRosterReadRosterEntriesErrors, attendanceRosterReadRosterEntriesResponses, attendanceRosterReadRosterEntryData, attendanceRosterReadRosterEntryErrors, attendanceRosterReadRosterEntryResponses, attendanceRosterReadRosterMonthData, attendanceRosterReadRosterMonthErrors, attendanceRosterReadRosterMonthResponses, attendanceRosterSyncPersonnelData, attendanceRosterSyncPersonnelErrors, attendanceRosterSyncPersonnelResponses, attendanceRosterSyncPreviewData, attendanceRosterSyncPreviewErrors, attendanceRosterSyncPreviewResponses, attendanceRosterUpdateRosterEntryData, attendanceRosterUpdateRosterEntryErrors, attendanceRosterUpdateRosterEntryResponses, attendanceRulesReadCompanyRuleData, attendanceRulesReadCompanyRuleErrors, attendanceRulesReadCompanyRuleResponses, attendanceRulesUpdateCompanyRuleData, attendanceRulesUpdateCompanyRuleErrors, attendanceRulesUpdateCompanyRuleResponses, attendanceSchedulePlansArchiveSchedulePlanData, attendanceSchedulePlansArchiveSchedulePlanErrors, attendanceSchedulePlansArchiveSchedulePlanResponses, attendanceSchedulePlansCopyPreviewData, attendanceSchedulePlansCopyPreviewErrors, attendanceSchedulePlansCopyPreviewResponses, attendanceSchedulePlansCopySchedulePlanData, attendanceSchedulePlansCopySchedulePlanErrors, attendanceSchedulePlansCopySchedulePlanResponses, attendanceSchedulePlansCreateSchedulePlanData, attendanceSchedulePlansCreateSchedulePlanErrors, attendanceSchedulePlansCreateSchedulePlanResponses, attendanceSchedulePlansDeleteSchedulePlanData, attendanceSchedulePlansDeleteSchedulePlanErrors, attendanceSchedulePlansDeleteSchedulePlanResponses, attendanceSchedulePlansExpandPreviewData, attendanceSchedulePlansExpandPreviewErrors, attendanceSchedulePlansExpandPreviewResponses, attendanceSchedulePlansExpandSchedulePlanData, attendanceSchedulePlansExpandSchedulePlanErrors, attendanceSchedulePlansExpandSchedulePlanResponses, attendanceSchedulePlansPreviewSchedulePlanData, attendanceSchedulePlansPreviewSchedulePlanErrors, attendanceSchedulePlansPreviewSchedulePlanResponses, attendanceSchedulePlansReadPlanRuleOverridesData, attendanceSchedulePlansReadPlanRuleOverridesErrors, attendanceSchedulePlansReadPlanRuleOverridesResponses, attendanceSchedulePlansReadSchedulePlanData, attendanceSchedulePlansReadSchedulePlanErrors, attendanceSchedulePlansReadSchedulePlanResponses, attendanceSchedulePlansReadSchedulePlansData, attendanceSchedulePlansReadSchedulePlansErrors, attendanceSchedulePlansReadSchedulePlansResponses, attendanceSchedulePlansUnarchiveSchedulePlanData, attendanceSchedulePlansUnarchiveSchedulePlanErrors, attendanceSchedulePlansUnarchiveSchedulePlanResponses, attendanceSchedulePlansUpdatePlanRuleOverridesData, attendanceSchedulePlansUpdatePlanRuleOverridesErrors, attendanceSchedulePlansUpdatePlanRuleOverridesResponses, attendanceSchedulePlansUpdateSchedulePlanData, attendanceSchedulePlansUpdateSchedulePlanErrors, attendanceSchedulePlansUpdateSchedulePlanResponses, attendanceShiftsCreateShiftData, attendanceShiftsCreateShiftErrors, attendanceShiftsCreateShiftResponses, attendanceShiftsDeleteShiftData, attendanceShiftsDeleteShiftErrors, attendanceShiftsDeleteShiftResponses, attendanceShiftsReadShiftData, attendanceShiftsReadShiftErrors, attendanceShiftsReadShiftResponses, attendanceShiftsReadShiftsData, attendanceShiftsReadShiftsErrors, attendanceShiftsReadShiftsResponses, attendanceShiftsUpdateShiftData, attendanceShiftsUpdateShiftErrors, attendanceShiftsUpdateShiftResponses, companiesCreateCompanyData, companiesCreateCompanyErrors, companiesCreateCompanyResponses, companiesDeleteCompanyData, companiesDeleteCompanyErrors, companiesDeleteCompanyResponses, companiesReadCompaniesData, companiesReadCompaniesErrors, companiesReadCompaniesResponses, companiesReadCompanyData, companiesReadCompanyErrors, companiesReadCompanyResponses, companiesUpdateCompanyData, companiesUpdateCompanyErrors, companiesUpdateCompanyResponses, costCentersCreateCostCenterData, costCentersCreateCostCenterErrors, costCentersCreateCostCenterResponses, costCentersDeleteCostCenterData, costCentersDeleteCostCenterErrors, costCentersDeleteCostCenterResponses, costCentersReadCostCenterData, costCentersReadCostCenterErrors, costCentersReadCostCenterResponses, costCentersReadCostCentersData, costCentersReadCostCentersErrors, costCentersReadCostCentersResponses, costCentersReadCostCenterTreeData, costCentersReadCostCenterTreeErrors, costCentersReadCostCenterTreeResponses, costCentersUpdateCostCenterData, costCentersUpdateCostCenterErrors, costCentersUpdateCostCenterResponses, departmentsCreateDepartmentData, departmentsCreateDepartmentErrors, departmentsCreateDepartmentResponses, departmentsDeleteDepartmentData, departmentsDeleteDepartmentErrors, departmentsDeleteDepartmentResponses, departmentsReadDepartmentData, departmentsReadDepartmentErrors, departmentsReadDepartmentResponses, departmentsReadDepartmentsData, departmentsReadDepartmentsErrors, departmentsReadDepartmentsResponses, departmentsReadDepartmentTreeData, departmentsReadDepartmentTreeErrors, departmentsReadDepartmentTreeResponses, departmentsUpdateDepartmentData, departmentsUpdateDepartmentErrors, departmentsUpdateDepartmentResponses, employeesCreateEmployeeData, employeesCreateEmployeeErrors, employeesCreateEmployeeResponses, employeesReadEmployeeData, employeesReadEmployeeErrors, employeesReadEmployeeResponses, employeesReadEmployeesData, employeesReadEmployeesErrors, employeesReadEmployeesResponses, employeesUpdateEmployeeData, employeesUpdateEmployeeErrors, employeesUpdateEmployeeResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, payrollCompositionsCreateCompositionData, payrollCompositionsCreateCompositionErrors, payrollCompositionsCreateCompositionResponses, payrollCompositionsCreateCompositionVersionData, payrollCompositionsCreateCompositionVersionErrors, payrollCompositionsCreateCompositionVersionResponses, payrollCompositionsReadCompositionData, payrollCompositionsReadCompositionErrors, payrollCompositionsReadCompositionResponses, payrollCompositionsReadCompositionRevisionData, payrollCompositionsReadCompositionRevisionErrors, payrollCompositionsReadCompositionRevisionResponses, payrollCompositionsReadCompositionRevisionsData, payrollCompositionsReadCompositionRevisionsErrors, payrollCompositionsReadCompositionRevisionsResponses, payrollCompositionsReadCompositionsData, payrollCompositionsReadCompositionsErrors, payrollCompositionsReadCompositionsResponses, payrollCompositionsReadCompositionVersionData, payrollCompositionsReadCompositionVersionErrors, payrollCompositionsReadCompositionVersionResponses, payrollCompositionsReadCompositionVersionsData, payrollCompositionsReadCompositionVersionsErrors, payrollCompositionsReadCompositionVersionsResponses, payrollCompositionsUpdateCompositionData, payrollCompositionsUpdateCompositionErrors, payrollCompositionsUpdateCompositionResponses, payrollFormulasReadFormulaCatalogData, payrollFormulasReadFormulaCatalogErrors, payrollFormulasReadFormulaCatalogResponses, payrollFormulasTrialFormulaData, payrollFormulasTrialFormulaErrors, payrollFormulasTrialFormulaResponses, payrollFormulasValidateFormulaData, payrollFormulasValidateFormulaErrors, payrollFormulasValidateFormulaResponses, positionsCreatePositionData, positionsCreatePositionErrors, positionsCreatePositionResponses, positionsDeletePositionData, positionsDeletePositionErrors, positionsDeletePositionResponses, positionsReadPositionData, positionsReadPositionErrors, positionsReadPositionResponses, positionsReadPositionsData, positionsReadPositionsErrors, positionsReadPositionsResponses, positionsUpdatePositionData, positionsUpdatePositionErrors, positionsUpdatePositionResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
+import type { attendanceAdjustmentsCreateAdjustmentData, attendanceAdjustmentsCreateAdjustmentErrors, attendanceAdjustmentsCreateAdjustmentResponses, attendanceAdjustmentsReadAdjustmentData, attendanceAdjustmentsReadAdjustmentErrors, attendanceAdjustmentsReadAdjustmentResponses, attendanceAdjustmentsReadAdjustmentsData, attendanceAdjustmentsReadAdjustmentsErrors, attendanceAdjustmentsReadAdjustmentsResponses, attendanceExportsExportDetailCsvData, attendanceExportsExportDetailCsvErrors, attendanceExportsExportDetailCsvResponses, attendanceExportsExportPayrollCsvData, attendanceExportsExportPayrollCsvErrors, attendanceExportsExportPayrollCsvResponses, attendanceHolidaysCopyYearData, attendanceHolidaysCopyYearErrors, attendanceHolidaysCopyYearResponses, attendanceHolidaysCreateHolidayData, attendanceHolidaysCreateHolidayErrors, attendanceHolidaysCreateHolidayResponses, attendanceHolidaysDeleteHolidayData, attendanceHolidaysDeleteHolidayErrors, attendanceHolidaysDeleteHolidayResponses, attendanceHolidaysPreviewCopyYearData, attendanceHolidaysPreviewCopyYearErrors, attendanceHolidaysPreviewCopyYearResponses, attendanceHolidaysReadHolidaysData, attendanceHolidaysReadHolidaysErrors, attendanceHolidaysReadHolidaysResponses, attendanceHolidaysUpdateHolidayData, attendanceHolidaysUpdateHolidayErrors, attendanceHolidaysUpdateHolidayResponses, attendanceImportsCommitImportData, attendanceImportsCommitImportErrors, attendanceImportsCommitImportResponses, attendanceImportsDiscardImportData, attendanceImportsDiscardImportErrors, attendanceImportsDiscardImportResponses, attendanceImportsPreviewImportsData, attendanceImportsPreviewImportsErrors, attendanceImportsPreviewImportsResponses, attendanceImportsReadImportBatchData, attendanceImportsReadImportBatchErrors, attendanceImportsReadImportBatchErrorsData, attendanceImportsReadImportBatchErrorsErrors, attendanceImportsReadImportBatchErrorsResponses, attendanceImportsReadImportBatchesData, attendanceImportsReadImportBatchesErrors, attendanceImportsReadImportBatchesResponses, attendanceImportsReadImportBatchRecordsData, attendanceImportsReadImportBatchRecordsErrors, attendanceImportsReadImportBatchRecordsResponses, attendanceImportsReadImportBatchResponses, attendanceImportsReadMappingTemplateData, attendanceImportsReadMappingTemplateErrors, attendanceImportsReadMappingTemplateResponses, attendanceImportsRevokeImportData, attendanceImportsRevokeImportErrors, attendanceImportsRevokeImportResponses, attendanceMonthsCalculateMonthData, attendanceMonthsCalculateMonthErrors, attendanceMonthsCalculateMonthResponses, attendanceMonthsConfirmMonthData, attendanceMonthsConfirmMonthErrors, attendanceMonthsConfirmMonthResponses, attendanceMonthsLockMonthData, attendanceMonthsLockMonthErrors, attendanceMonthsLockMonthResponses, attendanceMonthsReadCalcRunData, attendanceMonthsReadCalcRunErrors, attendanceMonthsReadCalcRunResponses, attendanceMonthsReadCalcRunsData, attendanceMonthsReadCalcRunsErrors, attendanceMonthsReadCalcRunsResponses, attendanceMonthsReadMonthData, attendanceMonthsReadMonthErrors, attendanceMonthsReadMonthResponses, attendanceMonthsReadMonthsData, attendanceMonthsReadMonthsErrors, attendanceMonthsReadMonthsResponses, attendanceMonthsReadSnapshotData, attendanceMonthsReadSnapshotErrors, attendanceMonthsReadSnapshotResponses, attendanceMonthsReadSnapshotsData, attendanceMonthsReadSnapshotsErrors, attendanceMonthsReadSnapshotsResponses, attendanceMonthsUnconfirmMonthData, attendanceMonthsUnconfirmMonthErrors, attendanceMonthsUnconfirmMonthResponses, attendanceMonthsUnlockMonthData, attendanceMonthsUnlockMonthErrors, attendanceMonthsUnlockMonthResponses, attendanceResultsReadDayDetailData, attendanceResultsReadDayDetailErrors, attendanceResultsReadDayDetailResponses, attendanceResultsReadDayResultsData, attendanceResultsReadDayResultsErrors, attendanceResultsReadDayResultsResponses, attendanceResultsReadMonthSummariesData, attendanceResultsReadMonthSummariesErrors, attendanceResultsReadMonthSummariesResponses, attendanceResultsReadResultCalendarData, attendanceResultsReadResultCalendarErrors, attendanceResultsReadResultCalendarResponses, attendanceRosterBatchRosterEntriesData, attendanceRosterBatchRosterEntriesErrors, attendanceRosterBatchRosterEntriesResponses, attendanceRosterCreateRosterEntryData, attendanceRosterCreateRosterEntryErrors, attendanceRosterCreateRosterEntryResponses, attendanceRosterDeleteRosterEntryData, attendanceRosterDeleteRosterEntryErrors, attendanceRosterDeleteRosterEntryResponses, attendanceRosterReadEmployeeCalendarData, attendanceRosterReadEmployeeCalendarErrors, attendanceRosterReadEmployeeCalendarResponses, attendanceRosterReadRosterDayData, attendanceRosterReadRosterDayErrors, attendanceRosterReadRosterDayResponses, attendanceRosterReadRosterEmployeesData, attendanceRosterReadRosterEmployeesErrors, attendanceRosterReadRosterEmployeesResponses, attendanceRosterReadRosterEntriesData, attendanceRosterReadRosterEntriesErrors, attendanceRosterReadRosterEntriesResponses, attendanceRosterReadRosterEntryData, attendanceRosterReadRosterEntryErrors, attendanceRosterReadRosterEntryResponses, attendanceRosterReadRosterMonthData, attendanceRosterReadRosterMonthErrors, attendanceRosterReadRosterMonthResponses, attendanceRosterSyncPersonnelData, attendanceRosterSyncPersonnelErrors, attendanceRosterSyncPersonnelResponses, attendanceRosterSyncPreviewData, attendanceRosterSyncPreviewErrors, attendanceRosterSyncPreviewResponses, attendanceRosterUpdateRosterEntryData, attendanceRosterUpdateRosterEntryErrors, attendanceRosterUpdateRosterEntryResponses, attendanceRulesReadCompanyRuleData, attendanceRulesReadCompanyRuleErrors, attendanceRulesReadCompanyRuleResponses, attendanceRulesUpdateCompanyRuleData, attendanceRulesUpdateCompanyRuleErrors, attendanceRulesUpdateCompanyRuleResponses, attendanceSchedulePlansArchiveSchedulePlanData, attendanceSchedulePlansArchiveSchedulePlanErrors, attendanceSchedulePlansArchiveSchedulePlanResponses, attendanceSchedulePlansCopyPreviewData, attendanceSchedulePlansCopyPreviewErrors, attendanceSchedulePlansCopyPreviewResponses, attendanceSchedulePlansCopySchedulePlanData, attendanceSchedulePlansCopySchedulePlanErrors, attendanceSchedulePlansCopySchedulePlanResponses, attendanceSchedulePlansCreateSchedulePlanData, attendanceSchedulePlansCreateSchedulePlanErrors, attendanceSchedulePlansCreateSchedulePlanResponses, attendanceSchedulePlansDeleteSchedulePlanData, attendanceSchedulePlansDeleteSchedulePlanErrors, attendanceSchedulePlansDeleteSchedulePlanResponses, attendanceSchedulePlansExpandPreviewData, attendanceSchedulePlansExpandPreviewErrors, attendanceSchedulePlansExpandPreviewResponses, attendanceSchedulePlansExpandSchedulePlanData, attendanceSchedulePlansExpandSchedulePlanErrors, attendanceSchedulePlansExpandSchedulePlanResponses, attendanceSchedulePlansPreviewSchedulePlanData, attendanceSchedulePlansPreviewSchedulePlanErrors, attendanceSchedulePlansPreviewSchedulePlanResponses, attendanceSchedulePlansReadPlanRuleOverridesData, attendanceSchedulePlansReadPlanRuleOverridesErrors, attendanceSchedulePlansReadPlanRuleOverridesResponses, attendanceSchedulePlansReadSchedulePlanData, attendanceSchedulePlansReadSchedulePlanErrors, attendanceSchedulePlansReadSchedulePlanResponses, attendanceSchedulePlansReadSchedulePlansData, attendanceSchedulePlansReadSchedulePlansErrors, attendanceSchedulePlansReadSchedulePlansResponses, attendanceSchedulePlansUnarchiveSchedulePlanData, attendanceSchedulePlansUnarchiveSchedulePlanErrors, attendanceSchedulePlansUnarchiveSchedulePlanResponses, attendanceSchedulePlansUpdatePlanRuleOverridesData, attendanceSchedulePlansUpdatePlanRuleOverridesErrors, attendanceSchedulePlansUpdatePlanRuleOverridesResponses, attendanceSchedulePlansUpdateSchedulePlanData, attendanceSchedulePlansUpdateSchedulePlanErrors, attendanceSchedulePlansUpdateSchedulePlanResponses, attendanceShiftsCreateShiftData, attendanceShiftsCreateShiftErrors, attendanceShiftsCreateShiftResponses, attendanceShiftsDeleteShiftData, attendanceShiftsDeleteShiftErrors, attendanceShiftsDeleteShiftResponses, attendanceShiftsReadShiftData, attendanceShiftsReadShiftErrors, attendanceShiftsReadShiftResponses, attendanceShiftsReadShiftsData, attendanceShiftsReadShiftsErrors, attendanceShiftsReadShiftsResponses, attendanceShiftsUpdateShiftData, attendanceShiftsUpdateShiftErrors, attendanceShiftsUpdateShiftResponses, companiesCreateCompanyData, companiesCreateCompanyErrors, companiesCreateCompanyResponses, companiesDeleteCompanyData, companiesDeleteCompanyErrors, companiesDeleteCompanyResponses, companiesReadCompaniesData, companiesReadCompaniesErrors, companiesReadCompaniesResponses, companiesReadCompanyData, companiesReadCompanyErrors, companiesReadCompanyResponses, companiesUpdateCompanyData, companiesUpdateCompanyErrors, companiesUpdateCompanyResponses, costCentersCreateCostCenterData, costCentersCreateCostCenterErrors, costCentersCreateCostCenterResponses, costCentersDeleteCostCenterData, costCentersDeleteCostCenterErrors, costCentersDeleteCostCenterResponses, costCentersReadCostCenterData, costCentersReadCostCenterErrors, costCentersReadCostCenterResponses, costCentersReadCostCentersData, costCentersReadCostCentersErrors, costCentersReadCostCentersResponses, costCentersReadCostCenterTreeData, costCentersReadCostCenterTreeErrors, costCentersReadCostCenterTreeResponses, costCentersUpdateCostCenterData, costCentersUpdateCostCenterErrors, costCentersUpdateCostCenterResponses, departmentsCreateDepartmentData, departmentsCreateDepartmentErrors, departmentsCreateDepartmentResponses, departmentsDeleteDepartmentData, departmentsDeleteDepartmentErrors, departmentsDeleteDepartmentResponses, departmentsReadDepartmentData, departmentsReadDepartmentErrors, departmentsReadDepartmentResponses, departmentsReadDepartmentsData, departmentsReadDepartmentsErrors, departmentsReadDepartmentsResponses, departmentsReadDepartmentTreeData, departmentsReadDepartmentTreeErrors, departmentsReadDepartmentTreeResponses, departmentsUpdateDepartmentData, departmentsUpdateDepartmentErrors, departmentsUpdateDepartmentResponses, employeesCreateEmployeeData, employeesCreateEmployeeErrors, employeesCreateEmployeeResponses, employeesReadEmployeeData, employeesReadEmployeeErrors, employeesReadEmployeeResponses, employeesReadEmployeesData, employeesReadEmployeesErrors, employeesReadEmployeesResponses, employeesUpdateEmployeeData, employeesUpdateEmployeeErrors, employeesUpdateEmployeeResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, payrollCompositionsCreateCompositionData, payrollCompositionsCreateCompositionErrors, payrollCompositionsCreateCompositionResponses, payrollCompositionsCreateCompositionVersionData, payrollCompositionsCreateCompositionVersionErrors, payrollCompositionsCreateCompositionVersionResponses, payrollCompositionsReadCompositionData, payrollCompositionsReadCompositionErrors, payrollCompositionsReadCompositionResponses, payrollCompositionsReadCompositionRevisionData, payrollCompositionsReadCompositionRevisionErrors, payrollCompositionsReadCompositionRevisionResponses, payrollCompositionsReadCompositionRevisionsData, payrollCompositionsReadCompositionRevisionsErrors, payrollCompositionsReadCompositionRevisionsResponses, payrollCompositionsReadCompositionsData, payrollCompositionsReadCompositionsErrors, payrollCompositionsReadCompositionsResponses, payrollCompositionsReadCompositionVersionData, payrollCompositionsReadCompositionVersionErrors, payrollCompositionsReadCompositionVersionResponses, payrollCompositionsReadCompositionVersionsData, payrollCompositionsReadCompositionVersionsErrors, payrollCompositionsReadCompositionVersionsResponses, payrollCompositionsUpdateCompositionData, payrollCompositionsUpdateCompositionErrors, payrollCompositionsUpdateCompositionResponses, payrollFormulasReadFormulaCatalogData, payrollFormulasReadFormulaCatalogErrors, payrollFormulasReadFormulaCatalogResponses, payrollFormulasTrialFormulaData, payrollFormulasTrialFormulaErrors, payrollFormulasTrialFormulaResponses, payrollFormulasValidateFormulaData, payrollFormulasValidateFormulaErrors, payrollFormulasValidateFormulaResponses, payrollGlobalParamsCreateGlobalParamData, payrollGlobalParamsCreateGlobalParamErrors, payrollGlobalParamsCreateGlobalParamResponses, payrollGlobalParamsReadGlobalParamData, payrollGlobalParamsReadGlobalParamErrors, payrollGlobalParamsReadGlobalParamResponses, payrollGlobalParamsReadGlobalParamRevisionData, payrollGlobalParamsReadGlobalParamRevisionErrors, payrollGlobalParamsReadGlobalParamRevisionResponses, payrollGlobalParamsReadGlobalParamRevisionsData, payrollGlobalParamsReadGlobalParamRevisionsErrors, payrollGlobalParamsReadGlobalParamRevisionsResponses, payrollGlobalParamsReadGlobalParamsData, payrollGlobalParamsReadGlobalParamsErrors, payrollGlobalParamsReadGlobalParamsResponses, payrollGlobalParamsUpdateGlobalParamData, payrollGlobalParamsUpdateGlobalParamErrors, payrollGlobalParamsUpdateGlobalParamResponses, payrollWorkdayParamsCreateWorkdayParamData, payrollWorkdayParamsCreateWorkdayParamErrors, payrollWorkdayParamsCreateWorkdayParamResponses, payrollWorkdayParamsReadWorkdayParamData, payrollWorkdayParamsReadWorkdayParamErrors, payrollWorkdayParamsReadWorkdayParamResponses, payrollWorkdayParamsReadWorkdayParamRevisionData, payrollWorkdayParamsReadWorkdayParamRevisionErrors, payrollWorkdayParamsReadWorkdayParamRevisionResponses, payrollWorkdayParamsReadWorkdayParamRevisionsData, payrollWorkdayParamsReadWorkdayParamRevisionsErrors, payrollWorkdayParamsReadWorkdayParamRevisionsResponses, payrollWorkdayParamsReadWorkdayParamsData, payrollWorkdayParamsReadWorkdayParamsErrors, payrollWorkdayParamsReadWorkdayParamsResponses, payrollWorkdayParamsUpdateWorkdayParamData, payrollWorkdayParamsUpdateWorkdayParamErrors, payrollWorkdayParamsUpdateWorkdayParamResponses, positionsCreatePositionData, positionsCreatePositionErrors, positionsCreatePositionResponses, positionsDeletePositionData, positionsDeletePositionErrors, positionsDeletePositionResponses, positionsReadPositionData, positionsReadPositionErrors, positionsReadPositionResponses, positionsReadPositionsData, positionsReadPositionsErrors, positionsReadPositionsResponses, positionsUpdatePositionData, positionsUpdatePositionErrors, positionsUpdatePositionResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -1911,6 +1911,194 @@ export class PayrollCompositionsService {
             responseType: 'json',
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/payroll/compositions/{comp_id}/revisions/{revision_id}',
+            ...options
+        });
+    }
+}
+
+export class PayrollWorkdayParamsService {
+    /**
+     * Read Workday Params
+     *
+     * List the company's workday parameter sets ordered by code.
+     */
+    public static readWorkdayParams<ThrowOnError extends boolean = true>(options: Options<payrollWorkdayParamsReadWorkdayParamsData, ThrowOnError>) {
+        return (options.client ?? client).get<payrollWorkdayParamsReadWorkdayParamsResponses, payrollWorkdayParamsReadWorkdayParamsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/workday-params/',
+            ...options
+        });
+    }
+    
+    /**
+     * Create Workday Param
+     *
+     * Create a company-scoped parameter set with revision 1.
+     */
+    public static createWorkdayParam<ThrowOnError extends boolean = true>(options: Options<payrollWorkdayParamsCreateWorkdayParamData, ThrowOnError>) {
+        return (options.client ?? client).post<payrollWorkdayParamsCreateWorkdayParamResponses, payrollWorkdayParamsCreateWorkdayParamErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/workday-params/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Workday Param
+     *
+     * Get one parameter set with its usage positions.
+     */
+    public static readWorkdayParam<ThrowOnError extends boolean = true>(options: Options<payrollWorkdayParamsReadWorkdayParamData, ThrowOnError>) {
+        return (options.client ?? client).get<payrollWorkdayParamsReadWorkdayParamResponses, payrollWorkdayParamsReadWorkdayParamErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/workday-params/{param_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Workday Param
+     *
+     * Edit a parameter set in place and append a revision.
+     */
+    public static updateWorkdayParam<ThrowOnError extends boolean = true>(options: Options<payrollWorkdayParamsUpdateWorkdayParamData, ThrowOnError>) {
+        return (options.client ?? client).patch<payrollWorkdayParamsUpdateWorkdayParamResponses, payrollWorkdayParamsUpdateWorkdayParamErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/workday-params/{param_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Workday Param Revisions
+     *
+     * List the parameter set's revisions newest first.
+     */
+    public static readWorkdayParamRevisions<ThrowOnError extends boolean = true>(options: Options<payrollWorkdayParamsReadWorkdayParamRevisionsData, ThrowOnError>) {
+        return (options.client ?? client).get<payrollWorkdayParamsReadWorkdayParamRevisionsResponses, payrollWorkdayParamsReadWorkdayParamRevisionsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/workday-params/{param_id}/revisions/',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Workday Param Revision
+     *
+     * Get one revision by id.
+     */
+    public static readWorkdayParamRevision<ThrowOnError extends boolean = true>(options: Options<payrollWorkdayParamsReadWorkdayParamRevisionData, ThrowOnError>) {
+        return (options.client ?? client).get<payrollWorkdayParamsReadWorkdayParamRevisionResponses, payrollWorkdayParamsReadWorkdayParamRevisionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/workday-params/{param_id}/revisions/{revision_id}',
+            ...options
+        });
+    }
+}
+
+export class PayrollGlobalParamsService {
+    /**
+     * Read Global Params
+     *
+     * List system-wide parameters in display order.
+     */
+    public static readGlobalParams<ThrowOnError extends boolean = true>(options?: Options<payrollGlobalParamsReadGlobalParamsData, ThrowOnError>) {
+        return (options?.client ?? client).get<payrollGlobalParamsReadGlobalParamsResponses, payrollGlobalParamsReadGlobalParamsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/global-params/',
+            ...options
+        });
+    }
+    
+    /**
+     * Create Global Param
+     *
+     * Create a numeric or JSON parameter with an immutable key.
+     */
+    public static createGlobalParam<ThrowOnError extends boolean = true>(options: Options<payrollGlobalParamsCreateGlobalParamData, ThrowOnError>) {
+        return (options.client ?? client).post<payrollGlobalParamsCreateGlobalParamResponses, payrollGlobalParamsCreateGlobalParamErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/global-params/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Global Param
+     *
+     * Get one system-wide parameter.
+     */
+    public static readGlobalParam<ThrowOnError extends boolean = true>(options: Options<payrollGlobalParamsReadGlobalParamData, ThrowOnError>) {
+        return (options.client ?? client).get<payrollGlobalParamsReadGlobalParamResponses, payrollGlobalParamsReadGlobalParamErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/global-params/{param_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Global Param
+     *
+     * Edit a parameter in place and append a revision.
+     */
+    public static updateGlobalParam<ThrowOnError extends boolean = true>(options: Options<payrollGlobalParamsUpdateGlobalParamData, ThrowOnError>) {
+        return (options.client ?? client).patch<payrollGlobalParamsUpdateGlobalParamResponses, payrollGlobalParamsUpdateGlobalParamErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/global-params/{param_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Global Param Revisions
+     *
+     * List the parameter's revisions newest first.
+     */
+    public static readGlobalParamRevisions<ThrowOnError extends boolean = true>(options: Options<payrollGlobalParamsReadGlobalParamRevisionsData, ThrowOnError>) {
+        return (options.client ?? client).get<payrollGlobalParamsReadGlobalParamRevisionsResponses, payrollGlobalParamsReadGlobalParamRevisionsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/global-params/{param_id}/revisions/',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Global Param Revision
+     *
+     * Get one revision by id.
+     */
+    public static readGlobalParamRevision<ThrowOnError extends boolean = true>(options: Options<payrollGlobalParamsReadGlobalParamRevisionData, ThrowOnError>) {
+        return (options.client ?? client).get<payrollGlobalParamsReadGlobalParamRevisionResponses, payrollGlobalParamsReadGlobalParamRevisionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/payroll/global-params/{param_id}/revisions/{revision_id}',
             ...options
         });
     }

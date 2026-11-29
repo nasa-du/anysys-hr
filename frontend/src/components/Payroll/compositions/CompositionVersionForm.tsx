@@ -18,6 +18,7 @@ import { LoadingButton } from "@/components/ui/loading-button"
 import { Textarea } from "@/components/ui/textarea"
 import useCustomToast from "@/hooks/useCustomToast"
 import { getErrorDetail, getRequestErrorMessage } from "@/lib/api-error"
+import { applyServerFieldErrors } from "../shared/form-errors"
 import { CompositionAmountFields } from "./CompositionAmountFields"
 import {
   type CompositionFormValues,
@@ -26,7 +27,6 @@ import {
 import {
   amountInputValue,
   amountsPayload,
-  applyServerFieldErrors,
   EMPTY_COMPOSITION_FORM_VALUES,
 } from "./composition-form-values"
 import { centsToInput, sumCents } from "./composition-money"

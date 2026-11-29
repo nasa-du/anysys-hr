@@ -15,6 +15,8 @@ interface PayrollPageProps {
   description: string
   children?: ReactNode
   actions?: ReactNode
+  /** System-wide pages do not require a selected company. */
+  requireCompany?: boolean
 }
 
 interface PayrollPageBodyProps extends PayrollPageProps {
@@ -41,11 +43,14 @@ function PayrollPageBody({
   children,
   actions,
   monthly,
+  requireCompany = true,
 }: PayrollPageBodyProps) {
   const { selectedCompanyId, isLoading, isError, refetch } = useCompany()
 
   let content: ReactNode
-  if (isLoading) {
+  if (!requireCompany) {
+    content = children
+  } else if (isLoading) {
     content = <LoadingState rows={4} />
   } else if (isError) {
     content = <ErrorState onRetry={refetch} />
@@ -114,6 +119,7 @@ export function PayrollConfigPage({
   description,
   children,
   actions,
+  requireCompany = true,
 }: PayrollPageProps) {
   return (
     <PayrollPageBody
@@ -121,6 +127,7 @@ export function PayrollConfigPage({
       title={title}
       description={description}
       actions={actions}
+      requireCompany={requireCompany}
     >
       {children ?? (
         <EmptyState

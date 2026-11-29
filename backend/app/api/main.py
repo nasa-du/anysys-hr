@@ -25,6 +25,8 @@ from app.api.routes.attendance import (
 )
 from app.api.routes.payroll import compositions as payroll_compositions
 from app.api.routes.payroll import formulas as payroll_formulas
+from app.api.routes.payroll import global_params as payroll_global_params
+from app.api.routes.payroll import workday_params as payroll_workday_params
 from app.core.config import settings
 
 api_router = APIRouter()
@@ -50,6 +52,8 @@ api_router.include_router(imports.router)
 api_router.include_router(exports.router)
 api_router.include_router(payroll_formulas.router)
 api_router.include_router(payroll_compositions.router)
+api_router.include_router(payroll_workday_params.router)
+api_router.include_router(payroll_global_params.router)
 api_router.include_router(utils.router)
 
 

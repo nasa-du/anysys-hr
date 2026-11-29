@@ -22,6 +22,7 @@ class PayrollErrorCode(StrEnum):
     COMPOSITION_VERSION_CONFLICT = "composition_version_conflict"
     INVALID_GLOBAL_PARAM = "invalid_global_param"
     INVALID_WORKDAY_PARAM = "invalid_workday_param"
+    INVALID_FIELD_DEF = "invalid_field_def"
     FORMULA_INVALID = "formula_invalid"
 
     # Assembly and calculation prerequisites
@@ -74,6 +75,7 @@ PAYROLL_ERROR_MESSAGES: dict[PayrollErrorCode, str] = {
     PayrollErrorCode.COMPOSITION_VERSION_CONFLICT: "薪资构成已有新版本，请刷新后重试",
     PayrollErrorCode.INVALID_GLOBAL_PARAM: "全局参数值不合法",
     PayrollErrorCode.INVALID_WORKDAY_PARAM: "工作日参数值不合法",
+    PayrollErrorCode.INVALID_FIELD_DEF: "字段定义不合法",
     PayrollErrorCode.FORMULA_INVALID: "公式校验未通过",
     PayrollErrorCode.POSITION_UNCONFIGURED: "该岗位未配置薪资装配",
 }

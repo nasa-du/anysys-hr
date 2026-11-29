@@ -1228,6 +1228,230 @@ export type CalcRunsPublic = {
 };
 
 /**
+ * CalcSchemeCreate
+ */
+export type CalcSchemeCreate = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Calc Code
+     */
+    calc_code: string;
+    /**
+     * Calc Name
+     */
+    calc_name: string;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * CalcSchemeFormulaInput
+ */
+export type CalcSchemeFormulaInput = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Formula
+     */
+    formula: string;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * CalcSchemeFormulasPublic
+ */
+export type CalcSchemeFormulasPublic = {
+    /**
+     * Scheme Id
+     */
+    scheme_id: string;
+    /**
+     * Revision No
+     */
+    revision_no: number;
+    /**
+     * Engine Version
+     */
+    engine_version: string;
+    /**
+     * Formula Hash
+     */
+    formula_hash: string;
+    /**
+     * Valid
+     */
+    valid: boolean;
+    /**
+     * Overrides
+     */
+    overrides: Array<CalcSchemeOverridePublic>;
+    /**
+     * Effective Formulas
+     */
+    effective_formulas: Array<EffectiveFormulaPublic>;
+    /**
+     * Topological Order
+     */
+    topological_order: Array<string>;
+    /**
+     * Formula Errors
+     */
+    formula_errors?: Array<FormulaErrorPublic>;
+    /**
+     * Warnings
+     */
+    warnings?: Array<FormulaWarningPublic>;
+};
+
+/**
+ * CalcSchemeFormulasUpdate
+ *
+ * Aggregate save: the submitted list is the complete override set.
+ */
+export type CalcSchemeFormulasUpdate = {
+    /**
+     * Formulas
+     */
+    formulas: Array<CalcSchemeFormulaInput>;
+    /**
+     * Base Revision No
+     */
+    base_revision_no: number;
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+};
+
+/**
+ * CalcSchemeOverridePublic
+ */
+export type CalcSchemeOverridePublic = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Formula
+     */
+    formula: string;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * CalcSchemePublic
+ */
+export type CalcSchemePublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Calc Code
+     */
+    calc_code: string;
+    /**
+     * Calc Name
+     */
+    calc_name: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Revision No
+     */
+    revision_no: number;
+    /**
+     * Override Count
+     */
+    override_count: number;
+    /**
+     * Position Count
+     */
+    position_count: number;
+};
+
+/**
+ * CalcSchemeUpdate
+ *
+ * Metadata only; formula overrides change through the aggregate PUT.
+ */
+export type CalcSchemeUpdate = {
+    /**
+     * Base Revision No
+     */
+    base_revision_no: number;
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+    /**
+     * Calc Name
+     */
+    calc_name?: string | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean | null;
+};
+
+/**
+ * CalcSchemesPublic
+ */
+export type CalcSchemesPublic = {
+    /**
+     * Data
+     */
+    data: Array<CalcSchemePublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * CompaniesPublic
  */
 export type CompaniesPublic = {
@@ -2205,6 +2429,40 @@ export type DepartmentsPublic = {
 };
 
 /**
+ * EffectiveFormulaPublic
+ */
+export type EffectiveFormulaPublic = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Source
+     */
+    source: 'override' | 'default';
+    /**
+     * Formula
+     */
+    formula?: string | null;
+    /**
+     * Normalized Formula
+     */
+    normalized_formula?: string | null;
+    /**
+     * Dependencies
+     */
+    dependencies?: Array<string>;
+    /**
+     * Parameters
+     */
+    parameters?: Array<string>;
+};
+
+/**
  * EmployeeCreate
  */
 export type EmployeeCreate = {
@@ -2525,6 +2783,178 @@ export type ErrorDetail = {
  */
 export type ErrorResponse = {
     detail: ErrorDetail;
+};
+
+/**
+ * FieldDefCreate
+ *
+ * Custom field creation; system fields exist only through seeding.
+ */
+export type FieldDefCreate = {
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Label
+     */
+    label: string;
+    category: SalaryFieldCategory;
+    calc_mode: SalaryFieldCalcMode;
+    /**
+     * Default Formula
+     */
+    default_formula?: string | null;
+    /**
+     * Fixed Value
+     */
+    fixed_value?: number | string | null;
+    /**
+     * Display Order
+     */
+    display_order?: number | null;
+    /**
+     * Visible
+     */
+    visible?: boolean;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * FieldDefPublic
+ */
+export type FieldDefPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Field Key
+     */
+    field_key: string;
+    /**
+     * Label
+     */
+    label: string;
+    category: SalaryFieldCategory;
+    calc_mode: SalaryFieldCalcMode;
+    /**
+     * Source Key
+     */
+    source_key?: string | null;
+    /**
+     * Fixed Value
+     */
+    fixed_value?: string | null;
+    /**
+     * Default Formula
+     */
+    default_formula?: string | null;
+    /**
+     * System Default Formula
+     */
+    system_default_formula?: string | null;
+    /**
+     * Display Order
+     */
+    display_order: number;
+    /**
+     * Visible
+     */
+    visible: boolean;
+    /**
+     * Is System
+     */
+    is_system: boolean;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Format
+     */
+    format: 'money' | 'days' | 'hours' | 'number';
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Revision No
+     */
+    revision_no: number;
+    /**
+     * Warnings
+     */
+    warnings?: Array<FormulaWarningPublic>;
+};
+
+/**
+ * FieldDefUpdate
+ *
+ * Editable subset: identity columns are absent so 422 rejects them.
+ */
+export type FieldDefUpdate = {
+    /**
+     * Label
+     */
+    label?: string | null;
+    /**
+     * Default Formula
+     */
+    default_formula?: string | null;
+    /**
+     * Fixed Value
+     */
+    fixed_value?: number | string | null;
+    /**
+     * Display Order
+     */
+    display_order?: number | null;
+    /**
+     * Visible
+     */
+    visible?: boolean | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean | null;
+    /**
+     * Base Revision No
+     */
+    base_revision_no: number;
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+};
+
+/**
+ * FieldDefsPublic
+ */
+export type FieldDefsPublic = {
+    /**
+     * Data
+     */
+    data: Array<FieldDefPublic>;
+    /**
+     * Count
+     */
+    count: number;
 };
 
 /**
@@ -11124,6 +11554,594 @@ export type payrollCompositionsReadCompositionRevisionResponses = {
 };
 
 export type payrollCompositionsReadCompositionRevisionResponse = payrollCompositionsReadCompositionRevisionResponses[keyof payrollCompositionsReadCompositionRevisionResponses];
+
+export type payrollCalcSchemesReadCalcSchemesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Keyword
+         */
+        keyword?: string | null;
+        /**
+         * Is Active
+         */
+        is_active?: boolean | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/calc-schemes/';
+};
+
+export type payrollCalcSchemesReadCalcSchemesErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCalcSchemesReadCalcSchemesError = payrollCalcSchemesReadCalcSchemesErrors[keyof payrollCalcSchemesReadCalcSchemesErrors];
+
+export type payrollCalcSchemesReadCalcSchemesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CalcSchemesPublic;
+};
+
+export type payrollCalcSchemesReadCalcSchemesResponse = payrollCalcSchemesReadCalcSchemesResponses[keyof payrollCalcSchemesReadCalcSchemesResponses];
+
+export type payrollCalcSchemesCreateCalcSchemeData = {
+    body: CalcSchemeCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payroll/calc-schemes/';
+};
+
+export type payrollCalcSchemesCreateCalcSchemeErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCalcSchemesCreateCalcSchemeError = payrollCalcSchemesCreateCalcSchemeErrors[keyof payrollCalcSchemesCreateCalcSchemeErrors];
+
+export type payrollCalcSchemesCreateCalcSchemeResponses = {
+    /**
+     * Successful Response
+     */
+    201: CalcSchemePublic;
+};
+
+export type payrollCalcSchemesCreateCalcSchemeResponse = payrollCalcSchemesCreateCalcSchemeResponses[keyof payrollCalcSchemesCreateCalcSchemeResponses];
+
+export type payrollCalcSchemesReadCalcSchemeData = {
+    body?: never;
+    path: {
+        /**
+         * Scheme Id
+         */
+        scheme_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/calc-schemes/{scheme_id}';
+};
+
+export type payrollCalcSchemesReadCalcSchemeErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCalcSchemesReadCalcSchemeError = payrollCalcSchemesReadCalcSchemeErrors[keyof payrollCalcSchemesReadCalcSchemeErrors];
+
+export type payrollCalcSchemesReadCalcSchemeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CalcSchemePublic;
+};
+
+export type payrollCalcSchemesReadCalcSchemeResponse = payrollCalcSchemesReadCalcSchemeResponses[keyof payrollCalcSchemesReadCalcSchemeResponses];
+
+export type payrollCalcSchemesUpdateCalcSchemeData = {
+    body: CalcSchemeUpdate;
+    path: {
+        /**
+         * Scheme Id
+         */
+        scheme_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/calc-schemes/{scheme_id}';
+};
+
+export type payrollCalcSchemesUpdateCalcSchemeErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCalcSchemesUpdateCalcSchemeError = payrollCalcSchemesUpdateCalcSchemeErrors[keyof payrollCalcSchemesUpdateCalcSchemeErrors];
+
+export type payrollCalcSchemesUpdateCalcSchemeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CalcSchemePublic;
+};
+
+export type payrollCalcSchemesUpdateCalcSchemeResponse = payrollCalcSchemesUpdateCalcSchemeResponses[keyof payrollCalcSchemesUpdateCalcSchemeResponses];
+
+export type payrollCalcSchemesReadCalcSchemeFormulasData = {
+    body?: never;
+    path: {
+        /**
+         * Scheme Id
+         */
+        scheme_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/calc-schemes/{scheme_id}/formulas/';
+};
+
+export type payrollCalcSchemesReadCalcSchemeFormulasErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCalcSchemesReadCalcSchemeFormulasError = payrollCalcSchemesReadCalcSchemeFormulasErrors[keyof payrollCalcSchemesReadCalcSchemeFormulasErrors];
+
+export type payrollCalcSchemesReadCalcSchemeFormulasResponses = {
+    /**
+     * Successful Response
+     */
+    200: CalcSchemeFormulasPublic;
+};
+
+export type payrollCalcSchemesReadCalcSchemeFormulasResponse = payrollCalcSchemesReadCalcSchemeFormulasResponses[keyof payrollCalcSchemesReadCalcSchemeFormulasResponses];
+
+export type payrollCalcSchemesReplaceCalcSchemeFormulasData = {
+    body: CalcSchemeFormulasUpdate;
+    path: {
+        /**
+         * Scheme Id
+         */
+        scheme_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/calc-schemes/{scheme_id}/formulas/';
+};
+
+export type payrollCalcSchemesReplaceCalcSchemeFormulasErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCalcSchemesReplaceCalcSchemeFormulasError = payrollCalcSchemesReplaceCalcSchemeFormulasErrors[keyof payrollCalcSchemesReplaceCalcSchemeFormulasErrors];
+
+export type payrollCalcSchemesReplaceCalcSchemeFormulasResponses = {
+    /**
+     * Successful Response
+     */
+    200: CalcSchemeFormulasPublic;
+};
+
+export type payrollCalcSchemesReplaceCalcSchemeFormulasResponse = payrollCalcSchemesReplaceCalcSchemeFormulasResponses[keyof payrollCalcSchemesReplaceCalcSchemeFormulasResponses];
+
+export type payrollCalcSchemesReadCalcSchemeRevisionsData = {
+    body?: never;
+    path: {
+        /**
+         * Scheme Id
+         */
+        scheme_id: string;
+    };
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/calc-schemes/{scheme_id}/revisions/';
+};
+
+export type payrollCalcSchemesReadCalcSchemeRevisionsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCalcSchemesReadCalcSchemeRevisionsError = payrollCalcSchemesReadCalcSchemeRevisionsErrors[keyof payrollCalcSchemesReadCalcSchemeRevisionsErrors];
+
+export type payrollCalcSchemesReadCalcSchemeRevisionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionsPublic;
+};
+
+export type payrollCalcSchemesReadCalcSchemeRevisionsResponse = payrollCalcSchemesReadCalcSchemeRevisionsResponses[keyof payrollCalcSchemesReadCalcSchemeRevisionsResponses];
+
+export type payrollCalcSchemesReadCalcSchemeRevisionData = {
+    body?: never;
+    path: {
+        /**
+         * Scheme Id
+         */
+        scheme_id: string;
+        /**
+         * Revision Id
+         */
+        revision_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/calc-schemes/{scheme_id}/revisions/{revision_id}';
+};
+
+export type payrollCalcSchemesReadCalcSchemeRevisionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCalcSchemesReadCalcSchemeRevisionError = payrollCalcSchemesReadCalcSchemeRevisionErrors[keyof payrollCalcSchemesReadCalcSchemeRevisionErrors];
+
+export type payrollCalcSchemesReadCalcSchemeRevisionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionPublic;
+};
+
+export type payrollCalcSchemesReadCalcSchemeRevisionResponse = payrollCalcSchemesReadCalcSchemeRevisionResponses[keyof payrollCalcSchemesReadCalcSchemeRevisionResponses];
+
+export type payrollFieldDefsReadFieldDefsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Category
+         */
+        category?: SalaryFieldCategory | null;
+        /**
+         * Calc Mode
+         */
+        calc_mode?: SalaryFieldCalcMode | null;
+        /**
+         * Is Active
+         */
+        is_active?: boolean | null;
+        /**
+         * Visible
+         */
+        visible?: boolean | null;
+        /**
+         * Keyword
+         */
+        keyword?: string | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/field-defs/';
+};
+
+export type payrollFieldDefsReadFieldDefsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollFieldDefsReadFieldDefsError = payrollFieldDefsReadFieldDefsErrors[keyof payrollFieldDefsReadFieldDefsErrors];
+
+export type payrollFieldDefsReadFieldDefsResponses = {
+    /**
+     * Successful Response
+     */
+    200: FieldDefsPublic;
+};
+
+export type payrollFieldDefsReadFieldDefsResponse = payrollFieldDefsReadFieldDefsResponses[keyof payrollFieldDefsReadFieldDefsResponses];
+
+export type payrollFieldDefsCreateFieldDefData = {
+    body: FieldDefCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payroll/field-defs/';
+};
+
+export type payrollFieldDefsCreateFieldDefErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollFieldDefsCreateFieldDefError = payrollFieldDefsCreateFieldDefErrors[keyof payrollFieldDefsCreateFieldDefErrors];
+
+export type payrollFieldDefsCreateFieldDefResponses = {
+    /**
+     * Successful Response
+     */
+    201: FieldDefPublic;
+};
+
+export type payrollFieldDefsCreateFieldDefResponse = payrollFieldDefsCreateFieldDefResponses[keyof payrollFieldDefsCreateFieldDefResponses];
+
+export type payrollFieldDefsReadFieldDefData = {
+    body?: never;
+    path: {
+        /**
+         * Field Def Id
+         */
+        field_def_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/field-defs/{field_def_id}';
+};
+
+export type payrollFieldDefsReadFieldDefErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollFieldDefsReadFieldDefError = payrollFieldDefsReadFieldDefErrors[keyof payrollFieldDefsReadFieldDefErrors];
+
+export type payrollFieldDefsReadFieldDefResponses = {
+    /**
+     * Successful Response
+     */
+    200: FieldDefPublic;
+};
+
+export type payrollFieldDefsReadFieldDefResponse = payrollFieldDefsReadFieldDefResponses[keyof payrollFieldDefsReadFieldDefResponses];
+
+export type payrollFieldDefsUpdateFieldDefData = {
+    body: FieldDefUpdate;
+    path: {
+        /**
+         * Field Def Id
+         */
+        field_def_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/field-defs/{field_def_id}';
+};
+
+export type payrollFieldDefsUpdateFieldDefErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollFieldDefsUpdateFieldDefError = payrollFieldDefsUpdateFieldDefErrors[keyof payrollFieldDefsUpdateFieldDefErrors];
+
+export type payrollFieldDefsUpdateFieldDefResponses = {
+    /**
+     * Successful Response
+     */
+    200: FieldDefPublic;
+};
+
+export type payrollFieldDefsUpdateFieldDefResponse = payrollFieldDefsUpdateFieldDefResponses[keyof payrollFieldDefsUpdateFieldDefResponses];
+
+export type payrollFieldDefsReadFieldDefRevisionsData = {
+    body?: never;
+    path: {
+        /**
+         * Field Def Id
+         */
+        field_def_id: string;
+    };
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/field-defs/{field_def_id}/revisions/';
+};
+
+export type payrollFieldDefsReadFieldDefRevisionsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollFieldDefsReadFieldDefRevisionsError = payrollFieldDefsReadFieldDefRevisionsErrors[keyof payrollFieldDefsReadFieldDefRevisionsErrors];
+
+export type payrollFieldDefsReadFieldDefRevisionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionsPublic;
+};
+
+export type payrollFieldDefsReadFieldDefRevisionsResponse = payrollFieldDefsReadFieldDefRevisionsResponses[keyof payrollFieldDefsReadFieldDefRevisionsResponses];
+
+export type payrollFieldDefsReadFieldDefRevisionData = {
+    body?: never;
+    path: {
+        /**
+         * Field Def Id
+         */
+        field_def_id: string;
+        /**
+         * Revision Id
+         */
+        revision_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/field-defs/{field_def_id}/revisions/{revision_id}';
+};
+
+export type payrollFieldDefsReadFieldDefRevisionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollFieldDefsReadFieldDefRevisionError = payrollFieldDefsReadFieldDefRevisionErrors[keyof payrollFieldDefsReadFieldDefRevisionErrors];
+
+export type payrollFieldDefsReadFieldDefRevisionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionPublic;
+};
+
+export type payrollFieldDefsReadFieldDefRevisionResponse = payrollFieldDefsReadFieldDefRevisionResponses[keyof payrollFieldDefsReadFieldDefRevisionResponses];
 
 export type payrollWorkdayParamsReadWorkdayParamsData = {
     body?: never;

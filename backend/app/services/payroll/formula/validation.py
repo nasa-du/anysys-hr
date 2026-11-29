@@ -141,6 +141,12 @@ def validate_override_keys(catalog: FieldCatalog, overrides: Mapping[str, str]) 
                 field_key=field_key,
                 message=f"只有公式字段可以覆盖，{field_key} 不是公式字段",
             )
+        if not field.is_active:
+            raise FormulaError(
+                FormulaErrorCode.INACTIVE_FIELD,
+                field_key=field_key,
+                message=f"字段 {field.label} 已停用，不能保存覆盖",
+            )
 
 
 def is_representable(value: Decimal, *, category: SalaryFieldCategory) -> bool:

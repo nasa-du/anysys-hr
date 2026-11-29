@@ -18,6 +18,7 @@ import {
   SALARY_FIELD_CALC_MODE_OPTIONS,
   SALARY_FIELD_CATEGORY_LABELS,
   SALARY_FIELD_CATEGORY_OPTIONS,
+  SALARY_FIELD_CATEGORY_ORDER,
   type SalaryFieldCalcMode,
   type SalaryFieldCategory,
 } from "@/lib/payroll-enums"
@@ -42,14 +43,6 @@ const VISIBILITY_OPTIONS: Array<{ value: VisibilityFilter; label: string }> = [
   { value: "all", label: "全部显示" },
   { value: "visible", label: "显示" },
   { value: "hidden", label: "隐藏" },
-]
-
-const CATEGORY_ORDER: SalaryFieldCategory[] = [
-  "earning",
-  "addon",
-  "deduction",
-  "total",
-  "reference",
 ]
 
 export function FieldsWorkspace() {
@@ -244,7 +237,7 @@ export function FieldsWorkspace() {
             个字段
           </p>
         )}
-        {CATEGORY_ORDER.map((item) => (
+        {SALARY_FIELD_CATEGORY_ORDER.map((item) => (
           <span
             key={item}
             className="rounded-full border px-2 py-0.5 text-xs"

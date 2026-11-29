@@ -16,10 +16,7 @@ function getDetail(err: unknown): unknown {
   return undefined
 }
 
-/** Read a human-readable Chinese message from any API error shape. */
-export function getErrorMessage(err: unknown): string {
-  const detail = getDetail(err)
-
+function messageFromDetail(detail: unknown): string | null {
   if (typeof detail === "string" && detail) {
     return detail
   }
@@ -35,7 +32,33 @@ export function getErrorMessage(err: unknown): string {
       return message
     }
   }
-  return FALLBACK_ERROR_MESSAGE
+  return null
+}
+
+/** Read a human-readable Chinese message from any API error shape. */
+export function getErrorMessage(err: unknown): string {
+  return messageFromDetail(getDetail(err)) ?? FALLBACK_ERROR_MESSAGE
+}
+
+/**
+ * Download endpoints use a blob response type, so a JSON error body arrives
+ * as a Blob. Decode it and reuse the normal detail envelope parsing.
+ */
+export async function getBlobErrorMessage(
+  err: unknown,
+): Promise<string | null> {
+  if (!(err instanceof AxiosError)) return null
+  const data = err.response?.data
+  if (!(data instanceof Blob)) return null
+  try {
+    const parsed: unknown = JSON.parse(await data.text())
+    if (parsed && typeof parsed === "object") {
+      return messageFromDetail((parsed as { detail?: unknown }).detail)
+    }
+  } catch {
+    return null
+  }
+  return null
 }
 
 /** Read the 409 domain error envelope, if the response has one. */

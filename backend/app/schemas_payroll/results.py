@@ -28,6 +28,17 @@ ResultFormat = Literal["money", "days", "hours", "number"]
 ResultDataSource = Literal["current", "snapshot", "none"]
 ConsistencyStatus = Literal["pass", "fail"]
 DependencyKind = Literal["field", "composition"]
+ResultReasonCode = Literal[
+    "no_month",
+    "no_successful_run",
+    "input_stale",
+    "attendance_missing",
+    "attendance_unlocked",
+    "attendance_changed",
+    "scope_stale",
+    "config_stale",
+    "latest_run_failed",
+]
 
 
 class PayrollFieldMetaPublic(SQLModel):
@@ -87,7 +98,7 @@ class PayrollResultTotalsPublic(SQLModel):
 class PayrollResultReasonPublic(SQLModel):
     """A stable reason code explaining an empty or stale result list."""
 
-    code: str
+    code: ResultReasonCode
     message: str
 
 
@@ -198,6 +209,5 @@ class PayrollResultDetailPublic(SQLModel):
     attendance_source: PayrollAttendanceSourcePublic
     run: PayrollResultRunPublic
     fields: list[PayrollResultFieldPublic]
-    totals: dict[str, str]
     consistency: list[PayrollResultConsistencyPublic]
     warnings: list[PayrollResultWarningPublic]

@@ -13,16 +13,8 @@ import {
 } from "@/components/ui/dialog"
 import {
   SALARY_FIELD_CATEGORY_LABELS,
-  type SalaryFieldCategory,
+  SALARY_FIELD_CATEGORY_ORDER,
 } from "@/lib/payroll-enums"
-
-const CATEGORY_ORDER: SalaryFieldCategory[] = [
-  "earning",
-  "addon",
-  "deduction",
-  "total",
-  "reference",
-]
 
 interface ColumnSettingsDialogProps {
   open: boolean
@@ -47,7 +39,7 @@ export function ColumnSettingsDialog({
 }: ColumnSettingsDialogProps) {
   const groups = useMemo(() => {
     const visible = fields.filter((field) => field.visible)
-    return CATEGORY_ORDER.map((category) => ({
+    return SALARY_FIELD_CATEGORY_ORDER.map((category) => ({
       category,
       fields: visible.filter((field) => field.category === category),
     })).filter((group) => group.fields.length > 0)

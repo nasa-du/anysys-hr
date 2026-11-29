@@ -57,6 +57,7 @@ jobs:
             tests/payroll/test_golden_calc_api.py \
             tests/payroll/test_months_api.py \
             tests/payroll/test_results_api.py \
+            tests/payroll/test_results_query_counts.py \
             tests/payroll/test_schemas.py \
             tests/payroll/test_error_model.py \
             tests/payroll/test_access.py

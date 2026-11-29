@@ -23,7 +23,6 @@ import {
 import { ResultDetailDrawer } from "./ResultDetailDrawer"
 import { ResultFilters as Filters } from "./ResultFilters"
 import { ResultTable } from "./ResultTable"
-import { readHiddenColumns, writeHiddenColumns } from "./result-format"
 import type { ResultsSearch } from "./search"
 
 const PAGE_SIZE = 50
@@ -54,7 +53,7 @@ export function ResultsWorkspace({
   )
   const [manualOpen, setManualOpen] = useState(false)
   const [columnsOpen, setColumnsOpen] = useState(false)
-  const [hidden, setHidden] = useState<Set<string>>(() => readHiddenColumns())
+  const [hidden, setHidden] = useState<Set<string>>(() => new Set())
   const previousCompanyId = useRef(companyId)
 
   const page = search.page ?? 1
@@ -121,16 +120,11 @@ export function ResultsWorkspace({
       const next = new Set(current)
       if (next.has(fieldKey)) next.delete(fieldKey)
       else next.add(fieldKey)
-      writeHiddenColumns(next)
       return next
     })
   }
 
-  const resetColumns = () => {
-    const next = new Set<string>()
-    writeHiddenColumns(next)
-    setHidden(next)
-  }
+  const resetColumns = () => setHidden(new Set())
 
   const handleExport = () => {
     exportMutation.mutate(filters, {
@@ -199,8 +193,24 @@ export function ResultsWorkspace({
               <Button asChild>
                 <Link to="/payroll/calc">前往核算与确认</Link>
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                data-testid="results-no-run-manual"
+                onClick={() => setManualOpen(true)}
+              >
+                <Pencil className="mr-1 size-4" />
+                手工录入
+              </Button>
             </div>
           }
+        />
+        <ManualInputDrawer
+          open={manualOpen}
+          onOpenChange={setManualOpen}
+          companyId={companyId}
+          month={month}
+          editable={statusEditable(data.month.status)}
         />
       </div>
     )

@@ -1,12 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { AxiosError } from "axios"
-
 import {
   type PayrollResultDetailPublic,
   type PayrollResultsPublic,
   PayrollResultsService,
 } from "@/client"
-import { getErrorDetail } from "@/lib/api-error"
+import { getBlobErrorMessage, getErrorDetail } from "@/lib/api-error"
 import { downloadBlob } from "@/lib/download"
 
 export type ResultFilters = {
@@ -113,29 +111,6 @@ export function usePayrollResultDetail(
   })
 }
 
-/** Read the JSON domain error out of a blob-typed export failure response. */
-async function blobErrorMessage(error: unknown): Promise<string | null> {
-  if (!(error instanceof AxiosError)) return null
-  const data = error.response?.data
-  if (!(data instanceof Blob)) return null
-  try {
-    const parsed = JSON.parse(await data.text()) as {
-      detail?: { message?: unknown; code?: unknown }
-    }
-    const detail = parsed.detail
-    if (
-      detail &&
-      typeof detail === "object" &&
-      typeof detail.message === "string"
-    ) {
-      return detail.message
-    }
-  } catch {
-    return null
-  }
-  return null
-}
-
 export function useExportPayrollDetail(companyId: string, month: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -146,7 +121,7 @@ export function useExportPayrollDetail(companyId: string, month: string) {
         })
         return response.data
       } catch (error) {
-        const message = await blobErrorMessage(error)
+        const message = await getBlobErrorMessage(error)
         if (message) throw new Error(message)
         const detail = getErrorDetail(error)
         if (detail) throw new Error(detail.message)

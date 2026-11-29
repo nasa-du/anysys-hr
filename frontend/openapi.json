@@ -19994,11 +19994,6 @@
             "type": "array",
             "title": "Fields"
           },
-          "totals": {
-            "additionalProperties": { "type": "string" },
-            "type": "object",
-            "title": "Totals"
-          },
           "consistency": {
             "items": {
               "$ref": "#/components/schemas/PayrollResultConsistencyPublic"
@@ -20025,7 +20020,6 @@
           "attendance_source",
           "run",
           "fields",
-          "totals",
           "consistency",
           "warnings"
         ],
@@ -20138,7 +20132,21 @@
       },
       "PayrollResultReasonPublic": {
         "properties": {
-          "code": { "type": "string", "title": "Code" },
+          "code": {
+            "type": "string",
+            "enum": [
+              "no_month",
+              "no_successful_run",
+              "input_stale",
+              "attendance_missing",
+              "attendance_unlocked",
+              "attendance_changed",
+              "scope_stale",
+              "config_stale",
+              "latest_run_failed"
+            ],
+            "title": "Code"
+          },
           "message": { "type": "string", "title": "Message" }
         },
         "type": "object",

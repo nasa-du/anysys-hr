@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 from functools import cmp_to_key
-from typing import Any, Literal
+from typing import Any
 
 from sqlalchemy import ColumnElement, or_
 from sqlmodel import Session, col, select
@@ -49,6 +49,7 @@ from app.models import (
     User,
     get_datetime_utc,
 )
+from app.schemas_payroll.months import PayrollMonthPublic
 from app.schemas_payroll.results import (
     PayrollAttendanceSourcePublic,
     PayrollFieldMetaPublic,
@@ -67,6 +68,8 @@ from app.schemas_payroll.results import (
     PayrollResultsPublic,
     PayrollResultTotalsPublic,
     PayrollResultWarningPublic,
+    ResultDataSource,
+    ResultReasonCode,
 )
 from app.services.companies import get_company_or_404
 from app.services.payroll import month_state
@@ -74,7 +77,6 @@ from app.services.payroll import months as month_service
 from app.services.payroll import snapshot as snapshot_service
 from app.services.payroll.calc import context
 from app.services.payroll.calc.contracts import ConfigContract, decimal_text
-from app.services.payroll.calc.kernel import TOTAL_FIELD_KEYS
 from app.services.payroll.common import SHANGHAI, amount_text, user_display_name
 from app.services.payroll.errors import PAYROLL_ERROR_MESSAGES, PayrollErrorCode
 from app.services.payroll.export_render import (
@@ -91,6 +93,7 @@ from app.services.payroll.formula.catalog import (
     COMPOSITION_INPUT_LABELS,
     WORKDAY_PARAMETER_LABELS,
     FieldCatalog,
+    FieldMeta,
     field_format,
 )
 from app.services.payroll.formula.dependencies import consistency_check_results
@@ -106,23 +109,27 @@ MONTH_STATUS_LABELS: dict[PayrollMonthStatus, str] = {
     PayrollMonthStatus.PAID: "已发放",
 }
 
-REASON_MESSAGES: dict[str, str] = {
+REASON_MESSAGES: dict[ResultReasonCode, str] = {
     "no_month": "该薪资月份尚无记录",
-    "no_successful_run": "该薪资月份尚无成功核算结果，请先完成核算",
-    "input_stale": "核算后薪资输入已变更，请重新核算",
-    "attendance_missing": "核算后考勤月缺失，请先完成考勤月结",
-    "attendance_unlocked": "核算后考勤月未锁定，请先锁定考勤",
-    "attendance_changed": "核算后考勤锁定快照已变化，请重新核算",
-    "scope_stale": "核算员工范围已变化，请重新核算",
+    "no_successful_run": PAYROLL_ERROR_MESSAGES[PayrollErrorCode.NO_SUCCESSFUL_RUN],
+    "input_stale": PAYROLL_ERROR_MESSAGES[PayrollErrorCode.INPUT_STALE],
+    "attendance_missing": PAYROLL_ERROR_MESSAGES[
+        PayrollErrorCode.ATTENDANCE_MONTH_MISSING
+    ],
+    "attendance_unlocked": PAYROLL_ERROR_MESSAGES[
+        PayrollErrorCode.ATTENDANCE_MONTH_NOT_LOCKED
+    ],
+    "attendance_changed": PAYROLL_ERROR_MESSAGES[
+        PayrollErrorCode.ATTENDANCE_SOURCE_STALE
+    ],
+    "scope_stale": PAYROLL_ERROR_MESSAGES[PayrollErrorCode.SCOPE_STALE],
     "config_stale": "薪资配置已更新，请重新核算",
-    "latest_run_failed": "最近一次核算失败，当前展示上次成功结果",
+    "latest_run_failed": PAYROLL_ERROR_MESSAGES[PayrollErrorCode.LATEST_RUN_FAILED],
 }
 
 SORTABLE_ATTRIBUTION_KEYS = frozenset(
     {"employee_no", "dept_code", "position_code", "cost_org_code"}
 )
-
-ResultDataSource = Literal["current", "snapshot", "none"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -259,6 +266,19 @@ def _field_meta(row: SalaryFieldDef) -> PayrollFieldMetaPublic:
     )
 
 
+def _config_field_meta(meta: FieldMeta) -> PayrollFieldMetaPublic:
+    return PayrollFieldMetaPublic(
+        field_key=meta.field_key,
+        label=meta.label,
+        category=meta.category,
+        calc_mode=meta.calc_mode,
+        source_key=meta.source_key,
+        display_order=meta.display_order,
+        visible=meta.visible,
+        format=field_format(meta.field_key, meta.category),
+    )
+
+
 def _active_field_rows(session: Session) -> list[SalaryFieldDef]:
     return list(
         session.exec(
@@ -274,12 +294,6 @@ def _active_field_rows(session: Session) -> list[SalaryFieldDef]:
 
 def _current_fields(session: Session) -> list[PayrollFieldMetaPublic]:
     return [_field_meta(row) for row in _active_field_rows(session)]
-
-
-def _month_row(
-    session: Session, *, company_id: uuid.UUID, month: date
-) -> PayrollMonth | None:
-    return month_state.existing_month(session, company_id, month)
 
 
 def _data_source(
@@ -552,11 +566,11 @@ def _empty_filtered(session: Session) -> _FilteredSet:
 
 
 def _reasons(
-    month: Any, data_source: ResultDataSource
+    month: PayrollMonthPublic, data_source: ResultDataSource
 ) -> list[PayrollResultReasonPublic]:
     if data_source == "snapshot":
         return []
-    codes: list[str] = []
+    codes: list[ResultReasonCode] = []
     if data_source == "none":
         codes.append("no_month" if not month.exists else "no_successful_run")
     else:
@@ -572,13 +586,15 @@ def _reasons(
             codes.append("scope_stale")
         if month.config_stale:
             codes.append("config_stale")
-    if month.latest_run_failed:
+    if data_source == "current" and month.latest_run_failed:
         codes.append("latest_run_failed")
-    ordered = list(dict.fromkeys(codes))
+    ordered: list[ResultReasonCode] = []
+    for code in codes:
+        if code not in ordered:
+            ordered.append(code)
     return [
         PayrollResultReasonPublic(code=code, message=REASON_MESSAGES[code])
         for code in ordered
-        if code in REASON_MESSAGES
     ]
 
 
@@ -671,7 +687,7 @@ def _filtered_set(
     month: date,
     filters: ResultFilters,
 ) -> _FilteredSet:
-    month_row = _month_row(session, company_id=company_id, month=month)
+    month_row = month_state.existing_month(session, company_id, month)
     snapshot = (
         snapshot_service.latest_snapshot(session, month_row.id)
         if month_row is not None
@@ -1017,15 +1033,6 @@ def _field_details(
     return details
 
 
-def _totals_from_values(values: Mapping[str, Decimal]) -> dict[str, str]:
-    return {
-        key: snapshot_service.present_value_for(
-            key, SalaryFieldCategory.TOTAL, values.get(key, Decimal("0"))
-        )
-        for key in TOTAL_FIELD_KEYS
-    }
-
-
 def _current_detail(
     session: Session,
     *,
@@ -1033,7 +1040,7 @@ def _current_detail(
     month: date,
     employee_id: uuid.UUID,
     month_row: PayrollMonth,
-    month_public: Any,
+    month_public: PayrollMonthPublic,
     employee: Employee,
 ) -> PayrollResultDetailPublic:
     result = session.exec(
@@ -1049,24 +1056,26 @@ def _current_detail(
     if run is None:
         raise DomainError(PayrollErrorCode.NOT_FOUND, "核算批次不存在")
     config = _config_for_run(run)
-    field_rows = _active_field_rows(session)
-    fields = [_field_meta(row) for row in field_rows]
+    # The detail explains the producing run, not today's list columns. A field
+    # created after the run has no value in this snapshot and must not appear
+    # as a formula-sourced zero.
+    fields = [
+        _config_field_meta(field.meta)
+        for field in config.fields
+        if field.meta.is_active
+    ]
     stored_rows = session.exec(
-        select(PayrollResultValue, SalaryFieldDef)
-        .join(
-            SalaryFieldDef,
-            col(PayrollResultValue.field_def_id) == col(SalaryFieldDef.id),
-        )
-        .where(col(PayrollResultValue.result_id) == result.id)
+        select(PayrollResultValue).where(col(PayrollResultValue.result_id) == result.id)
     ).all()
-    # Deactivated fields keep their stored value for the run's consistency
-    # checks even though the current definition no longer displays them.
-    field_keys = {field_def.id: field_def.field_key for _, field_def in stored_rows}
+    field_keys = {
+        field_def_id: field_key
+        for field_key, field_def_id in config.field_def_ids().items()
+    }
     values: dict[str, Decimal] = {}
     sources: dict[str, PayrollResultSource] = {}
     produced: dict[str, uuid.UUID | None] = {}
-    for value, field_def in stored_rows:
-        field_key = field_keys.get(field_def.id)
+    for value in stored_rows:
+        field_key = field_keys.get(value.field_def_id)
         if field_key is None:
             continue
         values[field_key] = value.value
@@ -1074,7 +1083,7 @@ def _current_detail(
         produced[field_key] = value.produced_by_run_id
     for field in fields:
         values.setdefault(field.field_key, Decimal("0"))
-        sources.setdefault(field.field_key, PayrollResultSource.FORMULA)
+        sources.setdefault(field.field_key, PayrollResultSource(field.calc_mode.value))
         produced.setdefault(field.field_key, None)
     details = _field_details(
         fields=fields,
@@ -1101,7 +1110,6 @@ def _current_detail(
         attendance_source=_attendance_public(result.attendance_source),
         run=_run_public(run),
         fields=details,
-        totals=_totals_from_values(values),
         consistency=_consistency_publics(config.catalog, values),
         warnings=_warning_publics(run, employee_id),
     )
@@ -1112,7 +1120,7 @@ def _paid_detail(
     *,
     month: date,
     employee_id: uuid.UUID,
-    month_public: Any,
+    month_public: PayrollMonthPublic,
     snapshot: PayrollMonthSnapshot,
 ) -> PayrollResultDetailPublic:
     payload = snapshot.payload
@@ -1164,12 +1172,6 @@ def _paid_detail(
         position_id=uuid.UUID(str(row["position_id"])),
         global_param_labels=_global_param_labels(session),
     )
-    totals_raw = row.get("totals")
-    totals = (
-        {key: str(value) for key, value in totals_raw.items()}
-        if isinstance(totals_raw, Mapping)
-        else _totals_from_values(values)
-    )
     return PayrollResultDetailPublic(
         result_id=row["result_id"],
         month=month.strftime("%Y-%m"),
@@ -1185,7 +1187,6 @@ def _paid_detail(
         attendance_source=_attendance_public(row.get("attendance_source")),
         run=_run_public(run),
         fields=details,
-        totals=totals,
         consistency=_consistency_publics(config.catalog, values),
         warnings=_warning_publics(run, employee_id),
     )
@@ -1204,7 +1205,7 @@ def get_result_detail(
     month_public = month_service.get_month(
         session, company_id=company_id, month=month_start
     )
-    month_row = _month_row(session, company_id=company_id, month=month_start)
+    month_row = month_state.existing_month(session, company_id, month_start)
     employee = session.get(Employee, employee_id)
     if employee is None:
         raise DomainError(PayrollErrorCode.NOT_FOUND, "员工不存在")
@@ -1250,35 +1251,44 @@ def _data_source_label(filtered: _FilteredSet) -> str:
     return "无成功核算结果"
 
 
+@dataclass(frozen=True, slots=True)
+class _ExportContext:
+    company_id: uuid.UUID
+    month: date
+    filters: ResultFilters
+    actor: User
+    month_public: PayrollMonthPublic
+    snapshot: PayrollMonthSnapshot | None
+    success_run: PayrollCalcRun | None
+
+
 def _record_export(
     session: Session,
+    context: _ExportContext,
     *,
-    company_id: uuid.UUID,
-    month: date,
-    filters: ResultFilters,
-    actor: User,
-    month_public: Any,
-    snapshot: PayrollMonthSnapshot | None,
-    success_run: PayrollCalcRun | None,
     employee_count: int,
     status: PayrollExportStatus,
     error_code: str | None = None,
     error_message: str | None = None,
 ) -> None:
     now = get_datetime_utc()
-    payload = filters.payload()
+    payload = context.filters.payload()
     row = PayrollExport(
-        company_id=company_id,
-        month=month.replace(day=1),
+        company_id=context.company_id,
+        month=context.month.replace(day=1),
         export_type=PayrollExportType.PAYROLL_DETAIL_XLSX,
         format="xlsx",
         mode=None,
-        snapshot_id=snapshot.id if snapshot is not None else None,
-        snapshot_version=snapshot.version if snapshot is not None else None,
-        calc_run_id=success_run.id if success_run is not None else None,
-        month_status_at_creation=month_public.status.value,
+        snapshot_id=(context.snapshot.id if context.snapshot is not None else None),
+        snapshot_version=(
+            context.snapshot.version if context.snapshot is not None else None
+        ),
+        calc_run_id=(
+            context.success_run.id if context.success_run is not None else None
+        ),
+        month_status_at_creation=context.month_public.status.value,
         filter=payload,
-        filter_hash=filters.digest(),
+        filter_hash=context.filters.digest(),
         employee_count=employee_count,
         status=status,
         progress_done=employee_count if status is PayrollExportStatus.SUCCEEDED else 0,
@@ -1288,8 +1298,8 @@ def _record_export(
         created_at=now,
         started_at=now,
         finished_at=now,
-        operator_id=actor.id,
-        operator_name=user_display_name(actor),
+        operator_id=context.actor.id,
+        operator_name=user_display_name(context.actor),
         template_version=PAYROLL_DETAIL_TEMPLATE_VERSION,
     )
     session.add(row)
@@ -1320,16 +1330,19 @@ def export_payroll_detail(
         month=month_start,
         filters=filters,
     )
+    context = _ExportContext(
+        company_id=company_id,
+        month=month_start,
+        filters=filters,
+        actor=actor,
+        month_public=month_public,
+        snapshot=filtered.snapshot,
+        success_run=filtered.success_run,
+    )
     if filtered.data_source == "none":
         _record_export(
             session,
-            company_id=company_id,
-            month=month_start,
-            filters=filters,
-            actor=actor,
-            month_public=month_public,
-            snapshot=None,
-            success_run=None,
+            context,
             employee_count=0,
             status=PayrollExportStatus.FAILED,
             error_code=PayrollErrorCode.NO_SUCCESSFUL_RUN.value,
@@ -1343,13 +1356,7 @@ def export_payroll_detail(
     if len(ordered) > MAX_EXPORT_ROWS:
         _record_export(
             session,
-            company_id=company_id,
-            month=month_start,
-            filters=filters,
-            actor=actor,
-            month_public=month_public,
-            snapshot=filtered.snapshot,
-            success_run=filtered.success_run,
+            context,
             employee_count=len(ordered),
             status=PayrollExportStatus.FAILED,
             error_code=PayrollErrorCode.BATCH_TOO_LARGE.value,
@@ -1394,13 +1401,7 @@ def export_payroll_detail(
     except Exception as error:  # noqa: BLE001 - audit any renderer failure
         _record_export(
             session,
-            company_id=company_id,
-            month=month_start,
-            filters=filters,
-            actor=actor,
-            month_public=month_public,
-            snapshot=filtered.snapshot,
-            success_run=filtered.success_run,
+            context,
             employee_count=len(ordered),
             status=PayrollExportStatus.FAILED,
             error_code=PayrollErrorCode.ARTIFACT_WRITE_FAILED.value,
@@ -1414,13 +1415,7 @@ def export_payroll_detail(
         ) from error
     _record_export(
         session,
-        company_id=company_id,
-        month=month_start,
-        filters=filters,
-        actor=actor,
-        month_public=month_public,
-        snapshot=filtered.snapshot,
-        success_run=filtered.success_run,
+        context,
         employee_count=len(ordered),
         status=PayrollExportStatus.SUCCEEDED,
     )

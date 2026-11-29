@@ -69,7 +69,7 @@ export function ResultFilters({
   disabled = false,
 }: ResultFiltersProps) {
   const departmentsQuery = useQuery({
-    queryKey: ["payroll", "results", "departments", companyId],
+    queryKey: ["basic", "departments", "tree", companyId],
     queryFn: async () => {
       const response = await DepartmentsService.readDepartmentTree({
         query: { company_id: companyId },
@@ -80,7 +80,7 @@ export function ResultFilters({
     staleTime: 60_000,
   })
   const positionsQuery = useQuery({
-    queryKey: ["payroll", "results", "positions", companyId],
+    queryKey: ["basic", "positions", "list", companyId],
     queryFn: async () => {
       const response = await PositionsService.readPositions({
         query: { company_id: companyId, skip: 0, limit: 500 },
@@ -91,7 +91,7 @@ export function ResultFilters({
     staleTime: 60_000,
   })
   const costCentersQuery = useQuery({
-    queryKey: ["payroll", "results", "cost-centers", companyId],
+    queryKey: ["basic", "cost-centers", "tree", companyId],
     queryFn: async () => {
       const response = await CostCentersService.readCostCenterTree({
         query: { company_id: companyId },

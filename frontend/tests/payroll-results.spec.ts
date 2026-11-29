@@ -336,6 +336,10 @@ test("lists dynamic columns, filters, totals, sorts, opens detail, and exports x
     "base_salary",
   )
   await expect(page.getByTestId("detail-field-base_pay")).toContainText("依赖")
+  await expect(page.getByTestId("detail-kpi-social_this")).not.toContainText(
+    "—",
+  )
+  await expect(page.getByTestId("detail-kpi-tax")).not.toContainText("—")
   await expect(page.getByTestId("detail-attendance")).toContainText("考勤来源")
   await expect(page.getByTestId("detail-run")).toContainText("配置快照版本")
   await expect(page.getByTestId("detail-consistency")).toContainText("通过")
@@ -433,4 +437,6 @@ test("a fresh company shows the empty results state with reasons", async ({
     "还没有可展示的薪资结果",
   )
   await expect(page.getByTestId("result-table")).toHaveCount(0)
+  await page.getByTestId("results-no-run-manual").click()
+  await expect(page.getByTestId("manual-input-list")).toBeVisible()
 })

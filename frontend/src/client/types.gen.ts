@@ -6303,12 +6303,6 @@ export type PayrollResultDetailPublic = {
      */
     fields: Array<PayrollResultFieldPublic>;
     /**
-     * Totals
-     */
-    totals: {
-        [key: string]: string;
-    };
-    /**
      * Consistency
      */
     consistency: Array<PayrollResultConsistencyPublic>;
@@ -6439,7 +6433,7 @@ export type PayrollResultReasonPublic = {
     /**
      * Code
      */
-    code: string;
+    code: 'no_month' | 'no_successful_run' | 'input_stale' | 'attendance_missing' | 'attendance_unlocked' | 'attendance_changed' | 'scope_stale' | 'config_stale' | 'latest_run_failed';
     /**
      * Message
      */

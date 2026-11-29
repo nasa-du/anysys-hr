@@ -485,8 +485,6 @@ def test_detail_explains_fields_sources_formulas_dependencies_and_consistency(
     assert all(check["status"] == "pass" for check in body["consistency"])
     assert all(check["expected"] == check["actual"] for check in body["consistency"])
     assert body["warnings"] == []
-    assert body["totals"]["gross"] == fields["gross"]["value"]
-    assert body["totals"]["net"] == fields["net"]["value"]
 
 
 def test_detail_not_found_and_no_successful_run(
@@ -505,6 +503,12 @@ def test_detail_not_found_and_no_successful_run(
     employee = create_scope_employee(
         db, fresh, employee_no="E9001", hire_date=date(2025, 1, 1)
     )
+    cross_company = _detail_url(
+        client, superuser_token_headers, workbench.company_id, employee.id
+    )
+    assert cross_company.status_code == 404
+    assert _detail(cross_company)["code"] == "not_found"
+
     no_run = _detail_url(client, superuser_token_headers, fresh.company.id, employee.id)
     assert no_run.status_code == 409
     assert _detail(no_run)["code"] == "no_successful_run"
@@ -540,6 +544,14 @@ def test_no_run_list_is_empty_with_month_reasons(
     )
     assert missing_month.status_code == 200
     assert "no_month" in {reason["code"] for reason in missing_month.json()["reasons"]}
+
+    failed = _calculate(client, superuser_token_headers, fresh.company.id)
+    assert failed.status_code == 409
+    after_failure = _list(client, superuser_token_headers, fresh.company.id).json()
+    reason_codes = {reason["code"] for reason in after_failure["reasons"]}
+    assert "no_successful_run" in reason_codes
+    # Without a prior successful result the message must not claim one.
+    assert "latest_run_failed" not in reason_codes
 
 
 def test_detail_and_list_use_frozen_paid_snapshot_until_unlock(
@@ -882,3 +894,27 @@ def test_detail_includes_negative_net_warning_from_the_producing_run(
     assert "negative_net" in warnings
     assert warnings["negative_net"]["message"]
     assert detail["run"]["trigger"] == "manual"
+
+
+def test_detail_ignores_fields_created_after_the_producing_run(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    workbench: ResultFixture,
+) -> None:
+    _create_custom_field(
+        client,
+        superuser_token_headers,
+        field_key="late_fixed",
+        label="后建固定",
+        display_order=1100,
+    )
+    detail = _detail_url(
+        client,
+        superuser_token_headers,
+        workbench.company_id,
+        workbench.employees[0].id,
+    ).json()
+    assert "late_fixed" not in {field["field_key"] for field in detail["fields"]}
+
+    listed = _list(client, superuser_token_headers, workbench.company_id).json()
+    assert "late_fixed" in {field["field_key"] for field in listed["fields"]}

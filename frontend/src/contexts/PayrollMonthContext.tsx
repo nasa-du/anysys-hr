@@ -22,12 +22,13 @@ import {
   readStoredMonth,
   writeStoredMonth,
 } from "@/lib/month"
-import type {
-  PayrollAttendanceLockState,
-  PayrollCalcRunStatus,
-  PayrollCalcRunTrigger,
-  PayrollMonthStatus,
-  PayrollStaleBadge,
+import {
+  type PayrollAttendanceLockState,
+  type PayrollCalcRunStatus,
+  type PayrollCalcRunTrigger,
+  type PayrollMonthStatus,
+  type PayrollStaleBadge,
+  payrollMonthStaleBadges,
 } from "@/lib/payroll-enums"
 
 export type { PayrollAttendanceLockState } from "@/lib/payroll-enums"
@@ -127,18 +128,6 @@ export function payrollMonthBarState(
   month: PayrollMonthPublic,
 ): PayrollMonthState {
   const latest = month.latest_success_run
-  const badges: PayrollStaleBadge[] = []
-  if (month.needs_recalc) badges.push("needs_recalc")
-  if (
-    month.attendance_status === "missing" ||
-    month.attendance_status === "unlocked" ||
-    month.attendance_status === "changed"
-  ) {
-    badges.push("attendance_stale")
-  }
-  if (month.scope_stale) badges.push("scope_changed")
-  if (month.config_stale) badges.push("config_updated")
-  if (month.latest_run_failed) badges.push("last_batch_failed")
   return {
     status: month.status,
     inputVersion: month.input_version,
@@ -153,7 +142,7 @@ export function payrollMonthBarState(
       status: month.attendance_month_state ?? "missing",
       lockedAt: month.attendance_locked_at ?? null,
     },
-    staleBadges: badges,
+    staleBadges: payrollMonthStaleBadges(month),
   }
 }
 

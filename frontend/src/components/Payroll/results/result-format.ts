@@ -29,28 +29,3 @@ export function formatPayrollValue(
   if (!Number.isFinite(amount)) return value
   return FORMATTERS[format].format(amount)
 }
-
-export const COLUMN_STORAGE_KEY = "payroll.results.hidden_columns"
-
-/** Hidden column keys are a browser-local convenience, never a server setting. */
-export function readHiddenColumns(): Set<string> {
-  try {
-    const raw = localStorage.getItem(COLUMN_STORAGE_KEY)
-    if (!raw) return new Set()
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return new Set()
-    return new Set(
-      parsed.filter((item): item is string => typeof item === "string"),
-    )
-  } catch {
-    return new Set()
-  }
-}
-
-export function writeHiddenColumns(hidden: Set<string>): void {
-  try {
-    localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify([...hidden]))
-  } catch {
-    // Column settings remain usable for this page view without storage.
-  }
-}

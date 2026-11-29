@@ -15,20 +15,12 @@ import {
   PAYROLL_CALC_RUN_TRIGGER_LABELS,
   PAYROLL_RESULT_SOURCE_LABELS,
   SALARY_FIELD_CATEGORY_LABELS,
-  type SalaryFieldCategory,
+  SALARY_FIELD_CATEGORY_ORDER,
 } from "@/lib/payroll-enums"
 import { ErrorState, LoadingState } from "../shared/StateViews"
 import { PayrollMonthStatusBadge } from "../shared/StatusBadge"
 import { usePayrollResultDetail } from "./queries"
 import { formatPayrollValue } from "./result-format"
-
-const CATEGORY_ORDER: SalaryFieldCategory[] = [
-  "earning",
-  "addon",
-  "deduction",
-  "total",
-  "reference",
-]
 
 interface ResultDetailDrawerProps {
   companyId: string
@@ -154,7 +146,7 @@ export function ResultDetailDrawer({
           <SheetTitle>
             {detail
               ? `${detail.employee.employee_name} · ${detail.employee.employee_no}`
-              : "薪资明细"}
+              : "薪资结果"}
           </SheetTitle>
           <SheetDescription>
             {detail
@@ -206,17 +198,26 @@ export function ResultDetailDrawer({
                   ["本期社保", "social_this"],
                   ["本期个税", "tax"],
                   ["实发工资", "net"],
-                ].map(([label, key]) => (
-                  <div key={key}>
-                    <div className="text-xs text-muted-foreground">{label}</div>
-                    <div className="font-mono text-lg font-semibold tabular-nums">
-                      {formatPayrollValue(detail.totals?.[key], "money")}
+                ].map(([label, key]) => {
+                  const field = (detail.fields ?? []).find(
+                    (item) => item.field_key === key,
+                  )
+                  return (
+                    <div key={key} data-testid={`detail-kpi-${key}`}>
+                      <div className="text-xs text-muted-foreground">
+                        {label}
+                      </div>
+                      <div className="font-mono text-lg font-semibold tabular-nums">
+                        {field
+                          ? formatPayrollValue(field.value, field.format)
+                          : "—"}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
 
-              {CATEGORY_ORDER.map((category) => {
+              {SALARY_FIELD_CATEGORY_ORDER.map((category) => {
                 const fields = (detail.fields ?? []).filter(
                   (field) => field.category === category,
                 )

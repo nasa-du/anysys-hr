@@ -155,6 +155,6 @@ def test_list_statement_count_does_not_grow_with_the_filtered_set(db: Session) -
     assert page.count == 1
     assert full.count == EMPLOYEES
     assert len(one_row) == len(all_rows), (
-        f"list issued {len(one_row)} SELECTs for one row and "
+        f"list issued {len(one_row)} SELECT statements for one row and "
         f"{len(all_rows)} for {EMPLOYEES} rows"
     )

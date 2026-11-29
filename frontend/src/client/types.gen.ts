@@ -1459,6 +1459,14 @@ export type CompositionPublic = {
  */
 export type CompositionUpdate = {
     /**
+     * Base Revision No
+     */
+    base_revision_no: number;
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+    /**
      * Comp Name
      */
     comp_name?: string | null;
@@ -1470,14 +1478,6 @@ export type CompositionUpdate = {
      * Is Active
      */
     is_active?: boolean | null;
-    /**
-     * Base Revision No
-     */
-    base_revision_no: number;
-    /**
-     * Change Note
-     */
-    change_note?: string | null;
 };
 
 /**
@@ -2880,6 +2880,160 @@ export type FormulaWarningPublic = {
 export type Gender = 'male' | 'female' | 'unknown';
 
 /**
+ * GlobalParamCreate
+ *
+ * A system-wide statutory parameter; the key is immutable.
+ */
+export type GlobalParamCreate = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Category
+     */
+    category: string;
+    value_type: PayrollGlobalParamType;
+    /**
+     * Numeric Value
+     */
+    numeric_value?: number | string | null;
+    /**
+     * Json Value
+     */
+    json_value?: unknown | null;
+    /**
+     * Display Order
+     */
+    display_order?: number | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * GlobalParamPublic
+ */
+export type GlobalParamPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Category
+     */
+    category: string;
+    value_type: PayrollGlobalParamType;
+    /**
+     * Numeric Value
+     */
+    numeric_value?: string | null;
+    /**
+     * Json Value
+     */
+    json_value?: unknown | null;
+    /**
+     * Display Order
+     */
+    display_order: number;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Revision No
+     */
+    revision_no: number;
+};
+
+/**
+ * GlobalParamUpdate
+ *
+ * In-place edit; the key and value type are immutable.
+ */
+export type GlobalParamUpdate = {
+    /**
+     * Base Revision No
+     */
+    base_revision_no: number;
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+    /**
+     * Label
+     */
+    label?: string | null;
+    /**
+     * Category
+     */
+    category?: string | null;
+    /**
+     * Numeric Value
+     */
+    numeric_value?: number | string | null;
+    /**
+     * Json Value
+     */
+    json_value?: unknown | null;
+    /**
+     * Display Order
+     */
+    display_order?: number | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * GlobalParamsPublic
+ */
+export type GlobalParamsPublic = {
+    /**
+     * Data
+     */
+    data: Array<GlobalParamPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * HTTPValidationError
  */
 export type HTTPValidationError = {
@@ -3899,6 +4053,11 @@ export type OaTripPublic = {
  * PayrollConfigEntityType
  */
 export type PayrollConfigEntityType = 'compensation_composition' | 'calc_scheme' | 'workday_param' | 'salary_field_def' | 'payroll_global_param' | 'position_payroll_config';
+
+/**
+ * PayrollGlobalParamType
+ */
+export type PayrollGlobalParamType = 'number' | 'json';
 
 /**
  * PersonnelSyncPreview
@@ -5803,6 +5962,232 @@ export type ValidationError = {
     ctx?: {
         [key: string]: unknown;
     };
+};
+
+/**
+ * WorkdayParamCreate
+ *
+ * A company-scoped pricing parameter set; version 1 is not separate.
+ */
+export type WorkdayParamCreate = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Workday Code
+     */
+    workday_code: string;
+    /**
+     * Workday Name
+     */
+    workday_name: string;
+    /**
+     * Avg Pay Days
+     */
+    avg_pay_days?: number | string;
+    /**
+     * Work Hours
+     */
+    work_hours: number | string;
+    /**
+     * Ot Mult Weekday
+     */
+    ot_mult_weekday?: number | string;
+    /**
+     * Ot Mult Weekend
+     */
+    ot_mult_weekend?: number | string;
+    /**
+     * Ot Mult Holiday
+     */
+    ot_mult_holiday?: number | string;
+    /**
+     * Min Wage
+     */
+    min_wage: number | string;
+    /**
+     * Min Wage Note
+     */
+    min_wage_note?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * WorkdayParamPositionPublic
+ */
+export type WorkdayParamPositionPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Position Code
+     */
+    position_code: string;
+    /**
+     * Position Name
+     */
+    position_name: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+};
+
+/**
+ * WorkdayParamPublic
+ */
+export type WorkdayParamPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Workday Code
+     */
+    workday_code: string;
+    /**
+     * Workday Name
+     */
+    workday_name: string;
+    /**
+     * Avg Pay Days
+     */
+    avg_pay_days: string;
+    /**
+     * Work Hours
+     */
+    work_hours: string;
+    /**
+     * Ot Mult Weekday
+     */
+    ot_mult_weekday: string;
+    /**
+     * Ot Mult Weekend
+     */
+    ot_mult_weekend: string;
+    /**
+     * Ot Mult Holiday
+     */
+    ot_mult_holiday: string;
+    /**
+     * Min Wage
+     */
+    min_wage: string;
+    /**
+     * Min Wage Note
+     */
+    min_wage_note?: string | null;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Revision No
+     */
+    revision_no: number;
+    /**
+     * Position Count
+     */
+    position_count: number;
+    /**
+     * Positions
+     */
+    positions: Array<WorkdayParamPositionPublic>;
+};
+
+/**
+ * WorkdayParamUpdate
+ *
+ * In-place edit; the response carries the new revision number.
+ */
+export type WorkdayParamUpdate = {
+    /**
+     * Base Revision No
+     */
+    base_revision_no: number;
+    /**
+     * Change Note
+     */
+    change_note?: string | null;
+    /**
+     * Workday Name
+     */
+    workday_name?: string | null;
+    /**
+     * Avg Pay Days
+     */
+    avg_pay_days?: number | string | null;
+    /**
+     * Work Hours
+     */
+    work_hours?: number | string | null;
+    /**
+     * Ot Mult Weekday
+     */
+    ot_mult_weekday?: number | string | null;
+    /**
+     * Ot Mult Weekend
+     */
+    ot_mult_weekend?: number | string | null;
+    /**
+     * Ot Mult Holiday
+     */
+    ot_mult_holiday?: number | string | null;
+    /**
+     * Min Wage
+     */
+    min_wage?: number | string | null;
+    /**
+     * Min Wage Note
+     */
+    min_wage_note?: string | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean | null;
+};
+
+/**
+ * WorkdayParamsPublic
+ */
+export type WorkdayParamsPublic = {
+    /**
+     * Data
+     */
+    data: Array<WorkdayParamPublic>;
+    /**
+     * Count
+     */
+    count: number;
 };
 
 export type loginLoginAccessTokenData = {
@@ -10739,6 +11124,514 @@ export type payrollCompositionsReadCompositionRevisionResponses = {
 };
 
 export type payrollCompositionsReadCompositionRevisionResponse = payrollCompositionsReadCompositionRevisionResponses[keyof payrollCompositionsReadCompositionRevisionResponses];
+
+export type payrollWorkdayParamsReadWorkdayParamsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Keyword
+         */
+        keyword?: string | null;
+        /**
+         * Is Active
+         */
+        is_active?: boolean | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/workday-params/';
+};
+
+export type payrollWorkdayParamsReadWorkdayParamsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollWorkdayParamsReadWorkdayParamsError = payrollWorkdayParamsReadWorkdayParamsErrors[keyof payrollWorkdayParamsReadWorkdayParamsErrors];
+
+export type payrollWorkdayParamsReadWorkdayParamsResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkdayParamsPublic;
+};
+
+export type payrollWorkdayParamsReadWorkdayParamsResponse = payrollWorkdayParamsReadWorkdayParamsResponses[keyof payrollWorkdayParamsReadWorkdayParamsResponses];
+
+export type payrollWorkdayParamsCreateWorkdayParamData = {
+    body: WorkdayParamCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payroll/workday-params/';
+};
+
+export type payrollWorkdayParamsCreateWorkdayParamErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollWorkdayParamsCreateWorkdayParamError = payrollWorkdayParamsCreateWorkdayParamErrors[keyof payrollWorkdayParamsCreateWorkdayParamErrors];
+
+export type payrollWorkdayParamsCreateWorkdayParamResponses = {
+    /**
+     * Successful Response
+     */
+    201: WorkdayParamPublic;
+};
+
+export type payrollWorkdayParamsCreateWorkdayParamResponse = payrollWorkdayParamsCreateWorkdayParamResponses[keyof payrollWorkdayParamsCreateWorkdayParamResponses];
+
+export type payrollWorkdayParamsReadWorkdayParamData = {
+    body?: never;
+    path: {
+        /**
+         * Param Id
+         */
+        param_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/workday-params/{param_id}';
+};
+
+export type payrollWorkdayParamsReadWorkdayParamErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollWorkdayParamsReadWorkdayParamError = payrollWorkdayParamsReadWorkdayParamErrors[keyof payrollWorkdayParamsReadWorkdayParamErrors];
+
+export type payrollWorkdayParamsReadWorkdayParamResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkdayParamPublic;
+};
+
+export type payrollWorkdayParamsReadWorkdayParamResponse = payrollWorkdayParamsReadWorkdayParamResponses[keyof payrollWorkdayParamsReadWorkdayParamResponses];
+
+export type payrollWorkdayParamsUpdateWorkdayParamData = {
+    body: WorkdayParamUpdate;
+    path: {
+        /**
+         * Param Id
+         */
+        param_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/workday-params/{param_id}';
+};
+
+export type payrollWorkdayParamsUpdateWorkdayParamErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollWorkdayParamsUpdateWorkdayParamError = payrollWorkdayParamsUpdateWorkdayParamErrors[keyof payrollWorkdayParamsUpdateWorkdayParamErrors];
+
+export type payrollWorkdayParamsUpdateWorkdayParamResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkdayParamPublic;
+};
+
+export type payrollWorkdayParamsUpdateWorkdayParamResponse = payrollWorkdayParamsUpdateWorkdayParamResponses[keyof payrollWorkdayParamsUpdateWorkdayParamResponses];
+
+export type payrollWorkdayParamsReadWorkdayParamRevisionsData = {
+    body?: never;
+    path: {
+        /**
+         * Param Id
+         */
+        param_id: string;
+    };
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/workday-params/{param_id}/revisions/';
+};
+
+export type payrollWorkdayParamsReadWorkdayParamRevisionsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollWorkdayParamsReadWorkdayParamRevisionsError = payrollWorkdayParamsReadWorkdayParamRevisionsErrors[keyof payrollWorkdayParamsReadWorkdayParamRevisionsErrors];
+
+export type payrollWorkdayParamsReadWorkdayParamRevisionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionsPublic;
+};
+
+export type payrollWorkdayParamsReadWorkdayParamRevisionsResponse = payrollWorkdayParamsReadWorkdayParamRevisionsResponses[keyof payrollWorkdayParamsReadWorkdayParamRevisionsResponses];
+
+export type payrollWorkdayParamsReadWorkdayParamRevisionData = {
+    body?: never;
+    path: {
+        /**
+         * Param Id
+         */
+        param_id: string;
+        /**
+         * Revision Id
+         */
+        revision_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/workday-params/{param_id}/revisions/{revision_id}';
+};
+
+export type payrollWorkdayParamsReadWorkdayParamRevisionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollWorkdayParamsReadWorkdayParamRevisionError = payrollWorkdayParamsReadWorkdayParamRevisionErrors[keyof payrollWorkdayParamsReadWorkdayParamRevisionErrors];
+
+export type payrollWorkdayParamsReadWorkdayParamRevisionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionPublic;
+};
+
+export type payrollWorkdayParamsReadWorkdayParamRevisionResponse = payrollWorkdayParamsReadWorkdayParamRevisionResponses[keyof payrollWorkdayParamsReadWorkdayParamRevisionResponses];
+
+export type payrollGlobalParamsReadGlobalParamsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Category
+         */
+        category?: string | null;
+        /**
+         * Value Type
+         */
+        value_type?: PayrollGlobalParamType | null;
+        /**
+         * Is Active
+         */
+        is_active?: boolean | null;
+        /**
+         * Keyword
+         */
+        keyword?: string | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/global-params/';
+};
+
+export type payrollGlobalParamsReadGlobalParamsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollGlobalParamsReadGlobalParamsError = payrollGlobalParamsReadGlobalParamsErrors[keyof payrollGlobalParamsReadGlobalParamsErrors];
+
+export type payrollGlobalParamsReadGlobalParamsResponses = {
+    /**
+     * Successful Response
+     */
+    200: GlobalParamsPublic;
+};
+
+export type payrollGlobalParamsReadGlobalParamsResponse = payrollGlobalParamsReadGlobalParamsResponses[keyof payrollGlobalParamsReadGlobalParamsResponses];
+
+export type payrollGlobalParamsCreateGlobalParamData = {
+    body: GlobalParamCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payroll/global-params/';
+};
+
+export type payrollGlobalParamsCreateGlobalParamErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollGlobalParamsCreateGlobalParamError = payrollGlobalParamsCreateGlobalParamErrors[keyof payrollGlobalParamsCreateGlobalParamErrors];
+
+export type payrollGlobalParamsCreateGlobalParamResponses = {
+    /**
+     * Successful Response
+     */
+    201: GlobalParamPublic;
+};
+
+export type payrollGlobalParamsCreateGlobalParamResponse = payrollGlobalParamsCreateGlobalParamResponses[keyof payrollGlobalParamsCreateGlobalParamResponses];
+
+export type payrollGlobalParamsReadGlobalParamData = {
+    body?: never;
+    path: {
+        /**
+         * Param Id
+         */
+        param_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/global-params/{param_id}';
+};
+
+export type payrollGlobalParamsReadGlobalParamErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollGlobalParamsReadGlobalParamError = payrollGlobalParamsReadGlobalParamErrors[keyof payrollGlobalParamsReadGlobalParamErrors];
+
+export type payrollGlobalParamsReadGlobalParamResponses = {
+    /**
+     * Successful Response
+     */
+    200: GlobalParamPublic;
+};
+
+export type payrollGlobalParamsReadGlobalParamResponse = payrollGlobalParamsReadGlobalParamResponses[keyof payrollGlobalParamsReadGlobalParamResponses];
+
+export type payrollGlobalParamsUpdateGlobalParamData = {
+    body: GlobalParamUpdate;
+    path: {
+        /**
+         * Param Id
+         */
+        param_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/global-params/{param_id}';
+};
+
+export type payrollGlobalParamsUpdateGlobalParamErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollGlobalParamsUpdateGlobalParamError = payrollGlobalParamsUpdateGlobalParamErrors[keyof payrollGlobalParamsUpdateGlobalParamErrors];
+
+export type payrollGlobalParamsUpdateGlobalParamResponses = {
+    /**
+     * Successful Response
+     */
+    200: GlobalParamPublic;
+};
+
+export type payrollGlobalParamsUpdateGlobalParamResponse = payrollGlobalParamsUpdateGlobalParamResponses[keyof payrollGlobalParamsUpdateGlobalParamResponses];
+
+export type payrollGlobalParamsReadGlobalParamRevisionsData = {
+    body?: never;
+    path: {
+        /**
+         * Param Id
+         */
+        param_id: string;
+    };
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/global-params/{param_id}/revisions/';
+};
+
+export type payrollGlobalParamsReadGlobalParamRevisionsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollGlobalParamsReadGlobalParamRevisionsError = payrollGlobalParamsReadGlobalParamRevisionsErrors[keyof payrollGlobalParamsReadGlobalParamRevisionsErrors];
+
+export type payrollGlobalParamsReadGlobalParamRevisionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionsPublic;
+};
+
+export type payrollGlobalParamsReadGlobalParamRevisionsResponse = payrollGlobalParamsReadGlobalParamRevisionsResponses[keyof payrollGlobalParamsReadGlobalParamRevisionsResponses];
+
+export type payrollGlobalParamsReadGlobalParamRevisionData = {
+    body?: never;
+    path: {
+        /**
+         * Param Id
+         */
+        param_id: string;
+        /**
+         * Revision Id
+         */
+        revision_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/global-params/{param_id}/revisions/{revision_id}';
+};
+
+export type payrollGlobalParamsReadGlobalParamRevisionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollGlobalParamsReadGlobalParamRevisionError = payrollGlobalParamsReadGlobalParamRevisionErrors[keyof payrollGlobalParamsReadGlobalParamRevisionErrors];
+
+export type payrollGlobalParamsReadGlobalParamRevisionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigRevisionPublic;
+};
+
+export type payrollGlobalParamsReadGlobalParamRevisionResponse = payrollGlobalParamsReadGlobalParamRevisionResponses[keyof payrollGlobalParamsReadGlobalParamRevisionResponses];
 
 export type utilsTestEmailData = {
     body?: never;

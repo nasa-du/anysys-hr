@@ -1,4 +1,5 @@
 /** Composition amount labels, cent-exact math, and display formatting. */
+import { formatMoney } from "../shared/number-format"
 
 export const COMPOSITION_ITEMS = [
   { key: "base_salary", label: "基本工资" },
@@ -21,18 +22,7 @@ export const COMPOSITION_AMOUNT_LABELS: Record<CompositionAmountKey, string> =
     COMPOSITION_ITEMS.map((item) => [item.key, item.label]),
   ) as Record<CompositionAmountKey, string>
 
-const moneyFormatter = new Intl.NumberFormat("zh-CN", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-
-/** Format a decimal string or number with thousands separators and 2 decimals. */
-export function formatMoney(value: string | number | null | undefined): string {
-  if (value === null || value === undefined || value === "") return "0.00"
-  const amount = typeof value === "string" ? Number(value) : value
-  if (!Number.isFinite(amount)) return "0.00"
-  return moneyFormatter.format(amount)
-}
+export { formatMoney } from "../shared/number-format"
 
 /** Parse a user-entered amount into integer cents; empty means zero. */
 export function toCents(value: string | null | undefined): number | null {
@@ -48,7 +38,7 @@ export function centsToInput(cents: number): string {
 }
 
 export function formatCents(cents: number): string {
-  return moneyFormatter.format(cents / 100)
+  return formatMoney(cents / 100)
 }
 
 export function sumCents(

@@ -24,4 +24,12 @@ def test_payroll_slices_expose_their_contract_endpoints() -> None:
         "/api/v1/payroll/compositions/{comp_id}/versions/{version_id}",
         "/api/v1/payroll/compositions/{comp_id}/revisions/",
         "/api/v1/payroll/compositions/{comp_id}/revisions/{revision_id}",
+        "/api/v1/payroll/workday-params/",
+        "/api/v1/payroll/workday-params/{param_id}",
+        "/api/v1/payroll/workday-params/{param_id}/revisions/",
+        "/api/v1/payroll/workday-params/{param_id}/revisions/{revision_id}",
+        "/api/v1/payroll/global-params/",
+        "/api/v1/payroll/global-params/{param_id}",
+        "/api/v1/payroll/global-params/{param_id}/revisions/",
+        "/api/v1/payroll/global-params/{param_id}/revisions/{revision_id}",
     }

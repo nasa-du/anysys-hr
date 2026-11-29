@@ -14,12 +14,11 @@ from sqlalchemy import ColumnElement, and_, func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, select
 
-from app.core.errors import Blocker, DomainError
+from app.core.errors import DomainError
 from app.enums import PayrollConfigEntityType
 from app.models import (
     CompensationComposition,
     CompensationCompositionVersion,
-    PayrollConfigRevision,
     Position,
     PositionPayrollConfig,
     User,
@@ -38,20 +37,14 @@ from app.schemas_payroll.config import (
     ConfigRevisionPublic,
     ConfigRevisionsPublic,
 )
-from app.services.common import (
-    PAYROLL_MAX_BLOCKERS,
-    BlockerQuery,
-    collect_blockers,
-    paginate,
-)
+from app.services.common import paginate
 from app.services.companies import get_company_or_404
 from app.services.payroll import config_staleness, revisions
-from app.services.payroll.common import user_display_name
+from app.services.payroll.common import position_blockers, user_display_name
 from app.services.payroll.errors import PayrollErrorCode
 
 NOT_FOUND_MESSAGE = "薪资构成不存在"
 DUPLICATE_CODE_MESSAGE = "薪资构成编码已存在"
-REVISION_CONFLICT_MESSAGE = "配置已被他人修改，请刷新后重试"
 VERSION_CONFLICT_MESSAGE = "薪资构成已有新版本，请刷新后重试"
 MISSING_VERSION_MESSAGE = "薪资构成缺少金额版本"
 DEACTIVATE_FIELD_MESSAGE = "仍有岗位引用该薪资构成"
@@ -64,14 +57,6 @@ def _duplicate_code_error() -> DomainError:
         PayrollErrorCode.DUPLICATE_CODE,
         DUPLICATE_CODE_MESSAGE,
         field_errors={"comp_code": DUPLICATE_CODE_MESSAGE},
-    )
-
-
-def _revision_conflict() -> DomainError:
-    return DomainError(
-        PayrollErrorCode.CONFIG_REVISION_CONFLICT,
-        REVISION_CONFLICT_MESSAGE,
-        field_errors={"base_revision_no": REVISION_CONFLICT_MESSAGE},
     )
 
 
@@ -167,25 +152,6 @@ def _current_versions(
     return {version.comp_id: (version, count) for version, count in rows}
 
 
-def _revision_numbers(
-    session: Session, comp_ids: list[uuid.UUID]
-) -> dict[uuid.UUID, int]:
-    if not comp_ids:
-        return {}
-    rows = session.exec(
-        select(
-            col(PayrollConfigRevision.entity_id),
-            func.max(col(PayrollConfigRevision.version_no)),
-        )
-        .where(
-            PayrollConfigRevision.entity_type == ENTITY_TYPE,
-            col(PayrollConfigRevision.entity_id).in_(comp_ids),
-        )
-        .group_by(col(PayrollConfigRevision.entity_id))
-    ).all()
-    return dict(rows)
-
-
 def _usage_positions(
     session: Session, comp_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, list[Position]]:
@@ -211,7 +177,9 @@ def _public_many(
         return []
     comp_ids = [composition.id for composition in compositions]
     versions = _current_versions(session, comp_ids)
-    revision_numbers = _revision_numbers(session, comp_ids)
+    revision_numbers = revisions.latest_revision_numbers(
+        session, entity_type=ENTITY_TYPE, entity_ids=comp_ids
+    )
     positions = _usage_positions(session, comp_ids)
 
     result: list[CompositionPublic] = []
@@ -250,26 +218,6 @@ def _public_one(
     session: Session, composition: CompensationComposition
 ) -> CompositionPublic:
     return _public_many(session, [composition])[0]
-
-
-def _position_blockers(
-    session: Session, comp_id: uuid.UUID
-) -> tuple[int, list[Blocker]]:
-    references = PositionPayrollConfig.comp_id == comp_id
-    query = BlockerQuery(
-        type="position",
-        count_statement=select(func.count())
-        .select_from(PositionPayrollConfig)
-        .where(references),
-        rows_statement=select(
-            Position.id, Position.position_code, Position.position_name
-        )
-        .select_from(PositionPayrollConfig)
-        .join(Position, col(PositionPayrollConfig.position_id) == col(Position.id))
-        .where(references)
-        .order_by(col(Position.position_code).asc()),
-    )
-    return collect_blockers(session, [query], max_entries=PAYROLL_MAX_BLOCKERS)
 
 
 def list_compositions(
@@ -388,7 +336,7 @@ def update_composition(
         session, entity_type=ENTITY_TYPE, entity_id=composition.id
     )
     if payload.base_revision_no != revision_no:
-        raise _revision_conflict()
+        raise revisions.revision_conflict_error()
 
     changes = payload.change_fields()
     if not changes:
@@ -396,7 +344,9 @@ def update_composition(
         return _public_one(session, composition)
 
     if changes.get("is_active") is False and composition.is_active:
-        count, blockers = _position_blockers(session, composition.id)
+        count, blockers = position_blockers(
+            session, PositionPayrollConfig.comp_id == composition.id
+        )
         if count:
             raise DomainError(
                 PayrollErrorCode.DEACTIVATE_BLOCKED,

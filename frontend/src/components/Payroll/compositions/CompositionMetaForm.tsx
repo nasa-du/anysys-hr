@@ -27,7 +27,7 @@ import { LoadingButton } from "@/components/ui/loading-button"
 import { Textarea } from "@/components/ui/textarea"
 import useCustomToast from "@/hooks/useCustomToast"
 import { getErrorDetail, getRequestErrorMessage } from "@/lib/api-error"
-import { applyServerFieldErrors } from "./composition-form-values"
+import { applyServerFieldErrors } from "../shared/form-errors"
 import { invalidateCompositionQueries } from "./queries"
 
 const schema = z.object({

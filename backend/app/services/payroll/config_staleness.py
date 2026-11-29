@@ -1,10 +1,11 @@
-"""Reverse-dependency marking of ``payroll_month.config_stale`` for compositions.
+"""Reverse-dependency marking of ``payroll_month.config_stale`` for config.
 
-A composition change affects only months whose scope includes an employee in a
-position whose payroll assembly references that composition. The closure is
-composition -> position assembly -> employees in those positions -> eligible
-months. Configuration edits never rewrite calculated amounts; they only advise
-that a current month's latest successful run used older configuration.
+A composition or workday-parameter change affects only months whose scope
+includes an employee in a position whose payroll assembly references that
+entity. Global statutory parameters are system-wide, so any eligible current
+month may be affected and is marked conservatively. Configuration edits never
+rewrite calculated amounts; they only advise that a current month's latest
+successful run used older configuration.
 
 Eligible months are current or future calendar months (Asia/Shanghai) that
 already have a successful run, that have never been paid, and that still have
@@ -14,6 +15,7 @@ clear, matching section 5.8.
 """
 
 import uuid
+from typing import Any
 
 from sqlmodel import Session, col, select
 
@@ -31,14 +33,9 @@ from app.services.payroll.common import current_payroll_month
 ELIGIBLE_STATUSES = (PayrollMonthStatus.CALCULATED, PayrollMonthStatus.CONFIRMED)
 
 
-def mark_composition_months_stale(
-    session: Session,
-    *,
-    company_id: uuid.UUID,
-    comp_id: uuid.UUID,
-) -> int:
-    """Mark eligible affected current months and return how many were marked."""
-    affected_scope_exists = (
+def _position_scope_exists(company_id: uuid.UUID, reference: Any) -> Any:
+    """Whether any employee in a referenced position belongs to the company."""
+    return (
         select(Employee.id)
         .join(
             PositionPayrollConfig,
@@ -50,35 +47,101 @@ def mark_composition_months_stale(
         )
         .where(
             col(Position.company_id) == company_id,
-            col(PositionPayrollConfig.comp_id) == comp_id,
+            reference,
         )
         .exists()
     )
+
+
+def _mark_eligible_months(
+    session: Session,
+    *,
+    entity_type: PayrollConfigEntityType,
+    entity_id: uuid.UUID,
+    company_id: uuid.UUID | None,
+    scope_exists: Any | None,
+) -> int:
+    """Mark affected eligible current months and return how many were marked."""
     paid_snapshot_exists = (
         select(PayrollMonthSnapshot.id)
         .where(PayrollMonthSnapshot.payroll_month_id == PayrollMonth.id)
         .exists()
     )
+    filters: list[Any] = [
+        col(PayrollMonth.month) >= current_payroll_month(),
+        col(PayrollMonth.status).in_(ELIGIBLE_STATUSES),
+        ~paid_snapshot_exists,
+    ]
+    if company_id is not None:
+        filters.append(col(PayrollMonth.company_id) == company_id)
+    if scope_exists is not None:
+        filters.append(scope_exists)
+
     months = session.exec(
-        select(PayrollMonth)
-        .where(
-            PayrollMonth.company_id == company_id,
-            col(PayrollMonth.month) >= current_payroll_month(),
-            col(PayrollMonth.status).in_(ELIGIBLE_STATUSES),
-            ~paid_snapshot_exists,
-            affected_scope_exists,
-        )
-        .with_for_update(of=PayrollMonth)
+        select(PayrollMonth).where(*filters).with_for_update(of=PayrollMonth)
     ).all()
 
+    now = get_datetime_utc()
     detail = {
-        "entity_type": PayrollConfigEntityType.COMPENSATION_COMPOSITION.value,
-        "entity_id": str(comp_id),
-        "marked_at": get_datetime_utc().isoformat(),
+        "entity_type": entity_type.value,
+        "entity_id": str(entity_id),
+        "marked_at": now.isoformat(),
     }
     for month in months:
         month.config_stale = True
         month.config_stale_detail = dict(detail)
-        month.updated_at = get_datetime_utc()
+        month.updated_at = now
         session.add(month)
     return len(months)
+
+
+def mark_composition_months_stale(
+    session: Session,
+    *,
+    company_id: uuid.UUID,
+    comp_id: uuid.UUID,
+) -> int:
+    """Mark months whose positions reference one composition identity."""
+    return _mark_eligible_months(
+        session,
+        entity_type=PayrollConfigEntityType.COMPENSATION_COMPOSITION,
+        entity_id=comp_id,
+        company_id=company_id,
+        scope_exists=_position_scope_exists(
+            company_id, PositionPayrollConfig.comp_id == comp_id
+        ),
+    )
+
+
+def mark_workday_param_months_stale(
+    session: Session,
+    *,
+    company_id: uuid.UUID,
+    workday_param_id: uuid.UUID,
+) -> int:
+    """Mark months whose positions reference one workday parameter set."""
+    return _mark_eligible_months(
+        session,
+        entity_type=PayrollConfigEntityType.WORKDAY_PARAM,
+        entity_id=workday_param_id,
+        company_id=company_id,
+        scope_exists=_position_scope_exists(
+            company_id,
+            PositionPayrollConfig.workday_param_id == workday_param_id,
+        ),
+    )
+
+
+def mark_global_param_months_stale(
+    session: Session,
+    *,
+    global_param_id: uuid.UUID,
+) -> int:
+    """Mark every eligible current month; the parameter is system-wide."""
+    return _mark_eligible_months(
+        session,
+        entity_type=PayrollConfigEntityType.PAYROLL_GLOBAL_PARAM,
+        entity_id=global_param_id,
+        company_id=None,
+        scope_exists=None,
+    )

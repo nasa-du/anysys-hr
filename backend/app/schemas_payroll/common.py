@@ -46,6 +46,24 @@ MonthString = Annotated[
 DecimalString = Annotated[Decimal, PlainSerializer(str, return_type=str)]
 
 
+def compact_decimal(value: Decimal) -> str:
+    """Render a ``NUMERIC(18, 6)`` value without scale noise.
+
+    ``5000.000000`` becomes ``"5000"`` and ``0.030000`` becomes ``"0.03"`` so
+    global parameter values read the same as they were entered. The full
+    six-decimal precision is preserved when it carries information.
+    """
+    text = format(value, "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return "0" if text in {"", "-0"} else text
+
+
+CompactDecimalString = Annotated[
+    Decimal, PlainSerializer(compact_decimal, return_type=str)
+]
+
+
 class WriteModel(SQLModel):
     model_config = SQLModelConfig(extra="forbid")
 

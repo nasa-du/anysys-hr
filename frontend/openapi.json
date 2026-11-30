@@ -12536,6 +12536,107 @@
         }
       }
     },
+    "/api/v1/payroll/payslips/{employee_id}": {
+      "get": {
+        "tags": ["payroll-payslips"],
+        "summary": "Read Payslip Pdf",
+        "description": "Render one official or preview payslip and write its audit row.\n\n``mode`` defaults to official when a paid snapshot exists and to preview\notherwise. A preview request may pass ``calc_run_id`` to pin the run it\ndisplayed; if the month's successful run has changed, the request fails\nwith ``source_changed`` instead of rendering different numbers.",
+        "operationId": "payroll-payslips-read_payslip_pdf",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "employee_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Employee Id"
+            }
+          },
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+              "title": "Month"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "enum": ["official", "preview"], "type": "string" },
+                { "type": "null" }
+              ],
+              "description": "official reads the paid snapshot; preview reads the current run",
+              "title": "Mode"
+            },
+            "description": "official reads the paid snapshot; preview reads the current run"
+          },
+          {
+            "name": "calc_run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "uuid" },
+                { "type": "null" }
+              ],
+              "title": "Calc Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Single-employee payslip PDF",
+            "content": {
+              "application/pdf": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
     "/api/v1/utils/test-email/": {
       "post": {
         "tags": ["utils"],

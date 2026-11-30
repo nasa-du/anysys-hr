@@ -16647,6 +16647,63 @@ export type payrollResultsReadPayrollResultDetailResponses = {
 
 export type payrollResultsReadPayrollResultDetailResponse = payrollResultsReadPayrollResultDetailResponses[keyof payrollResultsReadPayrollResultDetailResponses];
 
+export type payrollPayslipsReadPayslipPdfData = {
+    body?: never;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Month
+         */
+        month: string;
+        /**
+         * Mode
+         *
+         * official reads the paid snapshot; preview reads the current run
+         */
+        mode?: 'official' | 'preview' | null;
+        /**
+         * Calc Run Id
+         */
+        calc_run_id?: string | null;
+    };
+    url: '/api/v1/payroll/payslips/{employee_id}';
+};
+
+export type payrollPayslipsReadPayslipPdfErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollPayslipsReadPayslipPdfError = payrollPayslipsReadPayslipPdfErrors[keyof payrollPayslipsReadPayslipPdfErrors];
+
+export type payrollPayslipsReadPayslipPdfResponses = {
+    /**
+     * Single-employee payslip PDF
+     */
+    200: Blob | File;
+};
+
+export type payrollPayslipsReadPayslipPdfResponse = payrollPayslipsReadPayslipPdfResponses[keyof payrollPayslipsReadPayslipPdfResponses];
+
 export type utilsTestEmailData = {
     body?: never;
     path?: never;

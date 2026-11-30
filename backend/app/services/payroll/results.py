@@ -77,7 +77,12 @@ from app.services.payroll import months as month_service
 from app.services.payroll import snapshot as snapshot_service
 from app.services.payroll.calc import context
 from app.services.payroll.calc.contracts import ConfigContract, decimal_text
-from app.services.payroll.common import SHANGHAI, amount_text, user_display_name
+from app.services.payroll.common import (
+    PAYROLL_MONTH_STATUS_LABELS,
+    SHANGHAI,
+    amount_text,
+    user_display_name,
+)
 from app.services.payroll.errors import PAYROLL_ERROR_MESSAGES, PayrollErrorCode
 from app.services.payroll.export_render import (
     PAYROLL_DETAIL_TEMPLATE_VERSION,
@@ -101,13 +106,6 @@ from app.services.payroll.formula.errors import FormulaError
 from app.services.payroll.formula.validation import compile_formula
 
 MAX_EXPORT_ROWS = 10_000
-
-MONTH_STATUS_LABELS: dict[PayrollMonthStatus, str] = {
-    PayrollMonthStatus.DRAFT: "草稿",
-    PayrollMonthStatus.CALCULATED: "已核算",
-    PayrollMonthStatus.CONFIRMED: "已确认",
-    PayrollMonthStatus.PAID: "已发放",
-}
 
 REASON_MESSAGES: dict[ResultReasonCode, str] = {
     "no_month": "该薪资月份尚无记录",
@@ -1389,7 +1387,7 @@ def export_payroll_detail(
     note_rows = [
         ("公司", company.company_name),
         ("月份", month_start.strftime("%Y-%m")),
-        ("状态", MONTH_STATUS_LABELS[month_public.status]),
+        ("状态", PAYROLL_MONTH_STATUS_LABELS[month_public.status]),
         ("数据源", _data_source_label(filtered)),
         ("生成时间", datetime.now(SHANGHAI).strftime("%Y-%m-%d %H:%M:%S")),
         ("模板版本", PAYROLL_DETAIL_TEMPLATE_VERSION),

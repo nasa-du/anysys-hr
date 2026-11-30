@@ -31,6 +31,7 @@ from app.api.routes.payroll import global_params as payroll_global_params
 from app.api.routes.payroll import imports as payroll_imports
 from app.api.routes.payroll import inputs as payroll_inputs
 from app.api.routes.payroll import months as payroll_months
+from app.api.routes.payroll import payslips as payroll_payslips
 from app.api.routes.payroll import position_configs as payroll_position_configs
 from app.api.routes.payroll import results as payroll_results
 from app.api.routes.payroll import workday_params as payroll_workday_params
@@ -68,6 +69,7 @@ api_router.include_router(payroll_imports.router)
 api_router.include_router(payroll_inputs.router)
 api_router.include_router(payroll_months.router)
 api_router.include_router(payroll_results.router)
+api_router.include_router(payroll_payslips.router)
 api_router.include_router(utils.router)
 
 

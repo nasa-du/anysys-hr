@@ -7,7 +7,7 @@ rules, filters, display fields, and the absence of a delete endpoint.
 """
 
 import uuid
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -17,6 +17,7 @@ from sqlmodel import Session
 from app.core.config import settings
 from app.enums import EmployeeStatus
 from app.models import Employee
+from app.services.common import today_shanghai
 from tests.utils.factories import (
     create_company,
     create_cost_center,
@@ -61,7 +62,7 @@ def _create_employee(
         "cost_org_id": str(cost_org_id) if cost_org_id else None,
         "manager_id": str(manager_id) if manager_id else None,
         "status": status,
-        "hire_date": hire_date or (date.today() - timedelta(days=30)).isoformat(),
+        "hire_date": hire_date or (today_shanghai() - timedelta(days=30)).isoformat(),
         "contract_type": contract_type,
         "daily_hours": daily_hours,
         "monthly_rest": monthly_rest,
@@ -109,7 +110,7 @@ def test_create_employee_normalizes_the_number_and_returns_public_fields(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
     company, department, position = _setup_org(db)
-    hire_date = date.today() - timedelta(days=30)
+    hire_date = today_shanghai() - timedelta(days=30)
 
     response = client.post(
         EMPLOYEES_URL,
@@ -166,7 +167,7 @@ def test_create_employee_rejects_a_resigned_status(
             "dept_id": str(department.id),
             "position_id": str(position.id),
             "status": "resigned",
-            "hire_date": date.today().isoformat(),
+            "hire_date": today_shanghai().isoformat(),
             "contract_type": "full_time",
         },
     )
@@ -212,7 +213,7 @@ def test_employee_numbers_are_globally_unique_and_names_may_repeat(
             "name": "李四",
             "dept_id": str(second_dept.id),
             "position_id": str(second_position.id),
-            "hire_date": date.today().isoformat(),
+            "hire_date": today_shanghai().isoformat(),
             "contract_type": "full_time",
         },
     )
@@ -232,14 +233,14 @@ def test_create_employee_validates_profile_fields_and_dates(
         "name": "张三",
         "dept_id": str(department.id),
         "position_id": str(position.id),
-        "hire_date": date.today().isoformat(),
+        "hire_date": today_shanghai().isoformat(),
         "contract_type": "full_time",
     }
 
     future = client.post(
         EMPLOYEES_URL,
         headers=superuser_token_headers,
-        json={**base, "hire_date": (date.today() + timedelta(days=1)).isoformat()},
+        json={**base, "hire_date": (today_shanghai() + timedelta(days=1)).isoformat()},
     )
     assert future.status_code == 422
     assert future.json()["detail"][0]["msg"] == "入职日期不能晚于今天"
@@ -275,8 +276,8 @@ def test_create_employee_rejects_a_resign_date(
             "name": "张三",
             "dept_id": str(department.id),
             "position_id": str(position.id),
-            "hire_date": date.today().isoformat(),
-            "resign_date": date.today().isoformat(),
+            "hire_date": today_shanghai().isoformat(),
+            "resign_date": today_shanghai().isoformat(),
             "contract_type": "full_time",
         },
     )
@@ -313,7 +314,7 @@ def test_create_employee_requires_same_company_active_references(
             "name": "张三",
             "dept_id": str(department.id),
             "position_id": str(position.id),
-            "hire_date": date.today().isoformat(),
+            "hire_date": today_shanghai().isoformat(),
             "contract_type": "full_time",
             field: str(value),
         }
@@ -360,7 +361,7 @@ def test_create_employee_manager_must_be_same_company_and_active(
                 "dept_id": str(department.id),
                 "position_id": str(position.id),
                 "manager_id": str(manager_id),
-                "hire_date": date.today().isoformat(),
+                "hire_date": today_shanghai().isoformat(),
                 "contract_type": "full_time",
             },
         )
@@ -719,7 +720,7 @@ def test_employee_list_returns_display_fields_with_a_resigned_manager(
         headers=superuser_token_headers,
         json={
             "status": "resigned",
-            "resign_date": date.today().isoformat(),
+            "resign_date": today_shanghai().isoformat(),
         },
     )
     assert resigned.status_code == 200, resigned.text
@@ -1002,7 +1003,7 @@ def test_manager_assignment_rejects_self_and_reporting_cycles(
         headers=superuser_token_headers,
         json={
             "status": "resigned",
-            "resign_date": date.today().isoformat(),
+            "resign_date": today_shanghai().isoformat(),
         },
     )
     assert resigned_manager.status_code == 200, resigned_manager.text
@@ -1093,7 +1094,7 @@ def test_resignation_requires_a_date_and_locks_other_fields(
         headers=superuser_token_headers,
         json={
             "status": "resigned",
-            "resign_date": date.today().isoformat(),
+            "resign_date": today_shanghai().isoformat(),
             "name": "改名",
         },
     )
@@ -1107,13 +1108,13 @@ def test_resignation_requires_a_date_and_locks_other_fields(
         headers=superuser_token_headers,
         json={
             "status": "resigned",
-            "resign_date": date.today().isoformat(),
+            "resign_date": today_shanghai().isoformat(),
             "note": "离职备注",
         },
     )
     assert resigned.status_code == 200, resigned.text
     assert resigned.json()["status"] == "resigned"
-    assert resigned.json()["resign_date"] == date.today().isoformat()
+    assert resigned.json()["resign_date"] == today_shanghai().isoformat()
     assert resigned.json()["note"] == "离职备注"
 
 
@@ -1132,7 +1133,7 @@ def test_resigned_employee_can_only_correct_note_and_resign_date(
         headers=superuser_token_headers,
         json={
             "status": "resigned",
-            "resign_date": date.today().isoformat(),
+            "resign_date": today_shanghai().isoformat(),
         },
     )
     assert resigned.status_code == 200, resigned.text
@@ -1171,7 +1172,7 @@ def test_employee_date_rules(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
     _, department, position = _setup_org(db)
-    hire_date = date.today() - timedelta(days=10)
+    hire_date = today_shanghai() - timedelta(days=10)
     created = _create_employee(
         client,
         superuser_token_headers,
@@ -1183,7 +1184,7 @@ def test_employee_date_rules(
     future_hire = client.patch(
         employee_url(created["id"]),
         headers=superuser_token_headers,
-        json={"hire_date": (date.today() + timedelta(days=1)).isoformat()},
+        json={"hire_date": (today_shanghai() + timedelta(days=1)).isoformat()},
     )
     assert future_hire.status_code == 422
     assert future_hire.json()["detail"][0]["msg"] == "日期不能晚于今天"
@@ -1193,7 +1194,7 @@ def test_employee_date_rules(
         headers=superuser_token_headers,
         json={
             "status": "resigned",
-            "resign_date": (date.today() + timedelta(days=1)).isoformat(),
+            "resign_date": (today_shanghai() + timedelta(days=1)).isoformat(),
         },
     )
     assert future_resign.status_code == 422
@@ -1215,7 +1216,7 @@ def test_employee_date_rules(
     on_non_resigned = client.patch(
         employee_url(created["id"]),
         headers=superuser_token_headers,
-        json={"resign_date": date.today().isoformat()},
+        json={"resign_date": today_shanghai().isoformat()},
     )
     assert on_non_resigned.status_code == 409
     assert _error(on_non_resigned)["code"] == "invalid_status_transition"

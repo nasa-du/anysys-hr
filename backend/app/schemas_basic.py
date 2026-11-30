@@ -15,7 +15,7 @@ from sqlmodel import SQLModel
 from sqlmodel._compat import SQLModelConfig
 
 from app.enums import ContractType, EmployeeStatus, Gender
-from app.services.common import normalize_code
+from app.services.common import normalize_code, today_shanghai
 
 CODE_PATTERN = r"^[A-Z0-9_-]{1,32}$"
 
@@ -352,7 +352,7 @@ class EmployeeCreate(SQLModel):
     @field_validator("hire_date")
     @classmethod
     def _hire_date_not_future(cls, value: date) -> date:
-        if value > date.today():
+        if value > today_shanghai():
             raise ValueError("入职日期不能晚于今天")
         return value
 
@@ -395,7 +395,7 @@ class EmployeeUpdate(SQLModel):
     @field_validator("hire_date", "resign_date")
     @classmethod
     def _date_not_future(cls, value: date | None) -> date | None:
-        if value is not None and value > date.today():
+        if value is not None and value > today_shanghai():
             raise ValueError("日期不能晚于今天")
         return value
 

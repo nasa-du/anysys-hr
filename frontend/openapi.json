@@ -12769,6 +12769,185 @@
         }
       }
     },
+    "/api/v1/payroll/cost-stats/": {
+      "get": {
+        "tags": ["payroll-cost-stats"],
+        "summary": "Read Cost Stats",
+        "description": "Return the frozen cost tree, unassigned row, and company KPIs.",
+        "operationId": "payroll-cost-stats-read_cost_stats",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "title": "Month" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CostStatsPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/cost-stats/employees/": {
+      "get": {
+        "tags": ["payroll-cost-stats"],
+        "summary": "Read Cost Stat Employees",
+        "description": "List employees behind one cost row using the frozen attribution.",
+        "operationId": "payroll-cost-stats-read_cost_stat_employees",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "title": "Month" }
+          },
+          {
+            "name": "cost_org_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "uuid" },
+                { "type": "null" }
+              ],
+              "title": "Cost Org Id"
+            }
+          },
+          {
+            "name": "include_descendants",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Include Descendants"
+            }
+          },
+          {
+            "name": "unassigned",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Unassigned"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostStatEmployeesPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
     "/api/v1/payroll/exports/": {
       "post": {
         "tags": ["payroll-exports"],
@@ -15961,6 +16140,325 @@
         "type": "object",
         "required": ["data", "count"],
         "title": "CostCentersPublic"
+      },
+      "CostStatEmployeeRowPublic": {
+        "properties": {
+          "gross": { "type": "string", "title": "Gross" },
+          "social_this": { "type": "string", "title": "Social This" },
+          "tax": { "type": "string", "title": "Tax" },
+          "net": { "type": "string", "title": "Net" },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Employee Id"
+          },
+          "employee_no": { "type": "string", "title": "Employee No" },
+          "employee_name": { "type": "string", "title": "Employee Name" },
+          "dept_code": { "type": "string", "title": "Dept Code" },
+          "dept_name": { "type": "string", "title": "Dept Name" },
+          "position_name": { "type": "string", "title": "Position Name" },
+          "cost_org_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Cost Org Id"
+          },
+          "cost_org_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Cost Org Name"
+          },
+          "cost_org_path": {
+            "items": {
+              "$ref": "#/components/schemas/PayrollResultPathNodePublic"
+            },
+            "type": "array",
+            "title": "Cost Org Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gross",
+          "social_this",
+          "tax",
+          "net",
+          "employee_id",
+          "employee_no",
+          "employee_name",
+          "dept_code",
+          "dept_name",
+          "position_name",
+          "cost_org_path"
+        ],
+        "title": "CostStatEmployeeRowPublic"
+      },
+      "CostStatEmployeeTotalsPublic": {
+        "properties": {
+          "gross": { "type": "string", "title": "Gross" },
+          "social_this": { "type": "string", "title": "Social This" },
+          "tax": { "type": "string", "title": "Tax" },
+          "net": { "type": "string", "title": "Net" },
+          "headcount": { "type": "integer", "title": "Headcount" }
+        },
+        "type": "object",
+        "required": ["gross", "social_this", "tax", "net", "headcount"],
+        "title": "CostStatEmployeeTotalsPublic"
+      },
+      "CostStatEmployeesPublic": {
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Company Id"
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "examples": ["2026-09"]
+          },
+          "status": { "$ref": "#/components/schemas/PayrollMonthStatus" },
+          "data_source": {
+            "type": "string",
+            "enum": ["snapshot", "current", "none"],
+            "title": "Data Source"
+          },
+          "snapshot_version": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Snapshot Version"
+          },
+          "calc_run_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Calc Run Id"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CostStatEmployeeRowPublic"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": { "type": "integer", "title": "Count" },
+          "totals": {
+            "$ref": "#/components/schemas/CostStatEmployeeTotalsPublic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_id",
+          "month",
+          "status",
+          "data_source",
+          "data",
+          "count",
+          "totals"
+        ],
+        "title": "CostStatEmployeesPublic"
+      },
+      "CostStatsCompanyKpisPublic": {
+        "properties": {
+          "gross": { "type": "string", "title": "Gross" },
+          "social_this": { "type": "string", "title": "Social This" },
+          "tax": { "type": "string", "title": "Tax" },
+          "net": { "type": "string", "title": "Net" },
+          "headcount": { "type": "integer", "title": "Headcount" },
+          "budget": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Budget"
+          },
+          "execution_rate": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Execution Rate"
+          },
+          "alert_count": {
+            "type": "integer",
+            "title": "Alert Count",
+            "default": 0
+          },
+          "over_count": {
+            "type": "integer",
+            "title": "Over Count",
+            "default": 0
+          },
+          "warn_count": {
+            "type": "integer",
+            "title": "Warn Count",
+            "default": 0
+          },
+          "uncovered_root_count": {
+            "type": "integer",
+            "title": "Uncovered Root Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": ["gross", "social_this", "tax", "net", "headcount"],
+        "title": "CostStatsCompanyKpisPublic"
+      },
+      "CostStatsPublic": {
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Company Id"
+          },
+          "company_name": { "type": "string", "title": "Company Name" },
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "examples": ["2026-09"]
+          },
+          "status": { "$ref": "#/components/schemas/PayrollMonthStatus" },
+          "data_source": {
+            "type": "string",
+            "enum": ["snapshot", "current", "none"],
+            "title": "Data Source"
+          },
+          "snapshot_version": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Snapshot Version"
+          },
+          "paid_at": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ],
+            "title": "Paid At"
+          },
+          "calc_run_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Calc Run Id"
+          },
+          "needs_recalc": {
+            "type": "boolean",
+            "title": "Needs Recalc",
+            "default": false
+          },
+          "latest_run_failed": {
+            "type": "boolean",
+            "title": "Latest Run Failed",
+            "default": false
+          },
+          "config_stale": {
+            "type": "boolean",
+            "title": "Config Stale",
+            "default": false
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "data": {
+            "items": { "$ref": "#/components/schemas/CostStatsRowPublic" },
+            "type": "array",
+            "title": "Data"
+          },
+          "unassigned": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/CostStatsUnassignedPublic" },
+              { "type": "null" }
+            ]
+          },
+          "company_kpis": {
+            "$ref": "#/components/schemas/CostStatsCompanyKpisPublic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_id",
+          "company_name",
+          "month",
+          "status",
+          "data_source",
+          "generated_at",
+          "data",
+          "company_kpis"
+        ],
+        "title": "CostStatsPublic"
+      },
+      "CostStatsRowPublic": {
+        "properties": {
+          "gross": { "type": "string", "title": "Gross" },
+          "social_this": { "type": "string", "title": "Social This" },
+          "tax": { "type": "string", "title": "Tax" },
+          "net": { "type": "string", "title": "Net" },
+          "cost_org_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cost Org Id"
+          },
+          "cost_org_code": { "type": "string", "title": "Cost Org Code" },
+          "cost_org_name": { "type": "string", "title": "Cost Org Name" },
+          "parent_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Parent Id"
+          },
+          "level": { "type": "integer", "title": "Level" },
+          "headcount": { "type": "integer", "title": "Headcount" },
+          "budget": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Budget"
+          },
+          "warn_pct": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Warn Pct"
+          },
+          "execution_rate": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Execution Rate"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["none", "normal", "warn", "over"],
+            "title": "Status"
+          },
+          "is_active": { "type": "boolean", "title": "Is Active" },
+          "is_deleted": { "type": "boolean", "title": "Is Deleted" },
+          "budget_uncovered": {
+            "type": "boolean",
+            "title": "Budget Uncovered",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "gross",
+          "social_this",
+          "tax",
+          "net",
+          "cost_org_id",
+          "cost_org_code",
+          "cost_org_name",
+          "level",
+          "headcount",
+          "status",
+          "is_active",
+          "is_deleted"
+        ],
+        "title": "CostStatsRowPublic"
+      },
+      "CostStatsUnassignedPublic": {
+        "properties": {
+          "gross": { "type": "string", "title": "Gross" },
+          "social_this": { "type": "string", "title": "Social This" },
+          "tax": { "type": "string", "title": "Tax" },
+          "net": { "type": "string", "title": "Net" },
+          "headcount": { "type": "integer", "title": "Headcount" }
+        },
+        "type": "object",
+        "required": ["gross", "social_this", "tax", "net", "headcount"],
+        "title": "CostStatsUnassignedPublic"
       },
       "DayStatus": {
         "type": "string",

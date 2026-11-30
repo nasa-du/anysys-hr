@@ -25,6 +25,7 @@ from app.api.routes.attendance import (
 )
 from app.api.routes.payroll import calc_schemes as payroll_calc_schemes
 from app.api.routes.payroll import compositions as payroll_compositions
+from app.api.routes.payroll import cost_stats as payroll_cost_stats
 from app.api.routes.payroll import exports as payroll_exports
 from app.api.routes.payroll import field_defs as payroll_field_defs
 from app.api.routes.payroll import formulas as payroll_formulas
@@ -73,6 +74,7 @@ api_router.include_router(payroll_months.router)
 api_router.include_router(payroll_results.router)
 api_router.include_router(payroll_payslips.router)
 api_router.include_router(payroll_reports.router)
+api_router.include_router(payroll_cost_stats.router)
 api_router.include_router(payroll_exports.router)
 api_router.include_router(utils.router)
 

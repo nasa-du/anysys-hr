@@ -1,6 +1,5 @@
 import { Download, RefreshCw } from "lucide-react"
 
-import type { DepartmentSummaryPublic } from "@/client"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -15,6 +14,7 @@ import { useCompany } from "@/contexts/CompanyContext"
 import { usePayrollMonth } from "@/contexts/PayrollMonthContext"
 import { formatDateTimeShanghai } from "@/lib/datetime"
 import { PAYROLL_MONTH_STATUS_LABELS } from "@/lib/payroll-enums"
+import { payrollDataSourceLabel } from "../shared/data-source"
 import { formatMoney } from "../shared/number-format"
 import { PayrollStaleBadgeView } from "../shared/StaleBadge"
 import { EmptyState, ErrorState, LoadingState } from "../shared/StateViews"
@@ -23,16 +23,6 @@ import {
   useDepartmentSummary,
   useExportDepartmentSummary,
 } from "./exports-queries"
-
-function dataSourceLabel(summary: DepartmentSummaryPublic): string {
-  if (summary.data_source === "snapshot") {
-    return `已发快照 v${summary.snapshot_version ?? "?"}`
-  }
-  if (summary.data_source === "current") {
-    return "当前成功核算批次"
-  }
-  return "无成功核算结果"
-}
 
 /**
  * 部门汇总: the frozen department-path tree with inclusive roll-up and the
@@ -68,7 +58,10 @@ export function DepartmentSummaryPanel({ companyId }: { companyId: string }) {
             <PayrollStaleBadgeView badge="needs_recalc" />
           )}
           <Badge variant="outline" data-testid="department-summary-source">
-            {dataSourceLabel(summary)}
+            {payrollDataSourceLabel(
+              summary.data_source,
+              summary.snapshot_version,
+            )}
           </Badge>
           <span className="text-muted-foreground">
             生成时间 {formatDateTimeShanghai(summary.generated_at)}

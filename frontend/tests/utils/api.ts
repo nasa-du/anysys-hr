@@ -35,6 +35,7 @@ import {
   PayrollInputsService,
   PayrollMonthsService,
   PayrollPositionConfigsService,
+  PayrollResultsService,
   PayrollWorkdayParamsService,
   type PlanDayInput,
   type PositionConfigPublic,
@@ -319,10 +320,66 @@ export async function createCostCenter(input: {
   cost_org_code: string
   cost_org_name: string
   parent_id?: string | null
+  budget?: number | string
+  warn_pct?: number
+  order_no?: number
+  is_active?: boolean
 }): Promise<ApiCostCenter> {
   await ensureAuthenticated()
   const response = await CostCentersService.createCostCenter({ body: input })
   return response.data
+}
+
+export async function updateCostCenter(
+  costCenterId: string,
+  input: {
+    cost_org_name?: string
+    parent_id?: string | null
+    budget?: number | string
+    warn_pct?: number
+    order_no?: number
+    is_active?: boolean
+    note?: string | null
+  },
+): Promise<ApiCostCenter> {
+  await ensureAuthenticated()
+  const response = await CostCentersService.updateCostCenter({
+    path: { cost_center_id: costCenterId },
+    body: input,
+  })
+  return response.data
+}
+
+/** Sum the gross payroll results attributed to one cost center subtree. */
+export async function payrollGrossForCostCenter(
+  companyId: string,
+  month: string,
+  costOrgId: string,
+): Promise<string> {
+  await ensureAuthenticated()
+  const response = await PayrollResultsService.readPayrollResults({
+    query: {
+      company_id: companyId,
+      month,
+      cost_org_id: costOrgId,
+      include_descendants: true,
+      skip: 0,
+      limit: 1,
+    },
+  })
+  return Number(response.data.totals.values.gross ?? 0).toFixed(2)
+}
+
+/** Sum gross payroll results for the whole company-month. */
+export async function payrollGrossTotal(
+  companyId: string,
+  month: string,
+): Promise<string> {
+  await ensureAuthenticated()
+  const response = await PayrollResultsService.readPayrollResults({
+    query: { company_id: companyId, month, skip: 0, limit: 1 },
+  })
+  return Number(response.data.totals.values.gross ?? 0).toFixed(2)
 }
 
 export async function createShift(input: {

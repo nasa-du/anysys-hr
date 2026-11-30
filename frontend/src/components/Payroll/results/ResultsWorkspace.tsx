@@ -13,6 +13,7 @@ import {
   type PayrollMonthStatus,
 } from "@/lib/payroll-enums"
 import { ManualInputDrawer } from "../imports/ManualInputDrawer"
+import { payrollDataSourceLabel } from "../shared/data-source"
 import { EmptyState, ErrorState, LoadingState } from "../shared/StateViews"
 import { ColumnSettingsDialog } from "./ColumnSettingsDialog"
 import {
@@ -148,12 +149,10 @@ export function ResultsWorkspace({
     )
   }
 
-  const dataSourceLabel =
-    data.data_source === "snapshot"
-      ? `已发快照 v${data.snapshot_version ?? "?"}`
-      : data.data_source === "current"
-        ? "当前成功核算批次"
-        : "无成功核算结果"
+  const dataSource = payrollDataSourceLabel(
+    data.data_source,
+    data.snapshot_version,
+  )
 
   if (data.data_source === "none") {
     return (
@@ -166,7 +165,7 @@ export function ResultsWorkspace({
             <Badge variant="secondary">
               {PAYROLL_MONTH_STATUS_LABELS[data.month.status]}
             </Badge>
-            <Badge variant="outline">{dataSourceLabel}</Badge>
+            <Badge variant="outline">{dataSource}</Badge>
           </div>
           <div className="mt-3 space-y-1 text-sm" data-testid="results-reasons">
             {data.reasons.length > 0 ? (
@@ -226,7 +225,7 @@ export function ResultsWorkspace({
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">{month}</span>
             <Badge variant="outline" data-testid="results-data-source">
-              {dataSourceLabel}
+              {dataSource}
             </Badge>
             <Badge variant="secondary" data-testid="results-visible-columns">
               {visibleFieldKeys.length} 列可见

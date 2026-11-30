@@ -2305,6 +2305,333 @@ export type CostCentersPublic = {
 };
 
 /**
+ * CostStatEmployeeRowPublic
+ */
+export type CostStatEmployeeRowPublic = {
+    /**
+     * Gross
+     */
+    gross: string;
+    /**
+     * Social This
+     */
+    social_this: string;
+    /**
+     * Tax
+     */
+    tax: string;
+    /**
+     * Net
+     */
+    net: string;
+    /**
+     * Employee Id
+     */
+    employee_id: string;
+    /**
+     * Employee No
+     */
+    employee_no: string;
+    /**
+     * Employee Name
+     */
+    employee_name: string;
+    /**
+     * Dept Code
+     */
+    dept_code: string;
+    /**
+     * Dept Name
+     */
+    dept_name: string;
+    /**
+     * Position Name
+     */
+    position_name: string;
+    /**
+     * Cost Org Id
+     */
+    cost_org_id?: string | null;
+    /**
+     * Cost Org Name
+     */
+    cost_org_name?: string | null;
+    /**
+     * Cost Org Path
+     */
+    cost_org_path: Array<PayrollResultPathNodePublic>;
+};
+
+/**
+ * CostStatEmployeeTotalsPublic
+ */
+export type CostStatEmployeeTotalsPublic = {
+    /**
+     * Gross
+     */
+    gross: string;
+    /**
+     * Social This
+     */
+    social_this: string;
+    /**
+     * Tax
+     */
+    tax: string;
+    /**
+     * Net
+     */
+    net: string;
+    /**
+     * Headcount
+     */
+    headcount: number;
+};
+
+/**
+ * CostStatEmployeesPublic
+ */
+export type CostStatEmployeesPublic = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Month
+     */
+    month: string;
+    status: PayrollMonthStatus;
+    /**
+     * Data Source
+     */
+    data_source: 'snapshot' | 'current' | 'none';
+    /**
+     * Snapshot Version
+     */
+    snapshot_version?: number | null;
+    /**
+     * Calc Run Id
+     */
+    calc_run_id?: string | null;
+    /**
+     * Data
+     */
+    data: Array<CostStatEmployeeRowPublic>;
+    /**
+     * Count
+     */
+    count: number;
+    totals: CostStatEmployeeTotalsPublic;
+};
+
+/**
+ * CostStatsCompanyKpisPublic
+ */
+export type CostStatsCompanyKpisPublic = {
+    /**
+     * Gross
+     */
+    gross: string;
+    /**
+     * Social This
+     */
+    social_this: string;
+    /**
+     * Tax
+     */
+    tax: string;
+    /**
+     * Net
+     */
+    net: string;
+    /**
+     * Headcount
+     */
+    headcount: number;
+    /**
+     * Budget
+     */
+    budget?: string | null;
+    /**
+     * Execution Rate
+     */
+    execution_rate?: string | null;
+    /**
+     * Alert Count
+     */
+    alert_count?: number;
+    /**
+     * Over Count
+     */
+    over_count?: number;
+    /**
+     * Warn Count
+     */
+    warn_count?: number;
+    /**
+     * Uncovered Root Count
+     */
+    uncovered_root_count?: number;
+};
+
+/**
+ * CostStatsPublic
+ */
+export type CostStatsPublic = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Company Name
+     */
+    company_name: string;
+    /**
+     * Month
+     */
+    month: string;
+    status: PayrollMonthStatus;
+    /**
+     * Data Source
+     */
+    data_source: 'snapshot' | 'current' | 'none';
+    /**
+     * Snapshot Version
+     */
+    snapshot_version?: number | null;
+    /**
+     * Paid At
+     */
+    paid_at?: string | null;
+    /**
+     * Calc Run Id
+     */
+    calc_run_id?: string | null;
+    /**
+     * Needs Recalc
+     */
+    needs_recalc?: boolean;
+    /**
+     * Latest Run Failed
+     */
+    latest_run_failed?: boolean;
+    /**
+     * Config Stale
+     */
+    config_stale?: boolean;
+    /**
+     * Generated At
+     */
+    generated_at: string;
+    /**
+     * Data
+     */
+    data: Array<CostStatsRowPublic>;
+    unassigned?: CostStatsUnassignedPublic | null;
+    company_kpis: CostStatsCompanyKpisPublic;
+};
+
+/**
+ * CostStatsRowPublic
+ */
+export type CostStatsRowPublic = {
+    /**
+     * Gross
+     */
+    gross: string;
+    /**
+     * Social This
+     */
+    social_this: string;
+    /**
+     * Tax
+     */
+    tax: string;
+    /**
+     * Net
+     */
+    net: string;
+    /**
+     * Cost Org Id
+     */
+    cost_org_id: string;
+    /**
+     * Cost Org Code
+     */
+    cost_org_code: string;
+    /**
+     * Cost Org Name
+     */
+    cost_org_name: string;
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+    /**
+     * Level
+     */
+    level: number;
+    /**
+     * Headcount
+     */
+    headcount: number;
+    /**
+     * Budget
+     */
+    budget?: string | null;
+    /**
+     * Warn Pct
+     */
+    warn_pct?: number | null;
+    /**
+     * Execution Rate
+     */
+    execution_rate?: string | null;
+    /**
+     * Status
+     */
+    status: 'none' | 'normal' | 'warn' | 'over';
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Is Deleted
+     */
+    is_deleted: boolean;
+    /**
+     * Budget Uncovered
+     */
+    budget_uncovered?: boolean;
+};
+
+/**
+ * CostStatsUnassignedPublic
+ */
+export type CostStatsUnassignedPublic = {
+    /**
+     * Gross
+     */
+    gross: string;
+    /**
+     * Social This
+     */
+    social_this: string;
+    /**
+     * Tax
+     */
+    tax: string;
+    /**
+     * Net
+     */
+    net: string;
+    /**
+     * Headcount
+     */
+    headcount: number;
+};
+
+/**
  * DayStatus
  */
 export type DayStatus = 'normal' | 'late' | 'early' | 'missing_punch' | 'absent' | 'overtime' | 'trip_out' | 'trip_business' | 'personal_leave' | 'paid_leave' | 'comp_leave' | 'rest' | 'unscheduled_attendance';
@@ -17116,6 +17443,110 @@ export type payrollReportsExportDepartmentSummaryXlsxResponses = {
 };
 
 export type payrollReportsExportDepartmentSummaryXlsxResponse = payrollReportsExportDepartmentSummaryXlsxResponses[keyof payrollReportsExportDepartmentSummaryXlsxResponses];
+
+export type payrollCostStatsReadCostStatsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Month
+         */
+        month: string;
+    };
+    url: '/api/v1/payroll/cost-stats/';
+};
+
+export type payrollCostStatsReadCostStatsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCostStatsReadCostStatsError = payrollCostStatsReadCostStatsErrors[keyof payrollCostStatsReadCostStatsErrors];
+
+export type payrollCostStatsReadCostStatsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostStatsPublic;
+};
+
+export type payrollCostStatsReadCostStatsResponse = payrollCostStatsReadCostStatsResponses[keyof payrollCostStatsReadCostStatsResponses];
+
+export type payrollCostStatsReadCostStatEmployeesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Month
+         */
+        month: string;
+        /**
+         * Cost Org Id
+         */
+        cost_org_id?: string | null;
+        /**
+         * Include Descendants
+         */
+        include_descendants?: boolean;
+        /**
+         * Unassigned
+         */
+        unassigned?: boolean;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/cost-stats/employees/';
+};
+
+export type payrollCostStatsReadCostStatEmployeesErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollCostStatsReadCostStatEmployeesError = payrollCostStatsReadCostStatEmployeesErrors[keyof payrollCostStatsReadCostStatEmployeesErrors];
+
+export type payrollCostStatsReadCostStatEmployeesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostStatEmployeesPublic;
+};
+
+export type payrollCostStatsReadCostStatEmployeesResponse = payrollCostStatsReadCostStatEmployeesResponses[keyof payrollCostStatsReadCostStatEmployeesResponses];
 
 export type payrollExportsReadPayrollExportsData = {
     body?: never;

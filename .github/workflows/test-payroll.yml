@@ -122,6 +122,13 @@ jobs:
         uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
           version: "latest-known"
+      # The production image ships libharfbuzz-subset0. Without it WeasyPrint
+      # falls back to slow fontTools subsetting and the payslip PDF budget is
+      # measured against the wrong rendering stack.
+      - name: Install HarfBuzz subsetting for the payslip PDF gate
+        run: >-
+          sudo apt-get update &&
+          sudo apt-get install -y --no-install-recommends libharfbuzz-subset0
       - run: docker compose up -d --wait db mailpit
       - name: Create test database
         run: uv run bash scripts/create-test-db.sh

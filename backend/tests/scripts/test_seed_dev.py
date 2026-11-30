@@ -24,6 +24,10 @@ from app.enums import (
     ImportBatchStatus,
     ImportDataType,
     ImportSource,
+    PayrollCalcRunStatus,
+    PayrollImportBatchStatus,
+    PayrollInputSource,
+    PayrollMonthStatus,
     RosterSource,
     RosterState,
     ScheduleScopeType,
@@ -37,7 +41,11 @@ from app.models import (
     AttendanceResultAdjustment,
     AttendanceRule,
     CalcRun,
+    CalcScheme,
+    CalcSchemeFormula,
     Company,
+    CompensationComposition,
+    CompensationCompositionVersion,
     CostCenter,
     Department,
     Employee,
@@ -47,17 +55,28 @@ from app.models import (
     OaLeave,
     OaOvertime,
     OaTrip,
+    PayrollCalcRun,
+    PayrollImportBatch,
+    PayrollInputValue,
+    PayrollMonth,
+    PayrollMonthInput,
+    PayrollMonthSnapshot,
+    PayrollResult,
     PlanDay,
     PlanRuleOverride,
     Position,
+    PositionPayrollConfig,
     PunchRecord,
     RosterEntry,
     RosterEntryShift,
+    SalaryFieldDef,
     SchedulePlan,
     Shift,
     User,
+    WorkdayParam,
 )
-from tests.utils.payroll_tables import PAYROLL_STARTING_COUNTS, PAYROLL_TABLES
+from app.services.payroll import cost_stats
+from tests.utils.payroll_tables import PAYROLL_STARTING_COUNTS
 
 ATTENDANCE_MONTHS = [date(2026, 8, 1), date(2026, 9, 1), date(2026, 10, 1)]
 
@@ -794,16 +813,468 @@ def test_seed_c4_employees_match_the_payroll_demo_skeleton() -> None:
     }
 
 
-def test_seed_adds_no_payroll_data_for_any_company() -> None:
+def test_seed_completes_c4_payroll_configuration() -> None:
+    _seed()
+    _seed()
+
+    with Session(engine) as session:
+        c4 = _company_by_code("C4")
+        versions = {
+            (composition.comp_code, version.version_no): version
+            for composition, version in session.exec(
+                select(CompensationComposition, CompensationCompositionVersion).join(
+                    CompensationCompositionVersion,
+                    CompensationCompositionVersion.comp_id
+                    == CompensationComposition.id,
+                )
+            ).all()
+        }
+        assert set(versions) == {
+            ("STD", 1),
+            ("STD", 2),
+            ("STD", 3),
+            ("OP", 1),
+            ("OP", 2),
+            ("ADMIN", 1),
+        }
+        assert {key: version.total_package for key, version in versions.items()} == {
+            ("STD", 1): Decimal("12300.00"),
+            ("STD", 2): Decimal("13300.00"),
+            ("STD", 3): Decimal("14000.00"),
+            ("OP", 1): Decimal("6500.00"),
+            ("OP", 2): Decimal("7100.00"),
+            ("ADMIN", 1): Decimal("8500.00"),
+        }
+
+        schemes = {
+            scheme.calc_code: scheme
+            for scheme in session.exec(
+                select(CalcScheme).where(CalcScheme.company_id == c4.id)
+            ).all()
+        }
+        assert set(schemes) == {"STD", "OP", "ADMIN"}
+        op_formulas = {
+            field.field_key: formula.formula_expr
+            for formula, field in session.exec(
+                select(CalcSchemeFormula, SalaryFieldDef)
+                .join(
+                    SalaryFieldDef,
+                    CalcSchemeFormula.field_def_id == SalaryFieldDef.id,
+                )
+                .where(CalcSchemeFormula.calc_scheme_id == schemes["OP"].id)
+            ).all()
+        }
+        assert set(op_formulas) == {"performance", "ot_subsidy"}
+        assert "production_bonus * 0.2" in op_formulas["performance"]
+        assert "{avg_pay_days}" in op_formulas["ot_subsidy"]
+        assert (
+            session.exec(
+                select(CalcSchemeFormula).where(
+                    CalcSchemeFormula.calc_scheme_id.in_(
+                        [schemes["STD"].id, schemes["ADMIN"].id]
+                    )
+                )
+            ).all()
+            == []
+        )
+
+        workdays = {
+            row.workday_code: row
+            for row in session.exec(
+                select(WorkdayParam).where(WorkdayParam.company_id == c4.id)
+            ).all()
+        }
+        assert set(workdays) == {"STD", "PROD", "ADM"}
+        assert {
+            code: (row.avg_pay_days, row.work_hours) for code, row in workdays.items()
+        } == {
+            "STD": (Decimal("21.75"), Decimal("8.00")),
+            "PROD": (Decimal("26.00"), Decimal("8.00")),
+            "ADM": (Decimal("21.75"), Decimal("7.50")),
+        }
+        assert all(row.min_wage == Decimal("2040.00") for row in workdays.values())
+
+        positions = {
+            position.position_code: position
+            for position in session.exec(
+                select(Position).where(Position.company_id == c4.id)
+            ).all()
+        }
+        assemblies = session.exec(
+            select(PositionPayrollConfig)
+            .join(Position, PositionPayrollConfig.position_id == Position.id)
+            .where(Position.company_id == c4.id)
+        ).all()
+        assembled = {
+            next(
+                code
+                for code, position in positions.items()
+                if position.id == assembly.position_id
+            ): (
+                session.get(CompensationComposition, assembly.comp_id).comp_code,
+                session.get(CalcScheme, assembly.calc_scheme_id).calc_code,
+                session.get(WorkdayParam, assembly.workday_param_id).workday_code,
+            )
+            for assembly in assemblies
+        }
+        assert assembled == {
+            "POS-LEAD": ("OP", "OP", "PROD"),
+            "POS-OP": ("OP", "OP", "PROD"),
+            "POS-ACC": ("ADMIN", "ADMIN", "ADM"),
+            "POS-TECH": ("STD", "STD", "STD"),
+            "POS-ADMIN": ("ADMIN", "ADMIN", "ADM"),
+        }
+        assert "POS-DRIVER" not in assembled
+
+
+def test_seed_c4_attendance_and_payroll_states_match_the_demo() -> None:
+    _seed()
+
+    with Session(engine) as session:
+        c4 = _company_by_code("C4")
+
+        attendance_months = session.exec(
+            select(AttendanceMonth)
+            .where(AttendanceMonth.company_id == c4.id)
+            .order_by(AttendanceMonth.month)
+        ).all()
+        assert [row.month for row in attendance_months] == [
+            date(2026, 9, 1),
+            date(2026, 10, 1),
+            date(2026, 11, 1),
+        ]
+        for attendance_month in attendance_months:
+            assert attendance_month.status is AttendanceMonthStatus.LOCKED
+            assert attendance_month.is_stale is False
+            runs = session.exec(
+                select(CalcRun).where(
+                    CalcRun.attendance_month_id == attendance_month.id
+                )
+            ).all()
+            assert [run.status for run in runs] == [CalcRunStatus.SUCCESS]
+            snapshots = session.exec(
+                select(AttendanceMonthSnapshot).where(
+                    AttendanceMonthSnapshot.attendance_month_id == attendance_month.id
+                )
+            ).all()
+            assert len(snapshots) == 1
+
+        payroll_months = session.exec(
+            select(PayrollMonth)
+            .where(PayrollMonth.company_id == c4.id)
+            .order_by(PayrollMonth.month)
+        ).all()
+        assert [(month.month, month.status) for month in payroll_months] == [
+            (date(2026, 10, 1), PayrollMonthStatus.PAID),
+            (date(2026, 11, 1), PayrollMonthStatus.CALCULATED),
+        ]
+        assert (
+            session.exec(
+                select(PayrollMonth).where(PayrollMonth.month == date(2026, 12, 1))
+            ).all()
+            == []
+        )
+
+        paid_month, current_month = payroll_months
+        paid_runs = session.exec(
+            select(PayrollCalcRun)
+            .where(PayrollCalcRun.payroll_month_id == paid_month.id)
+            .order_by(PayrollCalcRun.started_at)
+        ).all()
+        assert [run.status for run in paid_runs] == [PayrollCalcRunStatus.SUCCEEDED]
+        paid_snapshots = session.exec(
+            select(PayrollMonthSnapshot).where(
+                PayrollMonthSnapshot.payroll_month_id == paid_month.id
+            )
+        ).all()
+        assert [snapshot.version for snapshot in paid_snapshots] == [1]
+
+        current_runs = session.exec(
+            select(PayrollCalcRun)
+            .where(PayrollCalcRun.payroll_month_id == current_month.id)
+            .order_by(PayrollCalcRun.started_at, PayrollCalcRun.id)
+        ).all()
+        assert [run.status for run in current_runs] == [
+            PayrollCalcRunStatus.FAILED,
+            PayrollCalcRunStatus.SUCCEEDED,
+        ]
+        assert current_runs[0].error_code == "attendance_month_not_locked"
+        assert (
+            session.exec(
+                select(PayrollMonthSnapshot).where(
+                    PayrollMonthSnapshot.payroll_month_id == current_month.id
+                )
+            ).all()
+            == []
+        )
+        assert paid_month.input_version == 1
+        assert current_month.input_version == 3
+
+        batches = session.exec(
+            select(PayrollImportBatch)
+            .where(PayrollImportBatch.company_id == c4.id)
+            .order_by(PayrollImportBatch.month, PayrollImportBatch.created_at)
+        ).all()
+        assert [(batch.month, batch.status, batch.file_name) for batch in batches] == [
+            (
+                date(2026, 10, 1),
+                PayrollImportBatchStatus.COMMITTED,
+                "payroll-2026-10.csv",
+            ),
+            (
+                date(2026, 11, 1),
+                PayrollImportBatchStatus.SUPERSEDED,
+                "payroll-2026-11-v1.csv",
+            ),
+            (
+                date(2026, 11, 1),
+                PayrollImportBatchStatus.COMMITTED,
+                "payroll-2026-11-v2.csv",
+            ),
+        ]
+
+        employees = {
+            employee.employee_no: employee
+            for employee in session.exec(select(Employee)).all()
+            if employee.employee_no.startswith("E4")
+        }
+        e4013 = employees["E4013"]
+        e4004 = employees["E4004"]
+        for month in payroll_months:
+            month_input = session.exec(
+                select(PayrollMonthInput).where(
+                    PayrollMonthInput.payroll_month_id == month.id,
+                    PayrollMonthInput.employee_id == e4013.id,
+                )
+            ).first()
+            if month_input is not None:
+                values = session.exec(
+                    select(PayrollInputValue).where(
+                        PayrollInputValue.input_id == month_input.id
+                    )
+                ).all()
+                assert all(value.value == 0 for value in values)
+
+        phone = session.exec(
+            select(PayrollInputValue, SalaryFieldDef)
+            .join(
+                SalaryFieldDef,
+                PayrollInputValue.field_def_id == SalaryFieldDef.id,
+            )
+            .join(
+                PayrollMonthInput,
+                PayrollInputValue.input_id == PayrollMonthInput.id,
+            )
+            .where(
+                PayrollMonthInput.payroll_month_id == current_month.id,
+                PayrollMonthInput.employee_id == e4004.id,
+                SalaryFieldDef.field_key == "phone_allowance",
+            )
+        ).one()
+        assert phone[0].value == Decimal("300.00")
+        assert phone[0].source is PayrollInputSource.MANUAL
+
+        for month, expected_count in (
+            (paid_month, 13),
+            (current_month, 13),
+        ):
+            results = session.exec(
+                select(PayrollResult, Employee)
+                .join(Employee, PayrollResult.employee_id == Employee.id)
+                .where(PayrollResult.payroll_month_id == month.id)
+            ).all()
+            assert len(results) == expected_count
+            numbers = {employee.employee_no for _result, employee in results}
+            assert "E4012" not in numbers
+            assert "E4014" not in numbers
+            assert "E4010" in numbers
+            assert (
+                session.exec(
+                    select(PayrollResult).where(
+                        PayrollResult.payroll_month_id == month.id,
+                        PayrollResult.cost_org_code.is_(None),
+                    )
+                )
+                .one()
+                .employee_id
+                == employees["E4010"].id
+            )
+
+        stats = cost_stats.build_cost_stats(
+            session, company_id=c4.id, month=paid_month.month
+        )
+        assert stats.data_source == "snapshot"
+        assert stats.snapshot_version == 1
+        statuses = {row.cost_org_code: row.status for row in stats.data}
+        assert statuses["CC-PROD"] == "normal"
+        assert statuses["CC-SMELT"] == "warn"
+        assert statuses["CC-MINE"] == "over"
+        assert statuses["CC-TECH"] == "over"
+        assert statuses["CC-ADMIN"] == "over"
+        assert statuses["CC-EMPTY"] == "none"
+        assert stats.unassigned is not None
+        assert stats.unassigned.headcount == 1
+
+
+def test_seed_keeps_payroll_data_out_of_other_companies() -> None:
     _seed()
 
     with Session(engine) as session:
         counts = {
             table: session.execute(text(f'SELECT count(*) FROM "{table}"')).scalar_one()
-            for table in PAYROLL_TABLES
+            for table in ("salary_field_def", "payroll_global_param")
         }
+        assert counts == {
+            table: PAYROLL_STARTING_COUNTS[table]
+            for table in ("salary_field_def", "payroll_global_param")
+        }
+        for company_code in ("C1", "C2", "C3"):
+            company = _company_by_code(company_code)
+            assert (
+                session.exec(
+                    select(PayrollMonth).where(PayrollMonth.company_id == company.id)
+                ).all()
+                == []
+            )
+            assert (
+                session.exec(
+                    select(CompensationComposition).where(
+                        CompensationComposition.company_id == company.id
+                    )
+                ).all()
+                == []
+            )
+            assert (
+                session.exec(
+                    select(CalcScheme).where(CalcScheme.company_id == company.id)
+                ).all()
+                == []
+            )
+            assert (
+                session.exec(
+                    select(WorkdayParam).where(WorkdayParam.company_id == company.id)
+                ).all()
+                == []
+            )
+            assert (
+                session.exec(
+                    select(PayrollResult).where(PayrollResult.company_id == company.id)
+                ).all()
+                == []
+            )
+            assert (
+                session.exec(
+                    select(PayrollImportBatch).where(
+                        PayrollImportBatch.company_id == company.id
+                    )
+                ).all()
+                == []
+            )
+            assert (
+                session.exec(
+                    select(PositionPayrollConfig)
+                    .join(
+                        Position,
+                        PositionPayrollConfig.position_id == Position.id,
+                    )
+                    .where(Position.company_id == company.id)
+                ).all()
+                == []
+            )
+            assert (
+                session.exec(
+                    select(PayrollMonthSnapshot)
+                    .join(
+                        PayrollMonth,
+                        PayrollMonthSnapshot.payroll_month_id == PayrollMonth.id,
+                    )
+                    .where(PayrollMonth.company_id == company.id)
+                ).all()
+                == []
+            )
+            assert (
+                session.exec(
+                    select(PayrollCalcRun)
+                    .join(
+                        PayrollMonth,
+                        PayrollCalcRun.payroll_month_id == PayrollMonth.id,
+                    )
+                    .where(PayrollMonth.company_id == company.id)
+                ).all()
+                == []
+            )
+            assert (
+                session.exec(
+                    select(PayrollMonthInput)
+                    .join(
+                        PayrollMonth,
+                        PayrollMonthInput.payroll_month_id == PayrollMonth.id,
+                    )
+                    .where(PayrollMonth.company_id == company.id)
+                ).all()
+                == []
+            )
 
-    assert counts == PAYROLL_STARTING_COUNTS
+
+def _c4_payroll_fingerprint() -> tuple:
+    with Session(engine) as session:
+        c4 = _company_by_code("C4")
+        return (
+            tuple(
+                (month.month, month.status, month.input_version)
+                for month in session.exec(
+                    select(PayrollMonth)
+                    .where(PayrollMonth.company_id == c4.id)
+                    .order_by(PayrollMonth.month)
+                ).all()
+            ),
+            tuple(
+                sorted(
+                    (run.status, run.error_code, run.input_version)
+                    for run in session.exec(select(PayrollCalcRun)).all()
+                )
+            ),
+            tuple(
+                sorted(
+                    (batch.month, batch.status, batch.file_name)
+                    for batch in session.exec(
+                        select(PayrollImportBatch).where(
+                            PayrollImportBatch.company_id == c4.id
+                        )
+                    ).all()
+                )
+            ),
+            len(session.exec(select(PayrollResult)).all()),
+            len(session.exec(select(PayrollMonthSnapshot)).all()),
+            len(
+                session.exec(
+                    select(CompensationCompositionVersion)
+                    .join(
+                        CompensationComposition,
+                        CompensationCompositionVersion.comp_id
+                        == CompensationComposition.id,
+                    )
+                    .where(CompensationComposition.company_id == c4.id)
+                ).all()
+            ),
+            len(
+                session.exec(
+                    select(PositionPayrollConfig)
+                    .join(
+                        Position,
+                        PositionPayrollConfig.position_id == Position.id,
+                    )
+                    .where(Position.company_id == c4.id)
+                ).all()
+            ),
+        )
+
+
+def test_seed_keeps_c4_payroll_stable_on_reseed() -> None:
+    _seed()
+    first = _c4_payroll_fingerprint()
+    _seed()
+    assert _c4_payroll_fingerprint() == first
 
 
 def test_seed_does_not_overwrite_existing_employee_edits() -> None:
@@ -1325,10 +1796,11 @@ def test_seed_runs_twice_with_stable_import_counts() -> None:
     batch_count, punch, trips, overtime, leaves, other_batches, templates = first
     assert batch_count == 12
     assert punch > 0
-    assert trips == 30
-    assert overtime == 45
-    assert leaves == 36
-    assert other_batches == 0
+    # C3 (30/45/36) plus the C4 payroll demo months (30/45/36).
+    assert trips == 60
+    assert overtime == 90
+    assert leaves == 72
+    assert other_batches == 12
     assert templates == 4
 
 
@@ -1450,10 +1922,10 @@ def test_seed_never_writes_attendance_rows_for_other_companies() -> None:
         other_company_ids = [
             company.id
             for company in session.exec(
-                select(Company).where(Company.company_code.in_(["C1", "C2", "C4"]))
+                select(Company).where(Company.company_code.in_(["C1", "C2"]))
             ).all()
         ]
-        assert len(other_company_ids) == 3
+        assert len(other_company_ids) == 2
         for model in TOP_LEVEL_COMPANY_MODELS:
             rows = session.exec(
                 select(model).where(model.company_id.in_(other_company_ids))

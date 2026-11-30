@@ -72,6 +72,10 @@ seeds the full scale:
   with `K9 测试部` nested, plus `K3`–`K8`), 10 positions, and 5 cost centers.
 - `C3` 明德考勤演示 — 520 employees across 13 departments and 12 positions; the
   attendance demo company described below.
+- `C4` 明德薪资演示 — the payroll demo company: 15 employees, 7 departments, 6
+  positions (司机 unconfigured), 6 cost centers with budgets, three
+  compositions (`STD` v1–v3, `OP` v1–v2, `ADMIN` v1), three calculation
+  schemes, three workday parameter sets, and five position assemblies.
 
 Generated employees cover every status (active/probation/resigned) and contract
 type, have manager chains per department, and include a few records without a
@@ -97,9 +101,22 @@ path, so all three months end in the `calculated` state with day results, month
 summaries, and a successful `calc_run`. Confirming, locking, and snapshots are
 left to the demo. `C1`–`C2` never receive attendance rows.
 
+`C4` is completed through the real payroll services. Its attendance for
+2026-09/10/11 is scheduled, imported, calculated, confirmed, and locked; payroll
+2026-10 is paid with snapshot v1, 2026-11 retains one failed run
+(`attendance_month_not_locked`) before a successful calculation, and 2026-12 is
+never created so opening it shows the attendance and 司机-unconfigured blockers.
+2026-10/11 monthly input is committed through the payroll import service, with
+one superseded 2026-11 batch, `E4013` zeroed by absence from the file, and
+`E4004`'s phone allowance entered manually. No result amount is written by hand.
+
 The script is idempotent — it inserts by business key, never overwrites existing
 rows, skips already-committed import scopes, and skips months that already have
-a successful calculation. It refuses to run unless `FASTAPI_ENV=development`.
+a successful calculation or payment. It refuses to run unless
+`FASTAPI_ENV=development`. The complete 18-step walkthrough is in
+[docs/payroll.md](./docs/payroll.md); run it from `backend` with
+`DATABASE_URL=... uv run python scripts/demo_payroll.py` while the API and the
+payroll export worker are running.
 It needs the first superuser as the import operator, so run `prestart.sh` first.
 It is not part of `prestart.sh`; run it manually when you want demo data.
 
@@ -108,7 +125,7 @@ employees) so the contracts stay covered without a multi-minute seed per test.
 For a clean reseed, drop and recreate the database first (`docker compose down
 -v`, or drop the local database), then run `prestart.sh` and the seed again.
 
-The complete dataset, API/error model, migration chain, backup steps, demo script, and requirement-prototype differences are documented in [docs/attendance.md](./docs/attendance.md) and [docs/basic-management.md](./docs/basic-management.md).
+The complete dataset, API/error model, migration chain, backup steps, demo script, and requirement-prototype differences are documented in [docs/basic-management.md](./docs/basic-management.md), [docs/attendance.md](./docs/attendance.md), and [docs/payroll.md](./docs/payroll.md).
 
 ### Migrations and Backups
 

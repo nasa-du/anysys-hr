@@ -20,12 +20,17 @@ Three mid-sized companies are seeded:
 
 One fixed payroll company is also seeded:
 
-* ``C4`` 明德薪资演示 — the payroll demo skeleton: 7 departments, 6 positions,
-  6 cost centers, and exactly 15 employees with the documented edge cases
-  (duplicate names, a resigned employee, a probation hire, a future hire, and
-  an unassigned cost center). Phase 0 adds no payroll configuration or
-  results; later payroll slices complete this company through the real
-  service paths.
+* ``C4`` 明德薪资演示 — the payroll demo company: 7 departments, 6 positions
+  (one unconfigured), 6 cost centers with budgets, and exactly 15 employees
+  with the documented edge cases (duplicate names, a resigned employee, a
+  probation hire, a future hire, and an unassigned cost center). The company
+  also gets three compositions (STD v1–v3, OP v1–v2, ADMIN v1), three
+  calculation schemes, three workday parameter sets, five position
+  assemblies, attendance for 2026-09/10/11 through scheduling → import →
+  calculation → confirm → lock, and payroll 2026-10 paid / 2026-11 calculated
+  (with one retained failed run). 2026-12 is deliberately absent so opening it
+  shows the unlocked and unconfigured blockers. Every amount comes from the
+  real service paths; no result value is written by hand.
 
 ``FULL_SCALE`` is what ``main()`` seeds; ``SMALL_SCALE`` keeps the same code
 paths at a size that is cheap enough for the test suite. Both scales contain
@@ -40,12 +45,13 @@ import random
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
-from typing import Any
+from typing import Any, NamedTuple
 
 from sqlmodel import Session, col, select
 
 from app.core.config import settings
 from app.core.db import engine
+from app.core.errors import DomainError
 from app.core.security import get_password_hash
 from app.enums import (
     AttendanceMonthStatus,
@@ -56,6 +62,10 @@ from app.enums import (
     HolidayDayType,
     ImportBatchStatus,
     ImportDataType,
+    PayrollCalcRunStatus,
+    PayrollImportBatchStatus,
+    PayrollInputSource,
+    PayrollMonthStatus,
     RosterSource,
     RosterState,
     ScheduleScopeType,
@@ -64,25 +74,54 @@ from app.models import (
     AttendanceMonth,
     AttendanceRule,
     CalcRun,
+    CalcScheme,
     Company,
+    CompensationComposition,
+    CompensationCompositionVersion,
     CostCenter,
     Department,
     Employee,
     Holiday,
     ImportBatch,
     ImportMappingTemplate,
+    PayrollCalcRun,
+    PayrollImportBatch,
     PlanDay,
     PlanRuleOverride,
     PlanScope,
     Position,
+    PositionPayrollConfig,
     RosterEntry,
     RosterEntryShift,
     SchedulePlan,
     Shift,
     User,
+    WorkdayParam,
 )
+from app.schemas_payroll.calc_schemes import (
+    CalcSchemeCreate,
+    CalcSchemeFormulaInput,
+    CalcSchemeFormulasUpdate,
+)
+from app.schemas_payroll.config import (
+    CompositionCreate,
+    CompositionVersionCreate,
+    WorkdayParamCreate,
+)
+from app.schemas_payroll.inputs import PayrollInputUpdate, PayrollInputValueUpdate
+from app.schemas_payroll.position_configs import PositionConfigUpsert
 from app.services.attendance import expansion, imports
 from app.services.attendance import months as month_service
+from app.services.payroll import (
+    calc_schemes,
+    compositions,
+    position_configs,
+    workday_params,
+)
+from app.services.payroll import imports as payroll_imports
+from app.services.payroll import inputs as payroll_inputs
+from app.services.payroll import month_state as payroll_month_state
+from app.services.payroll import months as payroll_months
 
 logger = logging.getLogger(__name__)
 
@@ -109,6 +148,303 @@ SMALL_SCALE = SeedScale("small", {"C1": 18, "C2": 16, "C3": 24, "C4": 15})
 # The payroll demo company's organization is fixed, not generated.
 PAYROLL_COMPANY_CODE = "C4"
 
+# C4 attendance covers the three months before the payroll demo month. The
+# attendance months follow the real scheduling → import → calculation →
+# confirm → lock flow; payroll uses 2026-10 (paid) and 2026-11 (calculated).
+C4_ATTENDANCE_MONTHS: tuple[date, ...] = (
+    date(2026, 9, 1),
+    date(2026, 10, 1),
+    date(2026, 11, 1),
+)
+C4_PAYROLL_MONTHS: tuple[date, ...] = (date(2026, 10, 1), date(2026, 11, 1))
+C4_PAID_MONTH = date(2026, 10, 1)
+C4_CURRENT_MONTH = date(2026, 11, 1)
+C4_MANUAL_PHONE_EMPLOYEE = "E4004"
+C4_MANUAL_PHONE_VALUE = "300.00"
+
+# Composition identities and their immutable version amounts (spec 19.2).
+C4_COMPOSITIONS: tuple[dict[str, Any], ...] = (
+    {
+        "comp_code": "STD",
+        "comp_name": "标准薪资构成",
+        "versions": (
+            {
+                "base_salary": Decimal("9000.00"),
+                "hightemp_subsidy": Decimal("300.00"),
+                "performance_salary": Decimal("1500.00"),
+                "overtime_pay": Decimal("800.00"),
+                "confidentiality_allowance": Decimal("500.00"),
+                "social_subsidy": Decimal("200.00"),
+                "noncompete_subsidy": Decimal("0.00"),
+            },
+            {
+                "base_salary": Decimal("9500.00"),
+                "hightemp_subsidy": Decimal("300.00"),
+                "performance_salary": Decimal("1800.00"),
+                "overtime_pay": Decimal("1000.00"),
+                "confidentiality_allowance": Decimal("500.00"),
+                "social_subsidy": Decimal("200.00"),
+                "noncompete_subsidy": Decimal("0.00"),
+            },
+            {
+                "base_salary": Decimal("10000.00"),
+                "hightemp_subsidy": Decimal("300.00"),
+                "performance_salary": Decimal("2000.00"),
+                "overtime_pay": Decimal("1000.00"),
+                "confidentiality_allowance": Decimal("500.00"),
+                "social_subsidy": Decimal("200.00"),
+                "noncompete_subsidy": Decimal("0.00"),
+            },
+        ),
+    },
+    {
+        "comp_code": "OP",
+        "comp_name": "生产薪资构成",
+        "versions": (
+            {
+                "base_salary": Decimal("4800.00"),
+                "hightemp_subsidy": Decimal("300.00"),
+                "performance_salary": Decimal("700.00"),
+                "overtime_pay": Decimal("500.00"),
+                "confidentiality_allowance": Decimal("0.00"),
+                "social_subsidy": Decimal("200.00"),
+                "noncompete_subsidy": Decimal("0.00"),
+            },
+            {
+                "base_salary": Decimal("5200.00"),
+                "hightemp_subsidy": Decimal("300.00"),
+                "performance_salary": Decimal("800.00"),
+                "overtime_pay": Decimal("600.00"),
+                "confidentiality_allowance": Decimal("0.00"),
+                "social_subsidy": Decimal("200.00"),
+                "noncompete_subsidy": Decimal("0.00"),
+            },
+        ),
+    },
+    {
+        "comp_code": "ADMIN",
+        "comp_name": "职能薪资构成",
+        "versions": (
+            {
+                "base_salary": Decimal("6800.00"),
+                "hightemp_subsidy": Decimal("0.00"),
+                "performance_salary": Decimal("1000.00"),
+                "overtime_pay": Decimal("0.00"),
+                "confidentiality_allowance": Decimal("500.00"),
+                "social_subsidy": Decimal("200.00"),
+                "noncompete_subsidy": Decimal("0.00"),
+            },
+        ),
+    },
+)
+
+# The OP scheme replaces the default performance formula with the production
+# quota formula and prices overtime through the workday parameters (spec 19.2).
+C4_CALC_SCHEMES: tuple[dict[str, Any], ...] = (
+    {
+        "calc_code": "STD",
+        "calc_name": "标准计算方案",
+        "overrides": {},
+    },
+    {
+        "calc_code": "OP",
+        "calc_name": "生产计件方案",
+        "overrides": {
+            "performance": (
+                "ROUND(performance_salary - total_package / (weekday_full + "
+                "weekend_full) * ((weekday_full + weekend_full) - weekday_attended "
+                "- weekend_attended) + (base_salary - base_pay) + (overtime_pay - "
+                "overtime_pay_actual) + production_bonus * 0.2, 2)"
+            ),
+            "ot_subsidy": (
+                "ROUND(base_salary / {avg_pay_days} / {work_hours} * "
+                "{ot_mult_weekend} * (ot_weekday_hours + ot_weekend_hours + "
+                "ot_holiday_hours), 2)"
+            ),
+        },
+    },
+    {
+        "calc_code": "ADMIN",
+        "calc_name": "职能计算方案",
+        "overrides": {},
+    },
+)
+
+C4_WORKDAY_PARAMS: tuple[dict[str, Any], ...] = (
+    {
+        "workday_code": "STD",
+        "workday_name": "标准工时",
+        "avg_pay_days": Decimal("21.75"),
+        "work_hours": Decimal("8.00"),
+    },
+    {
+        "workday_code": "PROD",
+        "workday_name": "生产工时",
+        "avg_pay_days": Decimal("26.00"),
+        "work_hours": Decimal("8.00"),
+    },
+    {
+        "workday_code": "ADM",
+        "workday_name": "职能工时",
+        "avg_pay_days": Decimal("21.75"),
+        "work_hours": Decimal("7.50"),
+    },
+)
+
+
+class PositionAssembly(NamedTuple):
+    """One position's composition, calculation scheme, and workday set."""
+
+    position_code: str
+    comp_code: str
+    scheme_code: str
+    workday_code: str
+
+
+# POS-DRIVER is deliberately absent so 司机 stays unconfigured.
+C4_POSITION_ASSEMBLIES: tuple[PositionAssembly, ...] = (
+    PositionAssembly("POS-LEAD", "OP", "OP", "PROD"),
+    PositionAssembly("POS-OP", "OP", "OP", "PROD"),
+    PositionAssembly("POS-ACC", "ADMIN", "ADMIN", "ADM"),
+    PositionAssembly("POS-TECH", "STD", "STD", "STD"),
+    PositionAssembly("POS-ADMIN", "ADMIN", "ADMIN", "ADM"),
+)
+
+C4_WEEKDAY_ADM: dict[int, list[str]] = {
+    0: ["ADM"],
+    1: ["ADM"],
+    2: ["ADM"],
+    3: ["ADM"],
+    4: ["ADM"],
+    5: [],
+    6: [],
+}
+C4_WEEKDAY_PROD: dict[int, list[str]] = {
+    0: ["PROD"],
+    1: ["PROD"],
+    2: ["PROD"],
+    3: ["PROD"],
+    4: ["PROD"],
+    5: ["PROD"],
+    6: [],
+}
+# One ordinary weekend workday per month keeps ``weekend_full`` positive for
+# the 行政班 employees, whose formulas divide by it. 09-27 and 10-10 are the
+# statutory adjusted workdays and count as workdays.
+C4_PLAN_DAY_OVERRIDES: dict[date, dict[str, dict[int, list[str]]]] = {
+    date(2026, 9, 1): {"ADM": {19: ["ADM"], 27: ["ADM"]}, "PROD": {}},
+    date(2026, 10, 1): {"ADM": {10: ["ADM"], 24: ["ADM"]}, "PROD": {}},
+    date(2026, 11, 1): {"ADM": {21: ["ADM"]}, "PROD": {}},
+}
+
+C4_PAYROLL_IMPORT_HEADER = [
+    "工号",
+    "姓名",
+    "话费",
+    "车补",
+    "其他",
+    "生产奖",
+    "提成",
+    "行政扣减",
+    "本期社保",
+    "本期个税",
+    "已发",
+]
+
+# Per-employee payroll-owned monthly values, keyed by field key. CC-SMELT
+# employees stay lean so the demo shows a near-warning cost center next to the
+# over-budget MINE, TECH, and ADMIN centers. Missing cells import as 0.00.
+# E4013 is omitted on purpose: the import zeroes missing in-scope employees
+# (spec 19.2), and 张伟 (E4010/E4011) is matched by employee number, never name.
+C4_PAYROLL_IMPORT_KEYS: tuple[str, ...] = (
+    "phone_allowance",
+    "car_allowance",
+    "other_addon",
+    "production_bonus",
+    "commission",
+    "admin_deduct",
+    "social_this",
+    "tax",
+    "paid_advance",
+)
+
+C4_PAYROLL_IMPORT_VALUES: dict[str, dict[str, str]] = {
+    "E4001": {
+        "phone_allowance": "100.00",
+        "production_bonus": "500.00",
+        "social_this": "900.00",
+        "tax": "200.00",
+    },
+    "E4002": {
+        "phone_allowance": "100.00",
+        "car_allowance": "200.00",
+        "social_this": "900.00",
+        "tax": "200.00",
+    },
+    "E4003": {
+        "phone_allowance": "100.00",
+        "production_bonus": "500.00",
+        "social_this": "900.00",
+        "tax": "200.00",
+    },
+    "E4004": {
+        "phone_allowance": "100.00",
+        "production_bonus": "500.00",
+        "social_this": "900.00",
+        "tax": "200.00",
+    },
+    "E4005": {"social_this": "900.00", "tax": "200.00"},
+    "E4006": {
+        "phone_allowance": "100.00",
+        "car_allowance": "300.00",
+        "social_this": "900.00",
+        "tax": "200.00",
+    },
+    "E4007": {
+        "phone_allowance": "100.00",
+        "car_allowance": "200.00",
+        "social_this": "900.00",
+        "tax": "200.00",
+    },
+    "E4008": {"social_this": "900.00", "tax": "200.00"},
+    "E4009": {
+        "phone_allowance": "100.00",
+        "car_allowance": "200.00",
+        "social_this": "900.00",
+        "tax": "200.00",
+    },
+    "E4010": {
+        "phone_allowance": "100.00",
+        "production_bonus": "500.00",
+        "social_this": "900.00",
+        "tax": "200.00",
+    },
+    "E4011": {
+        "phone_allowance": "100.00",
+        "car_allowance": "200.00",
+        "social_this": "900.00",
+        "tax": "200.00",
+    },
+    "E4015": {
+        "phone_allowance": "100.00",
+        "car_allowance": "300.00",
+        "social_this": "900.00",
+        "tax": "200.00",
+    },
+}
+
+# The first 2026-11 batch is superseded by the second; it deliberately differs
+# so the retained history shows a real correction.
+C4_SUPERSEDED_VALUES: dict[str, dict[str, str]] = {
+    number: {
+        **values,
+        "phone_allowance": "80.00",
+        "production_bonus": "400.00"
+        if number in {"E4001", "E4003", "E4004", "E4010"}
+        else values.get("production_bonus", "0.00"),
+    }
+    for number, values in C4_PAYROLL_IMPORT_VALUES.items()
+}
 
 COMPANIES: list[dict[str, Any]] = [
     {"company_code": "C1", "company_name": "华信建设", "note": "中型组织示例"},
@@ -125,7 +461,7 @@ COMPANIES: list[dict[str, Any]] = [
     {
         "company_code": PAYROLL_COMPANY_CODE,
         "company_name": "明德薪资演示",
-        "note": "薪资演示公司；仅包含组织与员工骨架，不含薪资结果",
+        "note": "薪资演示公司；含完整配置、考勤与 2026-10/11 薪资状态",
     },
 ]
 
@@ -1302,6 +1638,31 @@ SHIFTS: list[dict[str, Any]] = [
         "rest_minutes": 60,
         "color": "#DC2626",
     },
+    # C4 薪资演示：行政班与生产班
+    {
+        "company_code": "C4",
+        "shift_code": "ADM",
+        "shift_name": "行政班",
+        "start_time": time(8, 30),
+        "end_time": time(17, 30),
+        "cross_day": False,
+        "break_start": None,
+        "break_end": None,
+        "rest_minutes": 60,
+        "color": "#2563EB",
+    },
+    {
+        "company_code": "C4",
+        "shift_code": "PROD",
+        "shift_name": "生产班",
+        "start_time": time(8, 0),
+        "end_time": time(17, 0),
+        "cross_day": False,
+        "break_start": None,
+        "break_end": None,
+        "rest_minutes": 60,
+        "color": "#16A34A",
+    },
 ]
 
 
@@ -1317,6 +1678,23 @@ ATTENDANCE_RULES: list[dict[str, Any]] = [
         "ot_threshold_min": 30,
         "absent_if_no_punch": True,
         "break_punch_required": True,
+        "break_punch_tolerance_min": 60,
+        "absent_deduct_per_day": Decimal("100.00"),
+        "late_deduct_per_occurrence": Decimal("20.00"),
+        "early_deduct_per_occurrence": Decimal("20.00"),
+        "missing_punch_deduct_per_occurrence": Decimal("10.00"),
+    },
+    {
+        "company_code": "C4",
+        "punch_window_min": 120,
+        "late_cap_min": 240,
+        "early_cap_min": 240,
+        "ot_max_min": 600,
+        "late_grace_min": 5,
+        "early_grace_min": 5,
+        "ot_threshold_min": 30,
+        "absent_if_no_punch": True,
+        "break_punch_required": False,
         "break_punch_tolerance_min": 60,
         "absent_deduct_per_day": Decimal("100.00"),
         "late_deduct_per_occurrence": Decimal("20.00"),
@@ -1350,6 +1728,34 @@ HOLIDAYS: list[dict[str, Any]] = [
     ],
     {
         "company_code": "C3",
+        "date": date(2026, 10, 10),
+        "name": "调休上班",
+        "day_type": HolidayDayType.ADJUSTED_WORKDAY,
+    },
+    # C4 薪资演示使用同一份法定节假日日历
+    {
+        "company_code": "C4",
+        "date": date(2026, 9, 25),
+        "name": "中秋节",
+        "day_type": HolidayDayType.HOLIDAY,
+    },
+    {
+        "company_code": "C4",
+        "date": date(2026, 9, 27),
+        "name": "调休上班",
+        "day_type": HolidayDayType.ADJUSTED_WORKDAY,
+    },
+    *[
+        {
+            "company_code": "C4",
+            "date": date(2026, 10, day),
+            "name": "国庆节",
+            "day_type": HolidayDayType.HOLIDAY,
+        }
+        for day in range(1, 8)
+    ],
+    {
+        "company_code": "C4",
         "date": date(2026, 10, 10),
         "name": "调休上班",
         "day_type": HolidayDayType.ADJUSTED_WORKDAY,
@@ -2469,9 +2875,14 @@ def _punch_rows(session: Session, company: Company, month: date) -> list[list[st
 
 
 def _oa_employees(
-    session: Session, company: Company
+    session: Session, company: Company, *, unique_names: bool = False
 ) -> list[tuple[Employee, Department]]:
-    """Employees employed across the whole demo window, ordered by number."""
+    """Employees employed across the whole demo window, ordered by number.
+
+    OA files are matched by employee name, so a company with duplicate names
+    (C4's two 张伟) passes ``unique_names=True`` to keep generated OA rows
+    unambiguous. Punch files match by employee number and need no filter.
+    """
     rows = session.exec(
         select(Employee, Department)
         .join(Department, col(Employee.dept_id) == col(Department.id))
@@ -2483,7 +2894,17 @@ def _oa_employees(
         )
         .order_by(col(Employee.employee_no))
     ).all()
-    return [(employee, department) for employee, department in rows]
+    employees = [(employee, department) for employee, department in rows]
+    if unique_names:
+        counts: dict[str, int] = {}
+        for employee, _department in employees:
+            counts[employee.name] = counts.get(employee.name, 0) + 1
+        employees = [
+            (employee, department)
+            for employee, department in employees
+            if counts[employee.name] == 1
+        ]
+    return employees
 
 
 def _pick_oa_employees(
@@ -2495,9 +2916,14 @@ def _pick_oa_employees(
 
 
 def _oa_rows(
-    session: Session, company: Company, month: date, data_type: ImportDataType
+    session: Session,
+    company: Company,
+    month: date,
+    data_type: ImportDataType,
+    *,
+    unique_names: bool = False,
 ) -> list[list[str]]:
-    pool = _oa_employees(session, company)
+    pool = _oa_employees(session, company, unique_names=unique_names)
     count = OA_ROWS_PER_MONTH[data_type]
     if data_type == ImportDataType.TRIP:
         rows: list[list[str]] = []
@@ -2594,7 +3020,12 @@ def _oa_rows(
 
 
 def _build_import_file(
-    session: Session, company: Company, month: date, data_type: ImportDataType
+    session: Session,
+    company: Company,
+    month: date,
+    data_type: ImportDataType,
+    *,
+    unique_oa_names: bool = False,
 ) -> tuple[bytes, str]:
     if data_type == ImportDataType.PUNCH:
         return (
@@ -2603,37 +3034,74 @@ def _build_import_file(
         )
     if data_type == ImportDataType.TRIP:
         return (
-            _csv_bytes(TRIP_HEADER, _oa_rows(session, company, month, data_type)),
+            _csv_bytes(
+                TRIP_HEADER,
+                _oa_rows(
+                    session,
+                    company,
+                    month,
+                    data_type,
+                    unique_names=unique_oa_names,
+                ),
+            ),
             f"oa-trip-{month:%Y-%m}.csv",
         )
     if data_type == ImportDataType.OT:
         return (
-            _csv_bytes(OT_HEADER, _oa_rows(session, company, month, data_type)),
+            _csv_bytes(
+                OT_HEADER,
+                _oa_rows(
+                    session,
+                    company,
+                    month,
+                    data_type,
+                    unique_names=unique_oa_names,
+                ),
+            ),
             f"oa-overtime-{month:%Y-%m}.csv",
         )
     return (
-        _csv_bytes(LEAVE_HEADER, _oa_rows(session, company, month, data_type)),
+        _csv_bytes(
+            LEAVE_HEADER,
+            _oa_rows(
+                session,
+                company,
+                month,
+                data_type,
+                unique_names=unique_oa_names,
+            ),
+        ),
         f"oa-leave-{month:%Y-%m}.csv",
     )
 
 
-def _seed_import_batches(session: Session, companies: dict[str, Company]) -> None:
-    """Commit generated punch and OA files through the real import path.
-
-    A scope that already has a committed batch is skipped, so re-running the
-    seed never supersedes or rewrites a user's import.
-    """
-    company = companies["C3"]
+def _seed_operator(session: Session, purpose: str) -> User:
+    """The first superuser owns every generated import, run, and snapshot."""
     operator = session.exec(
         select(User).where(col(User.email) == settings.FIRST_SUPERUSER)
     ).first()
     if operator is None:
         raise SystemExit(
-            "Refusing to seed import batches: the first superuser is "
-            "missing. Run backend/scripts/prestart.sh or "
-            "app/initial_data.py first."
+            f"Refusing to seed {purpose}: the first superuser is missing. "
+            "Run backend/scripts/prestart.sh or app/initial_data.py first."
         )
-    for month in ATTENDANCE_MONTHS:
+    return operator
+
+
+def _seed_import_batches_for_company(
+    session: Session,
+    company: Company,
+    months: tuple[date, ...],
+    operator: User,
+    *,
+    unique_oa_names: bool = False,
+) -> None:
+    """Commit generated punch and OA files through the real import path.
+
+    A scope that already has a committed batch is skipped, so re-running the
+    seed never supersedes or rewrites a user's import.
+    """
+    for month in months:
         for data_type in (
             ImportDataType.PUNCH,
             ImportDataType.TRIP,
@@ -2656,7 +3124,13 @@ def _seed_import_batches(session: Session, companies: dict[str, Company]) -> Non
                     col(ImportMappingTemplate.data_type) == data_type,
                 )
             ).first()
-            content, file_name = _build_import_file(session, company, month, data_type)
+            content, file_name = _build_import_file(
+                session,
+                company,
+                month,
+                data_type,
+                unique_oa_names=unique_oa_names,
+            )
             preview = imports.preview_import(
                 session,
                 company_id=company.id,
@@ -2671,9 +3145,9 @@ def _seed_import_batches(session: Session, companies: dict[str, Company]) -> Non
                     f"{error.code}:{error.message}" for error in preview.errors[:3]
                 )
                 raise RuntimeError(
-                    f"Generated {data_type.value} import for "
-                    f"{month:%Y-%m} has {preview.stats.error_records} row errors: "
-                    f"{messages}"
+                    f"Generated {company.company_code} {data_type.value} import "
+                    f"for {month:%Y-%m} has {preview.stats.error_records} row "
+                    f"errors: {messages}"
                 )
             imports.commit_batch(
                 session,
@@ -2684,7 +3158,8 @@ def _seed_import_batches(session: Session, companies: dict[str, Company]) -> Non
                 save_mapping_template=template is None,
             )
             logger.info(
-                "Imported %s for %s: source=%d valid=%d skipped=%d warnings=%d",
+                "Imported %s for %s %s: source=%d valid=%d skipped=%d warnings=%d",
+                company.company_code,
                 data_type.value,
                 month.strftime("%Y-%m"),
                 preview.stats.source_rows,
@@ -2692,6 +3167,20 @@ def _seed_import_batches(session: Session, companies: dict[str, Company]) -> Non
                 preview.stats.skipped_records,
                 preview.stats.warning_records,
             )
+
+
+def _seed_import_batches(session: Session, companies: dict[str, Company]) -> None:
+    operator = _seed_operator(session, "import batches")
+    _seed_import_batches_for_company(
+        session, companies["C3"], ATTENDANCE_MONTHS, operator
+    )
+    _seed_import_batches_for_company(
+        session,
+        companies[PAYROLL_COMPANY_CODE],
+        C4_ATTENDANCE_MONTHS,
+        operator,
+        unique_oa_names=True,
+    )
 
 
 def _seed_calculations(session: Session, companies: dict[str, Company]) -> None:
@@ -2732,6 +3221,630 @@ def _seed_calculations(session: Session, companies: dict[str, Company]) -> None:
 
 
 # ---------------------------------------------------------------------------
+# C4 payroll demo: attendance and configuration
+# ---------------------------------------------------------------------------
+
+
+def _c4_plan_specs(month: date) -> list[dict[str, Any]]:
+    overrides = C4_PLAN_DAY_OVERRIDES[month]
+    return [
+        {
+            "month": month,
+            "plan_name": "行政班",
+            "scope_type": ScheduleScopeType.ALL,
+            "scope_position_codes": [],
+            "weekdays": C4_WEEKDAY_ADM,
+            "day_overrides": overrides["ADM"],
+            "note": "全公司兜底方案；每月含一个周末上班日",
+        },
+        {
+            "month": month,
+            "plan_name": "生产班",
+            "scope_type": ScheduleScopeType.POSITION,
+            "scope_position_codes": ["POS-LEAD", "POS-OP"],
+            "weekdays": C4_WEEKDAY_PROD,
+            "day_overrides": overrides["PROD"],
+            "note": "生产线岗位方案：周一至周六",
+        },
+    ]
+
+
+def _seed_c4_attendance_plans(
+    session: Session,
+    companies: dict[str, Company],
+) -> None:
+    """Create the C4 plans and expand each month through the real service."""
+    company = companies[PAYROLL_COMPANY_CODE]
+    shifts = {
+        shift.shift_code: shift
+        for shift in session.exec(
+            select(Shift).where(col(Shift.company_id) == company.id)
+        ).all()
+    }
+    positions = {
+        position.position_code: position
+        for position in session.exec(
+            select(Position).where(col(Position.company_id) == company.id)
+        ).all()
+    }
+
+    for month in C4_ATTENDANCE_MONTHS:
+        existing_names = {
+            plan.plan_name
+            for plan in session.exec(
+                select(SchedulePlan).where(
+                    col(SchedulePlan.company_id) == company.id,
+                    col(SchedulePlan.month) == month,
+                )
+            ).all()
+        }
+        specs = _c4_plan_specs(month)
+        missing = [spec for spec in specs if spec["plan_name"] not in existing_names]
+        for data in missing:
+            plan = SchedulePlan(
+                company_id=company.id,
+                month=month,
+                plan_name=data["plan_name"],
+                scope_type=data["scope_type"],
+                note=data["note"],
+            )
+            session.add(plan)
+            session.flush()
+            for position_code in data["scope_position_codes"]:
+                session.add(
+                    PlanScope(
+                        plan_id=plan.id,
+                        scope_id=positions[position_code].id,
+                    )
+                )
+            for day_row in _plan_days(data, shifts):
+                session.add(PlanDay(plan_id=plan.id, **day_row))
+        session.flush()
+
+        month_row = session.exec(
+            select(AttendanceMonth).where(
+                col(AttendanceMonth.company_id) == company.id,
+                col(AttendanceMonth.month) == month,
+            )
+        ).first()
+        if month_row is None:
+            month_row = AttendanceMonth(company_id=company.id, month=month)
+            session.add(month_row)
+            session.flush()
+
+        month_end = _month_end(month)
+        has_entries = (
+            session.exec(
+                select(RosterEntry).where(
+                    col(RosterEntry.company_id) == company.id,
+                    col(RosterEntry.work_date) >= month,
+                    col(RosterEntry.work_date) <= month_end,
+                )
+            ).first()
+            is not None
+        )
+        if (missing or not has_entries) and month_row.status is (
+            AttendanceMonthStatus.DRAFT
+        ):
+            change = expansion.expand_month(session, company.id, month)
+            logger.info(
+                "Expanded C4 roster for %s: added=%d updated=%d deleted=%d",
+                month.strftime("%Y-%m"),
+                change.added,
+                change.updated,
+                change.deleted,
+            )
+
+
+def _c4_attendance_month(
+    session: Session, company: Company, month: date
+) -> AttendanceMonth | None:
+    return session.exec(
+        select(AttendanceMonth).where(
+            col(AttendanceMonth.company_id) == company.id,
+            col(AttendanceMonth.month) == month,
+        )
+    ).first()
+
+
+def _seed_c4_attendance_months(session: Session, companies: dict[str, Company]) -> None:
+    """Calculate and confirm the three C4 attendance months once."""
+    company = companies[PAYROLL_COMPANY_CODE]
+    for month in C4_ATTENDANCE_MONTHS:
+        month_row = _c4_attendance_month(session, company, month)
+        if month_row is None or month_row.status is AttendanceMonthStatus.DRAFT:
+            calc_run = month_service.calculate_month(
+                session, company_id=company.id, month=month
+            )
+            summary = calc_run.summary or {}
+            logger.info(
+                "Calculated C4 attendance for %s: employees=%s days=%s",
+                month.strftime("%Y-%m"),
+                summary.get("employees_calculated"),
+                summary.get("days_total"),
+            )
+            month_row = _c4_attendance_month(session, company, month)
+        if (
+            month_row is not None
+            and month_row.status is AttendanceMonthStatus.CALCULATED
+            and not month_row.is_stale
+        ):
+            month_service.confirm_month(session, company_id=company.id, month=month)
+
+
+def _lock_c4_attendance_month(
+    session: Session, company: Company, month: date, operator: User
+) -> None:
+    """Converge one C4 attendance month to locked without touching user edits."""
+    month_row = _c4_attendance_month(session, company, month)
+    if month_row is None or month_row.status is AttendanceMonthStatus.LOCKED:
+        return
+    if month_row.status is AttendanceMonthStatus.DRAFT:
+        month_service.calculate_month(session, company_id=company.id, month=month)
+        month_row = _c4_attendance_month(session, company, month)
+    if (
+        month_row is not None
+        and month_row.status is AttendanceMonthStatus.CALCULATED
+        and not month_row.is_stale
+    ):
+        month_service.confirm_month(session, company_id=company.id, month=month)
+        month_row = _c4_attendance_month(session, company, month)
+    if month_row is not None and month_row.status is AttendanceMonthStatus.CONFIRMED:
+        month_service.lock_month(
+            session, company_id=company.id, month=month, operator=operator
+        )
+
+
+def _ensure_c4_compositions(session: Session, company: Company, operator: User) -> None:
+    for spec in C4_COMPOSITIONS:
+        identity = session.exec(
+            select(CompensationComposition).where(
+                col(CompensationComposition.company_id) == company.id,
+                col(CompensationComposition.comp_code) == spec["comp_code"],
+            )
+        ).first()
+        if identity is None:
+            created = compositions.create_composition(
+                session,
+                CompositionCreate(
+                    company_id=company.id,
+                    comp_code=spec["comp_code"],
+                    comp_name=spec["comp_name"],
+                    **spec["versions"][0],
+                ),
+                actor=operator,
+            )
+            identity_id = created.id
+        else:
+            identity_id = identity.id
+
+        version_nos = set(
+            session.exec(
+                select(CompensationCompositionVersion.version_no).where(
+                    col(CompensationCompositionVersion.comp_id) == identity_id
+                )
+            ).all()
+        )
+        current = max(version_nos, default=0)
+        for version_no, amounts in enumerate(spec["versions"], start=1):
+            if version_no <= current:
+                continue
+            if version_no != current + 1:
+                break
+            compositions.create_version(
+                session,
+                identity_id,
+                CompositionVersionCreate(base_version_no=current, **amounts),
+                actor=operator,
+            )
+            current = version_no
+
+
+def _apply_c4_scheme_overrides(
+    session: Session,
+    scheme_id: Any,
+    overrides: dict[str, str],
+    base_revision_no: int,
+    operator: User,
+) -> None:
+    calc_schemes.replace_calc_scheme_formulas(
+        session,
+        scheme_id,
+        CalcSchemeFormulasUpdate(
+            formulas=[
+                CalcSchemeFormulaInput(field_key=field_key, formula=formula)
+                for field_key, formula in overrides.items()
+            ],
+            base_revision_no=base_revision_no,
+            change_note="开发种子：生产计件方案覆盖",
+        ),
+        actor=operator,
+    )
+
+
+def _ensure_c4_calc_schemes(session: Session, company: Company, operator: User) -> None:
+    for spec in C4_CALC_SCHEMES:
+        scheme = session.exec(
+            select(CalcScheme).where(
+                col(CalcScheme.company_id) == company.id,
+                col(CalcScheme.calc_code) == spec["calc_code"],
+            )
+        ).first()
+        if scheme is None:
+            created = calc_schemes.create_calc_scheme(
+                session,
+                CalcSchemeCreate(
+                    company_id=company.id,
+                    calc_code=spec["calc_code"],
+                    calc_name=spec["calc_name"],
+                ),
+                actor=operator,
+            )
+            if spec["overrides"]:
+                _apply_c4_scheme_overrides(
+                    session, created.id, spec["overrides"], 1, operator
+                )
+
+
+def _ensure_c4_workday_params(
+    session: Session, company: Company, operator: User
+) -> None:
+    for spec in C4_WORKDAY_PARAMS:
+        existing = session.exec(
+            select(WorkdayParam.id).where(
+                col(WorkdayParam.company_id) == company.id,
+                col(WorkdayParam.workday_code) == spec["workday_code"],
+            )
+        ).first()
+        if existing is not None:
+            continue
+        workday_params.create_workday_param(
+            session,
+            WorkdayParamCreate(
+                company_id=company.id,
+                workday_code=spec["workday_code"],
+                workday_name=spec["workday_name"],
+                avg_pay_days=spec["avg_pay_days"],
+                work_hours=spec["work_hours"],
+                ot_mult_weekday=Decimal("1.50"),
+                ot_mult_weekend=Decimal("2.00"),
+                ot_mult_holiday=Decimal("3.00"),
+                min_wage=Decimal("2040.00"),
+            ),
+            actor=operator,
+        )
+
+
+def _ensure_c4_position_assemblies(
+    session: Session, company: Company, operator: User
+) -> None:
+    positions = {
+        position.position_code: position
+        for position in session.exec(
+            select(Position).where(col(Position.company_id) == company.id)
+        ).all()
+    }
+    compositions_by_code = {
+        row.comp_code: row.id
+        for row in session.exec(
+            select(CompensationComposition).where(
+                col(CompensationComposition.company_id) == company.id
+            )
+        ).all()
+    }
+    schemes_by_code = {
+        row.calc_code: row.id
+        for row in session.exec(
+            select(CalcScheme).where(col(CalcScheme.company_id) == company.id)
+        ).all()
+    }
+    workdays_by_code = {
+        row.workday_code: row.id
+        for row in session.exec(
+            select(WorkdayParam).where(col(WorkdayParam.company_id) == company.id)
+        ).all()
+    }
+    configured = {
+        row.position_id
+        for row in session.exec(
+            select(PositionPayrollConfig)
+            .join(Position, col(PositionPayrollConfig.position_id) == col(Position.id))
+            .where(col(Position.company_id) == company.id)
+        ).all()
+    }
+    for position_code, comp_code, scheme_code, workday_code in C4_POSITION_ASSEMBLIES:
+        position = positions[position_code]
+        if position.id in configured:
+            continue
+        position_configs.upsert_position_config(
+            session,
+            position.id,
+            PositionConfigUpsert(
+                comp_id=compositions_by_code[comp_code],
+                calc_scheme_id=schemes_by_code[scheme_code],
+                workday_param_id=workdays_by_code[workday_code],
+                base_revision_no=0,
+                change_note="开发种子：岗位薪资装配",
+            ),
+            actor=operator,
+        )
+
+
+def _seed_c4_payroll_config(
+    session: Session, companies: dict[str, Company], operator: User
+) -> None:
+    """Create C4 payroll configuration through the real config services."""
+    company = companies[PAYROLL_COMPANY_CODE]
+    _ensure_c4_compositions(session, company, operator)
+    _ensure_c4_calc_schemes(session, company, operator)
+    _ensure_c4_workday_params(session, company, operator)
+    _ensure_c4_position_assemblies(session, company, operator)
+    logger.info("C4 payroll configuration is in place")
+
+
+# ---------------------------------------------------------------------------
+# C4 payroll demo: monthly input and month lifecycle
+# ---------------------------------------------------------------------------
+
+
+def _c4_employee_names() -> dict[str, str]:
+    return {employee["employee_no"]: employee["name"] for employee in C4_EMPLOYEES}
+
+
+def _c4_payroll_file(values: dict[str, dict[str, str]]) -> bytes:
+    names = _c4_employee_names()
+    rows = [
+        [
+            employee_no,
+            names[employee_no],
+            *(values[employee_no].get(key, "0.00") for key in C4_PAYROLL_IMPORT_KEYS),
+        ]
+        for employee_no in sorted(values)
+    ]
+    return _csv_bytes(C4_PAYROLL_IMPORT_HEADER, rows)
+
+
+def _commit_c4_payroll_batch(
+    session: Session,
+    company: Company,
+    month: date,
+    values: dict[str, dict[str, str]],
+    file_name: str,
+    operator: User,
+) -> None:
+    preview = payroll_imports.preview_import(
+        session,
+        company_id=company.id,
+        month=month,
+        operator=operator,
+        content=_c4_payroll_file(values),
+        file_name=file_name,
+    )
+    if preview.stats.error_records:
+        messages = "; ".join(
+            f"{error.code}:{error.message}" for error in preview.errors[:3]
+        )
+        raise RuntimeError(
+            f"Generated C4 payroll import for {month:%Y-%m} has "
+            f"{preview.stats.error_records} row errors: {messages}"
+        )
+    if not preview.can_commit:
+        raise RuntimeError(
+            f"Generated C4 payroll import for {month:%Y-%m} cannot be "
+            f"committed: {preview.commit_blocked_reason}"
+        )
+    commit = payroll_imports.commit_batch(session, preview.batch.id, operator=operator)
+    logger.info(
+        "Imported C4 payroll for %s (%s): input_version=%s superseded=%s",
+        month.strftime("%Y-%m"),
+        file_name,
+        commit.input_version,
+        commit.superseded_batch_id,
+    )
+
+
+def _seed_c4_payroll_imports(
+    session: Session, company: Company, operator: User
+) -> None:
+    """Commit the 2026-10 and 2026-11 monthly inputs once.
+
+    2026-11 commits two batches so the first is retained as a superseded
+    historical batch; the second is the active batch. E4013 is absent from the
+    file, so the commit zeroes its payroll-owned values (spec 19.2).
+    """
+    for month in C4_PAYROLL_MONTHS:
+        month_row = payroll_month_state.existing_month(session, company.id, month)
+        if month_row is not None and month_row.status in (
+            PayrollMonthStatus.CONFIRMED,
+            PayrollMonthStatus.PAID,
+        ):
+            continue
+        committed = session.exec(
+            select(PayrollImportBatch.id).where(
+                col(PayrollImportBatch.company_id) == company.id,
+                col(PayrollImportBatch.month) == month,
+                col(PayrollImportBatch.status) == PayrollImportBatchStatus.COMMITTED,
+            )
+        ).first()
+        if committed is not None:
+            continue
+        if month == C4_PAID_MONTH:
+            _commit_c4_payroll_batch(
+                session,
+                company,
+                month,
+                C4_PAYROLL_IMPORT_VALUES,
+                f"payroll-{month:%Y-%m}.csv",
+                operator,
+            )
+        else:
+            _commit_c4_payroll_batch(
+                session,
+                company,
+                month,
+                C4_SUPERSEDED_VALUES,
+                f"payroll-{month:%Y-%m}-v1.csv",
+                operator,
+            )
+            _commit_c4_payroll_batch(
+                session,
+                company,
+                month,
+                C4_PAYROLL_IMPORT_VALUES,
+                f"payroll-{month:%Y-%m}-v2.csv",
+                operator,
+            )
+
+
+def _latest_run(
+    session: Session, month_id: Any, status: PayrollCalcRunStatus
+) -> PayrollCalcRun | None:
+    return session.exec(
+        select(PayrollCalcRun)
+        .where(
+            col(PayrollCalcRun.payroll_month_id) == month_id,
+            col(PayrollCalcRun.status) == status,
+        )
+        .order_by(col(PayrollCalcRun.started_at).desc(), col(PayrollCalcRun.id).desc())
+    ).first()
+
+
+def _seed_c4_manual_phone_input(
+    session: Session, company: Company, operator: User
+) -> None:
+    """E4004's manually maintained phone allowance (2026-11)."""
+    month_row = payroll_month_state.existing_month(
+        session, company.id, C4_CURRENT_MONTH
+    )
+    if month_row is None or month_row.status in (
+        PayrollMonthStatus.CONFIRMED,
+        PayrollMonthStatus.PAID,
+    ):
+        return
+    if _latest_run(session, month_row.id, PayrollCalcRunStatus.SUCCEEDED) is not None:
+        return
+    employee = session.exec(
+        select(Employee).where(Employee.employee_no == C4_MANUAL_PHONE_EMPLOYEE)
+    ).one()
+    current = payroll_inputs.get_input(
+        session,
+        company_id=company.id,
+        month=C4_CURRENT_MONTH,
+        employee_id=employee.id,
+    )
+    phone = next(
+        field for field in current.fields if field.field_key == "phone_allowance"
+    )
+    if phone.source is PayrollInputSource.MANUAL:
+        return
+    payroll_inputs.put_input(
+        session,
+        company_id=company.id,
+        month=C4_CURRENT_MONTH,
+        employee_id=employee.id,
+        payload=PayrollInputUpdate(
+            values=[
+                PayrollInputValueUpdate(
+                    field_key="phone_allowance", value=C4_MANUAL_PHONE_VALUE
+                )
+            ]
+        ),
+        actor=operator,
+    )
+    logger.info("C4 manual phone allowance written for %s", C4_MANUAL_PHONE_EMPLOYEE)
+
+
+def _seed_c4_payroll_months(
+    session: Session, companies: dict[str, Company], operator: User
+) -> None:
+    """Drive 2026-10 to paid and 2026-11 to calculated with a retained failure."""
+    company = companies[PAYROLL_COMPANY_CODE]
+
+    paid_row = payroll_month_state.existing_month(session, company.id, C4_PAID_MONTH)
+    if paid_row is None or paid_row.status is not PayrollMonthStatus.PAID:
+        paid_success = (
+            None
+            if paid_row is None
+            else _latest_run(session, paid_row.id, PayrollCalcRunStatus.SUCCEEDED)
+        )
+        if paid_success is None:
+            payroll_months.calculate_month(
+                session,
+                company_id=company.id,
+                month=C4_PAID_MONTH,
+                actor=operator,
+                refresh_attendance=False,
+            )
+            payroll_months.confirm_month(
+                session, company_id=company.id, month=C4_PAID_MONTH, actor=operator
+            )
+            payroll_months.pay_month(
+                session, company_id=company.id, month=C4_PAID_MONTH, actor=operator
+            )
+            logger.info("C4 payroll %s is paid", C4_PAID_MONTH.strftime("%Y-%m"))
+
+    current_row = payroll_month_state.existing_month(
+        session, company.id, C4_CURRENT_MONTH
+    )
+    current_success = (
+        None
+        if current_row is None
+        else _latest_run(session, current_row.id, PayrollCalcRunStatus.SUCCEEDED)
+    )
+    if current_success is None:
+        failed = (
+            None
+            if current_row is None
+            else _latest_run(session, current_row.id, PayrollCalcRunStatus.FAILED)
+        )
+        if failed is None:
+            try:
+                payroll_months.calculate_month(
+                    session,
+                    company_id=company.id,
+                    month=C4_CURRENT_MONTH,
+                    actor=operator,
+                    refresh_attendance=False,
+                )
+            except DomainError as error:
+                if str(error.code) != "attendance_month_not_locked":
+                    raise
+                logger.info(
+                    "C4 payroll %s retained the expected failed run: %s",
+                    C4_CURRENT_MONTH.strftime("%Y-%m"),
+                    error.code,
+                )
+            else:
+                # Attendances were already locked when this run first executed;
+                # there is nothing left to demonstrate but a successful month.
+                logger.info(
+                    "C4 payroll %s calculated before the seed created a failure",
+                    C4_CURRENT_MONTH.strftime("%Y-%m"),
+                )
+        _lock_c4_attendance_month(session, company, C4_CURRENT_MONTH, operator)
+        current_row = payroll_month_state.existing_month(
+            session, company.id, C4_CURRENT_MONTH
+        )
+        if (
+            current_row is not None
+            and _latest_run(session, current_row.id, PayrollCalcRunStatus.SUCCEEDED)
+            is None
+        ):
+            payroll_months.calculate_month(
+                session,
+                company_id=company.id,
+                month=C4_CURRENT_MONTH,
+                actor=operator,
+                refresh_attendance=False,
+            )
+            logger.info(
+                "C4 payroll %s is calculated", C4_CURRENT_MONTH.strftime("%Y-%m")
+            )
+    else:
+        _lock_c4_attendance_month(session, company, C4_CURRENT_MONTH, operator)
+
+
+# ---------------------------------------------------------------------------
 # Entry points
 # ---------------------------------------------------------------------------
 
@@ -2750,10 +3863,24 @@ def seed(session: Session, *, scale: SeedScale = FULL_SCALE) -> None:
 
     _seed_attendance_plans(session, companies, departments)
     _seed_attendance_manual_entries(session, companies)
+    _seed_c4_attendance_plans(session, companies)
     session.commit()
 
     _seed_import_batches(session, companies)
     _seed_calculations(session, companies)
+    _seed_c4_attendance_months(session, companies)
+    session.commit()
+
+    operator = _seed_operator(session, "payroll demo data")
+    company = companies[PAYROLL_COMPANY_CODE]
+    _lock_c4_attendance_month(session, company, date(2026, 9, 1), operator)
+    _lock_c4_attendance_month(session, company, date(2026, 10, 1), operator)
+    session.commit()
+
+    _seed_c4_payroll_config(session, companies, operator)
+    _seed_c4_payroll_imports(session, company, operator)
+    _seed_c4_manual_phone_input(session, company, operator)
+    _seed_c4_payroll_months(session, companies, operator)
     session.commit()
 
 

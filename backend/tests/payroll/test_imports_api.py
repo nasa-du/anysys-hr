@@ -493,6 +493,7 @@ def test_commit_writes_present_columns_and_preserves_absent_columns(
     assert preview.status_code == 200, preview.text
     body = preview.json()
     assert body["impact"]["manual_overwrites"]["count"] == 2
+    assert "manual_overwrite" in {warning["code"] for warning in body["warnings"]}
     overwrites = {
         (item["employee_no"], item["field_key"], item["old_value"], item["new_value"])
         for item in body["impact"]["manual_overwrites"]["values"]

@@ -2060,8 +2060,16 @@ The approved IA is **Scheme A · dual-area module independence** (ticket #52; pr
 
 - Prototype: [`docs/prototypes/payroll-ia/index.html`](../prototypes/payroll-ia/index.html); notes and screenshots: [README](../prototypes/payroll-ia/README.md); merged via PR #59.
 - The requirement prototype stacks payroll panels in one long page with top tabs and mixes attendance, payroll, permissions, and employee H5. The payroll IA separates configuration (low-frequency, company-level, versioned) from monthly work (high-frequency, month-contextual, stateful).
-- Key differences: independent module navigation; configuration six pages; month state machine with calculation runs; import wizard with source coloring and audit; formula editor with insertion/trial/errors; dynamic payroll list with detail drawer; official/preview payslips with async exports; frozen-path cost statistics; login-only permissions (no RBAC implied).
-- Prototype limitations (explicitly not contracts): simplified JS evaluator, simulated export jobs, no historical snapshot replay, no deleted cost-center ghost rows; golden cases and this spec are authoritative.
+- Key differences, all deliberate and covered by ADR-0001–0003 and ADR-0006–0012 (no new ADR):
+  1. **Navigation**: independent dual payroll groups (5 monthly + 6 configuration) replace the prototype's single long page with top tabs; the month context is URL/localStorage-backed and shared across monthly pages.
+  2. **Configuration**: six company-level versioned pages (compositions, calc schemes, workday parameters, position assembly, global fields/formulas, global parameters) instead of inline prototype panels.
+  3. **Month lifecycle**: an explicit draft → calculated → confirmed → paid state machine with visible calculation runs, failed-run retention, paid snapshots, and unlock-with-reason; the prototype simulates state only.
+  4. **Imports and input**: a real preview/commit batch model with source coloring, row-level errors/warnings, superseded history, `input_version`, and manual-input provenance; the prototype mocks the wizard.
+  5. **Formula editor**: the production engine validates syntax/unknown/arity/cycle/scale/range errors, dependency order, aggregate coverage, and employee/synthetic trial; the prototype uses a simplified JS evaluator.
+  6. **Results and documents**: dynamic columns, detail drawer with formula/attendance/config provenance, WeasyPrint PDF payslips, asynchronous ZIP/merged/Excel exports with TTL, and frozen-path department/cost reports; the prototype has no historical snapshot replay and simulates export jobs.
+  7. **Cost statistics**: three-state budgets over frozen cost paths with an unassigned row and drill-down; deleted cost-center ghost rows are not replayed (not a contract).
+  8. **Permissions**: V1 requires login only (`payroll_access`); RBAC and department scopes stay out of scope as the prototype implies no implementation.
+- The implemented demo dataset, error-code matrix, test gates, and the executable 18-step walkthrough are documented in [`docs/payroll.md`](../payroll.md).
 
 ---
 

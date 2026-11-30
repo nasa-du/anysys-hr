@@ -315,6 +315,33 @@ export async function createPosition(input: {
   return response.data
 }
 
+/**
+ * Create the minimum organization for a payroll test: a company, one
+ * department, and one position that the caller can assign to employees.
+ */
+export async function createCompanyWithOrg(): Promise<{
+  company: ApiCompany
+  department: ApiDepartment
+  position: ApiPosition
+}> {
+  const company = await createCompany({
+    company_code: randomCompanyCode(),
+    company_name: randomCompanyName(),
+  })
+  const department = await createDepartment({
+    company_id: company.id,
+    dept_code: randomDepartmentCode(),
+    dept_name: "总部",
+  })
+  const position = await createPosition({
+    company_id: company.id,
+    position_code: randomPositionCode(),
+    position_name: "专员",
+    dept_id: department.id,
+  })
+  return { company, department, position }
+}
+
 export async function createCostCenter(input: {
   company_id: string
   cost_org_code: string
@@ -791,6 +818,17 @@ export async function confirmPayrollMonth(
 ): Promise<void> {
   await ensureAuthenticated()
   await PayrollMonthsService.confirmPayrollMonth({
+    path: { month },
+    query: { company_id: companyId },
+  })
+}
+
+export async function unconfirmPayrollMonth(
+  companyId: string,
+  month: string,
+): Promise<void> {
+  await ensureAuthenticated()
+  await PayrollMonthsService.unconfirmPayrollMonth({
     path: { month },
     query: { company_id: companyId },
   })

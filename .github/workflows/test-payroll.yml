@@ -14,8 +14,9 @@ jobs:
   # suites, and the three formula endpoints through the production path. C1
   # adds the pure calculation kernel, its golden/consistency/context/attendance
   # adapter tests, and the real-database golden cases. C2 adds the month
-  # lifecycle contract plus the three calculate API smokes. Coverage gates both
-  # formula/* and calc/* from spec sections 18.5 and 20.
+  # lifecycle contract plus the three calculate API smokes. D4 adds the
+  # 81-operation error-code matrix. Coverage gates both formula/* and calc/*
+  # from spec sections 18.5 and 20.
   test-payroll-golden:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -64,6 +65,7 @@ jobs:
             tests/payroll/test_exports_worker.py \
             tests/payroll/test_schemas.py \
             tests/payroll/test_error_model.py \
+            tests/payroll/test_error_code_matrix.py \
             tests/payroll/test_access.py
           uv run coverage report --fail-under=95 \
             --include='app/services/payroll/formula/*,app/services/payroll/calc/*'
@@ -72,7 +74,9 @@ jobs:
 
   test-payroll-migrations:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The D4 seed now completes C4's configuration, attendance, and payroll
+    # through the real services; the seed gate runs the small scale twice.
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

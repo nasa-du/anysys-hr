@@ -1,7 +1,17 @@
 import { expect, type Page, test } from "@playwright/test"
 
-import { createCompany } from "./utils/api"
-import { randomCompanyCode, randomCompanyName } from "./utils/random"
+import {
+  createCompany,
+  createCompanyWithOrg,
+  createEmployee,
+} from "./utils/api"
+import { setActiveCompany, switchCompany } from "./utils/company"
+import {
+  randomCompanyCode,
+  randomCompanyName,
+  randomEmployeeName,
+  randomEmployeeNo,
+} from "./utils/random"
 
 const MONTHLY_MODULES = [
   { link: "工资列表", path: "/payroll/results", heading: "工资列表" },
@@ -43,11 +53,16 @@ function currentShanghaiMonth(): string {
   }).format(new Date())
 }
 
-async function switchCompany(page: Page, name: string) {
-  const switcher = page.getByRole("combobox", { name: "切换公司" })
-  await switcher.click()
-  await page.getByRole("option", { name, exact: true }).click()
-  await expect(switcher).toContainText(name)
+async function createNavigationCompany(page: Page) {
+  const { company, department, position } = await createCompanyWithOrg()
+  const employee = await createEmployee({
+    employee_no: randomEmployeeNo(),
+    name: randomEmployeeName(),
+    dept_id: department.id,
+    position_id: position.id,
+  })
+  await setActiveCompany(page, company.id)
+  return { company, department, position, employee }
 }
 
 async function expectMonthlyShell(page: Page) {
@@ -79,6 +94,7 @@ async function expectNoMonthContext(page: Page) {
 test("the sidebar shows the five monthly and six configuration payroll groups", async ({
   page,
 }) => {
+  await createNavigationCompany(page)
   await page.goto("/")
 
   const monthlyGroup = page
@@ -99,6 +115,7 @@ test("the sidebar shows the five monthly and six configuration payroll groups", 
 test("every payroll module resolves with the correct month context", async ({
   page,
 }) => {
+  const { employee } = await createNavigationCompany(page)
   await page.goto("/payroll/results")
 
   for (const { link, path, heading } of MONTHLY_MODULES) {
@@ -119,7 +136,7 @@ test("every payroll module resolves with the correct month context", async ({
     await expectNoMonthContext(page)
   }
 
-  await page.goto("/payroll/payslips/E4001")
+  await page.goto(`/payroll/payslips/${employee.employee_no}`)
   await expect(
     page.getByRole("heading", { name: "工资条详情", exact: true }),
   ).toBeVisible()
@@ -129,6 +146,7 @@ test("every payroll module resolves with the correct month context", async ({
 test("the bare payroll path redirects to the payroll list", async ({
   page,
 }) => {
+  await createNavigationCompany(page)
   await page.goto("/payroll")
 
   await expect(page).toHaveURL(/\/payroll\/results\?month=/)
@@ -140,6 +158,7 @@ test("the bare payroll path redirects to the payroll list", async ({
 test("the payroll month defaults to the current Shanghai month", async ({
   page,
 }) => {
+  await createNavigationCompany(page)
   await page.goto("/payroll/results")
 
   await expect(page.getByLabel("薪资月份")).toHaveValue(currentShanghaiMonth())
@@ -148,6 +167,7 @@ test("the payroll month defaults to the current Shanghai month", async ({
 test("the payroll month persists across monthly pages and reloads", async ({
   page,
 }) => {
+  await createNavigationCompany(page)
   await page.goto("/payroll/results")
 
   await page.getByLabel("薪资月份").fill("2026-09")
@@ -177,6 +197,7 @@ test("the payroll month persists across monthly pages and reloads", async ({
 })
 
 test("configuration pages never mount month context", async ({ page }) => {
+  await createNavigationCompany(page)
   for (const { path } of CONFIG_MODULES) {
     await page.goto(path)
     await expectNoMonthContext(page)

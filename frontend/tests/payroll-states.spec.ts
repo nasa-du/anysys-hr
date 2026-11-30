@@ -1,7 +1,15 @@
 import { expect, type Page, type Route, test } from "@playwright/test"
 
-import { createCompany } from "./utils/api"
+import {
+  confirmPayrollMonth,
+  createCompany,
+  payPayrollMonth,
+  unconfirmPayrollMonth,
+  unlockPayrollMonth,
+  updatePayrollInput,
+} from "./utils/api"
 import { setActiveCompany } from "./utils/company"
+import { PAYROLL_MONTH, seedPayrollCompany } from "./utils/payroll"
 import { randomCompanyCode, randomCompanyName } from "./utils/random"
 
 const REQUEST_DELAY_MS = 1_500
@@ -29,6 +37,7 @@ async function createActiveCompany(page: Page) {
 test("payroll pages show the shared loading state while companies load", async ({
   page,
 }) => {
+  await createActiveCompany(page)
   await page.route(/\/api\/v1\/companies\/\?/, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, REQUEST_DELAY_MS))
     await route.continue()
@@ -65,6 +74,7 @@ test("a fresh company sees the payroll empty states without month context on con
 test("a failed company list shows the shared error state and recovers on retry", async ({
   page,
 }) => {
+  await createActiveCompany(page)
   await page.route(/\/api\/v1\/companies\/\?/, failWithInternalError)
 
   await page.goto("/payroll/results")
@@ -101,4 +111,44 @@ test("the payroll month bar stacks within a narrow viewport", async ({
     () => document.documentElement.scrollWidth - window.innerWidth,
   )
   expect(overflow).toBeLessThanOrEqual(1)
+})
+
+test("a paid month shows the frozen snapshot and unlocking marks it stale", async ({
+  page,
+}) => {
+  const seeded = await seedPayrollCompany()
+  await confirmPayrollMonth(seeded.companyId, PAYROLL_MONTH)
+  await payPayrollMonth(seeded.companyId, PAYROLL_MONTH)
+  await setActiveCompany(page, seeded.companyId)
+
+  await page.goto(`/payroll/results?month=${PAYROLL_MONTH}`)
+  await expect(page.getByTestId("payroll-status-badge")).toHaveText("已发放")
+  await expect(page.getByTestId("results-notice-snapshot")).toContainText(
+    "已发快照",
+  )
+
+  await unlockPayrollMonth(seeded.companyId, PAYROLL_MONTH, "状态测试：解锁")
+  await unconfirmPayrollMonth(seeded.companyId, PAYROLL_MONTH)
+  await updatePayrollInput(seeded.companyId, PAYROLL_MONTH, seeded.employeeId, [
+    { field_key: "phone_allowance", value: "150.00" },
+  ])
+
+  await page.reload()
+  await expect(page.getByTestId("results-notice-unlocked")).toContainText(
+    "已发快照",
+  )
+  await expect(page.getByTestId("results-notice-needs-recalc")).toBeVisible()
+})
+
+test("the dark theme renders payroll content", async ({ page }) => {
+  await createActiveCompany(page)
+  await page.goto("/payroll/results")
+  await page.getByTestId("theme-button").click()
+  await page.getByTestId("dark-mode").click()
+
+  await expect(page.locator("html")).toHaveClass(/dark/)
+  await expect(page.getByTestId("payroll-month-bar")).toBeVisible()
+  await expect(
+    page.getByRole("heading", { name: "工资列表", exact: true }),
+  ).toBeVisible()
 })

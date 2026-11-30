@@ -620,9 +620,7 @@ def build_preview_views(
     stored = _stored_values(session, [result.id for result in results])
     views: list[PayslipView] = []
     for result in results:
-        entries, totals = _entries_from_stored(
-            field_rows, stored.get(result.id, {})
-        )
+        entries, totals = _entries_from_stored(field_rows, stored.get(result.id, {}))
         views.append(
             _preview_view_from_entries(
                 company_name=company_name,

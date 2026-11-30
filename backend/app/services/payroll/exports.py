@@ -99,7 +99,9 @@ class Selection:
     def payload(self) -> dict[str, Any]:
         if self.employee_ids is not None:
             return {
-                "employee_ids": sorted(str(employee_id) for employee_id in self.employee_ids)
+                "employee_ids": sorted(
+                    str(employee_id) for employee_id in self.employee_ids
+                )
             }
         data: dict[str, Any] = {}
         if self.dept_id is not None:
@@ -151,9 +153,7 @@ def free_disk_bytes(exports_dir: Path) -> int:
     return shutil.disk_usage(exports_dir).free
 
 
-def safe_artifact_path(
-    exports_dir: Path, artifact_path: str | None
-) -> Path | None:
+def safe_artifact_path(exports_dir: Path, artifact_path: str | None) -> Path | None:
     """Resolve a generated artifact name inside the export directory.
 
     Artifact names are generated job ids, never user input. A path with a
@@ -196,9 +196,7 @@ def _resolve_source(
     mode: ExportMode,
 ) -> tuple[_Source, PayrollMonth | None]:
     get_company_or_404(session, company_id)
-    month_public = month_service.get_month(
-        session, company_id=company_id, month=month
-    )
+    month_public = month_service.get_month(session, company_id=company_id, month=month)
     month_row = month_state.existing_month(session, company_id, month)
     snapshot = (
         snapshot_service.latest_snapshot(session, month_row.id)
@@ -239,9 +237,7 @@ def _resolve_source(
 
 def _keyword_matches(employee_no: str, employee_name: str, keyword: str) -> bool:
     needle = keyword.casefold()
-    return (
-        needle in employee_no.casefold() or needle in employee_name.casefold()
-    )
+    return needle in employee_no.casefold() or needle in employee_name.casefold()
 
 
 def _snapshot_candidates(
@@ -262,9 +258,9 @@ def _snapshot_candidates(
                 for node in path
             ):
                 continue
-        if selection.position_id is not None and str(
-            raw.get("position_id")
-        ) != str(selection.position_id):
+        if selection.position_id is not None and str(raw.get("position_id")) != str(
+            selection.position_id
+        ):
             continue
         employee_no = str(raw.get("employee_no", ""))
         employee_name = str(raw.get("employee_name", ""))
@@ -531,9 +527,7 @@ def selection_from_job(job: PayrollExport) -> Selection:
     keyword = stored.get("keyword")
     return Selection(
         dept_id=uuid.UUID(str(dept_id)) if dept_id is not None else None,
-        position_id=(
-            uuid.UUID(str(position_id)) if position_id is not None else None
-        ),
+        position_id=(uuid.UUID(str(position_id)) if position_id is not None else None),
         keyword=str(keyword) if keyword is not None else None,
     )
 
@@ -546,10 +540,7 @@ def job_source(session: Session, job: PayrollExport) -> tuple[_Source, PayrollMo
         raise _fail(PayrollErrorCode.SOURCE_CHANGED)
     if job.snapshot_id is not None:
         snapshot = session.get(PayrollMonthSnapshot, job.snapshot_id)
-        if (
-            snapshot is None
-            or snapshot.payroll_month_id != month_row.id
-        ):
+        if snapshot is None or snapshot.payroll_month_id != month_row.id:
             raise _fail(PayrollErrorCode.SOURCE_CHANGED)
         return (
             _Source(
@@ -688,9 +679,7 @@ def list_export_jobs(
     if month is not None:
         month_start = month.replace(day=1)
         statement = statement.where(col(PayrollExport.month) == month_start)
-        count_statement = count_statement.where(
-            col(PayrollExport.month) == month_start
-        )
+        count_statement = count_statement.where(col(PayrollExport.month) == month_start)
     if export_type is not None:
         statement = statement.where(col(PayrollExport.export_type) == export_type)
         count_statement = count_statement.where(
@@ -702,12 +691,8 @@ def list_export_jobs(
     statement = statement.order_by(
         col(PayrollExport.created_at).desc(), col(PayrollExport.id).desc()
     )
-    rows, count = paginate(
-        session, statement, count_statement, skip=skip, limit=limit
-    )
-    return ExportJobsPublic(
-        data=[export_job_public(job) for job in rows], count=count
-    )
+    rows, count = paginate(session, statement, count_statement, skip=skip, limit=limit)
+    return ExportJobsPublic(data=[export_job_public(job) for job in rows], count=count)
 
 
 def get_export_job(session: Session, job_id: uuid.UUID) -> PayrollExport:
@@ -734,9 +719,11 @@ def download_export(
     """Validate a job artifact, count the download, and return its path."""
     job = get_export_job(session, job_id)
     now = get_datetime_utc()
-    if job.status is PayrollExportStatus.EXPIRED or (
-        job.expires_at is not None and job.expires_at <= now
-    ) or job.artifact_deleted_at is not None:
+    if (
+        job.status is PayrollExportStatus.EXPIRED
+        or (job.expires_at is not None and job.expires_at <= now)
+        or job.artifact_deleted_at is not None
+    ):
         raise _fail(PayrollErrorCode.EXPORT_EXPIRED)
     if job.status is PayrollExportStatus.FAILED:
         raise _fail(PayrollErrorCode.EXPORT_FAILED)

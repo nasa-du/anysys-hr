@@ -103,9 +103,7 @@ def _candidates() -> list[ExportCandidate]:
 
 
 @pytest.mark.performance
-def test_five_hundred_employee_zip_within_budget(
-    db: Session, tmp_path: Path
-) -> None:
+def test_five_hundred_employee_zip_within_budget(db: Session, tmp_path: Path) -> None:
     job = create_payroll_export(
         db,
         status=PayrollExportStatus.RUNNING,

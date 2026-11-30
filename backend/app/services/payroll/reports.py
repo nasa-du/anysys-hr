@@ -136,7 +136,10 @@ def _path_nodes(raw: Any) -> list[Mapping[str, Any]]:
     return [
         node
         for node in raw
-        if isinstance(node, Mapping) and "id" in node and "code" in node and "name" in node
+        if isinstance(node, Mapping)
+        and "id" in node
+        and "code" in node
+        and "name" in node
     ]
 
 
@@ -340,9 +343,7 @@ def build_department_summary(
     elif month_row.status is PayrollMonthStatus.PAID:
         if snapshot is not None:
             data_source = "snapshot"
-            payload = (
-                snapshot.payload if isinstance(snapshot.payload, Mapping) else {}
-            )
+            payload = snapshot.payload if isinstance(snapshot.payload, Mapping) else {}
             entries = _snapshot_entries(payload)
     elif success_run is not None:
         data_source = "current"
@@ -411,9 +412,7 @@ def _record_export(
         format="xlsx",
         mode=None,
         snapshot_id=(
-            snapshot.id
-            if data_source == "snapshot" and snapshot is not None
-            else None
+            snapshot.id if data_source == "snapshot" and snapshot is not None else None
         ),
         snapshot_version=(
             snapshot.version

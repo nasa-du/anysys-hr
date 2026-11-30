@@ -302,13 +302,11 @@ def test_current_month_builds_an_inclusive_frozen_path_tree(
     for key in AMOUNT_KEYS:
         assert Decimal(body["totals"][key]) == company_totals[key]
     # gross + social + tax + advances = net
-    assert (
-        Decimal(body["totals"]["gross"])
-        + Decimal(body["totals"]["social_this"])
-        + Decimal(body["totals"]["tax"])
-        + Decimal(body["totals"]["paid_advance"])
-        == Decimal(body["totals"]["net"])
-    )
+    assert Decimal(body["totals"]["gross"]) + Decimal(
+        body["totals"]["social_this"]
+    ) + Decimal(body["totals"]["tax"]) + Decimal(
+        body["totals"]["paid_advance"]
+    ) == Decimal(body["totals"]["net"])
 
 
 def test_paid_month_reads_the_latest_snapshot_and_freezes_paths(
@@ -317,15 +315,16 @@ def test_paid_month_reads_the_latest_snapshot_and_freezes_paths(
     workbench: ReportFixture,
     db: Session,
 ) -> None:
-    current = _report(
-        client, superuser_token_headers, workbench.company_id
-    ).json()
-    assert _action(
-        client,
-        superuser_token_headers,
-        "confirm",
-        company_id=workbench.company_id,
-    ).status_code == 200
+    current = _report(client, superuser_token_headers, workbench.company_id).json()
+    assert (
+        _action(
+            client,
+            superuser_token_headers,
+            "confirm",
+            company_id=workbench.company_id,
+        ).status_code
+        == 200
+    )
     paid = _action(
         client,
         superuser_token_headers,
@@ -389,9 +388,7 @@ def test_draft_with_old_results_summarizes_them_and_marks_needs_recalc(
 ) -> None:
     db.expire_all()
     month_row = db.exec(
-        select(PayrollMonth).where(
-            col(PayrollMonth.company_id) == workbench.company_id
-        )
+        select(PayrollMonth).where(col(PayrollMonth.company_id) == workbench.company_id)
     ).one()
     month_row.status = PayrollMonthStatus.DRAFT
     db.add(month_row)

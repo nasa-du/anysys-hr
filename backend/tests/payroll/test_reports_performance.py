@@ -48,9 +48,7 @@ def test_one_thousand_employee_department_summary_within_budget(
     db: Session,
 ) -> None:
     company = create_company(db)
-    root = create_department(
-        db, company=company, dept_code="DPERF", dept_name="总部"
-    )
+    root = create_department(db, company=company, dept_code="DPERF", dept_name="总部")
     child = create_department(
         db, company=company, parent=root, dept_code="DCHILD", dept_name="生产部"
     )
@@ -118,9 +116,7 @@ def test_one_thousand_employee_department_summary_within_budget(
 
     amount_fields = list(
         db.exec(
-            select(SalaryFieldDef).where(
-                col(SalaryFieldDef.field_key).in_(AMOUNT_KEYS)
-            )
+            select(SalaryFieldDef).where(col(SalaryFieldDef.field_key).in_(AMOUNT_KEYS))
         ).all()
     )
     assert amount_fields

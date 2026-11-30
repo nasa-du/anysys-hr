@@ -92,9 +92,7 @@ def _fail_row(job: PayrollExport, code: PayrollErrorCode, now: datetime) -> None
         job.started_at = now
 
 
-def recover_running_jobs(
-    session: Session, *, now: datetime | None = None
-) -> int:
+def recover_running_jobs(session: Session, *, now: datetime | None = None) -> int:
     """Fail every leftover ``running`` job at worker startup (``worker_lost``).
 
     The worker is a single instance; any running row when it starts belongs to
@@ -144,9 +142,7 @@ def claim_next_job(session: Session) -> PayrollExport | None:
     statement = (
         select(PayrollExport)
         .where(col(PayrollExport.status) == PayrollExportStatus.QUEUED)
-        .order_by(
-            col(PayrollExport.created_at).asc(), col(PayrollExport.id).asc()
-        )
+        .order_by(col(PayrollExport.created_at).asc(), col(PayrollExport.id).asc())
         .with_for_update(skip_locked=True)
     )
     job = session.exec(statement).first()
@@ -188,9 +184,7 @@ def _build_views(
     month_label = job.month.strftime("%Y-%m")
     if source.snapshot is not None:
         payload = (
-            source.snapshot.payload
-            if isinstance(source.snapshot.payload, dict)
-            else {}
+            source.snapshot.payload if isinstance(source.snapshot.payload, dict) else {}
         )
         views: list[tuple[export_service.ExportCandidate, PayslipView]] = []
         for candidate in candidates:
@@ -325,15 +319,11 @@ def _render_merged(
 
 
 def _artifact_name(job: PayrollExport) -> str:
-    extension = (
-        "zip" if job.export_type is PayrollExportType.PAYSLIP_ZIP else "pdf"
-    )
+    extension = "zip" if job.export_type is PayrollExportType.PAYSLIP_ZIP else "pdf"
     return f"{job.id}.{extension}"
 
 
-def process_job(
-    session: Session, job: PayrollExport, exports_dir: Path
-) -> None:
+def process_job(session: Session, job: PayrollExport, exports_dir: Path) -> None:
     """Render one claimed job to completion or a permanent failure."""
     target = exports_dir / _artifact_name(job)
     tmp_path = exports_dir / f".{job.id}.tmp"

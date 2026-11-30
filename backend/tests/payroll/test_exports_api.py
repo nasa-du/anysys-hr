@@ -70,9 +70,7 @@ def _list(
     )
 
 
-def _download(
-    client: TestClient, headers: dict[str, str], job_id: uuid.UUID
-) -> Any:
+def _download(client: TestClient, headers: dict[str, str], job_id: uuid.UUID) -> Any:
     return client.get(_url(f"/exports/{job_id}/download"), headers=headers)
 
 
@@ -202,11 +200,11 @@ def test_all_export_endpoints_require_login(
     client: TestClient, workbench: ExportFixture
 ) -> None:
     job_id = uuid.uuid4()
-    assert _create(client, {}, _preview_payload(workbench.company_id)).status_code == 401
-    assert _list(client, {}, workbench.company_id).status_code == 401
     assert (
-        client.get(_url(f"/exports/{job_id}"), headers={}).status_code == 401
+        _create(client, {}, _preview_payload(workbench.company_id)).status_code == 401
     )
+    assert _list(client, {}, workbench.company_id).status_code == 401
+    assert client.get(_url(f"/exports/{job_id}"), headers={}).status_code == 401
     assert _download(client, {}, job_id).status_code == 401
 
 
@@ -411,9 +409,7 @@ def test_explicit_employee_subset_and_scope_errors(
     outsider = _create(
         client,
         superuser_token_headers,
-        _preview_payload(
-            workbench.company_id, employee_ids=[str(uuid.uuid4())]
-        ),
+        _preview_payload(workbench.company_id, employee_ids=[str(uuid.uuid4())]),
     )
     assert outsider.status_code == 409
     assert _detail(outsider)["code"] == "employee_not_in_scope"
@@ -588,9 +584,7 @@ def test_list_is_the_audit_list_with_filters_and_pagination(
     )
 
     other_company = create_company(db)
-    assert (
-        _list(client, superuser_token_headers, other_company.id).json()["count"] == 0
-    )
+    assert _list(client, superuser_token_headers, other_company.id).json()["count"] == 0
 
 
 def test_detail_and_missing_job(

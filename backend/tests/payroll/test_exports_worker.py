@@ -213,9 +213,7 @@ def test_zip_job_renders_sanitized_members_with_progress(
 ) -> None:
     exports_dir = tmp_path / "exports"
     exports_dir.mkdir()
-    created = _create_preview_job(
-        client, superuser_token_headers, workbench.company_id
-    )
+    created = _create_preview_job(client, superuser_token_headers, workbench.company_id)
 
     assert worker.process_next_job(db, exports_dir) is True
 
@@ -362,9 +360,7 @@ def test_preview_source_change_fails_without_retry(
 ) -> None:
     exports_dir = tmp_path / "exports"
     exports_dir.mkdir()
-    created = _create_preview_job(
-        client, superuser_token_headers, workbench.company_id
-    )
+    created = _create_preview_job(client, superuser_token_headers, workbench.company_id)
     recalculated = _calculate(client, superuser_token_headers, workbench.company_id)
     assert recalculated.status_code == 200, recalculated.text
 
@@ -388,9 +384,7 @@ def test_disk_guard_fails_the_job(
 ) -> None:
     exports_dir = tmp_path / "exports"
     exports_dir.mkdir()
-    created = _create_preview_job(
-        client, superuser_token_headers, workbench.company_id
-    )
+    created = _create_preview_job(client, superuser_token_headers, workbench.company_id)
     monkeypatch.setattr(worker, "free_disk_bytes", lambda _path: 0)
     assert worker.process_next_job(db, exports_dir) is True
     job = _refresh(db, uuid.UUID(created["id"]))
@@ -409,9 +403,7 @@ def test_artifact_size_limit_fails_and_leaves_no_file(
 ) -> None:
     exports_dir = tmp_path / "exports"
     exports_dir.mkdir()
-    created = _create_preview_job(
-        client, superuser_token_headers, workbench.company_id
-    )
+    created = _create_preview_job(client, superuser_token_headers, workbench.company_id)
     monkeypatch.setattr(export_service, "MAX_ARTIFACT_BYTES", 1)
     assert worker.process_next_job(db, exports_dir) is True
     job = _refresh(db, uuid.UUID(created["id"]))
@@ -477,9 +469,7 @@ def test_housekeeping_expires_artifacts_and_removes_orphans(
     old_time = (now - timedelta(hours=2)).timestamp()
     os.utime(old_tmp, (old_time, old_time))
 
-    timed_out, expired, orphans = worker.housekeeping(
-        db, exports_dir, now=now
-    )
+    timed_out, expired, orphans = worker.housekeeping(db, exports_dir, now=now)
     assert timed_out == 0
     assert expired == 1
     assert orphans == 2
@@ -500,9 +490,7 @@ def test_hard_timeout_fails_a_running_job_with_worker_lost(
 ) -> None:
     exports_dir = tmp_path / "exports"
     exports_dir.mkdir()
-    created = _create_preview_job(
-        client, superuser_token_headers, workbench.company_id
-    )
+    created = _create_preview_job(client, superuser_token_headers, workbench.company_id)
     job = _refresh(db, uuid.UUID(created["id"]))
     # Simulate a job whose 10-minute deadline has already passed.
     job.status = PayrollExportStatus.RUNNING
@@ -537,9 +525,7 @@ def test_run_worker_processes_a_job_and_stops(
     tmp_path: Path,
 ) -> None:
     exports_dir = tmp_path / "exports"
-    created = _create_preview_job(
-        client, superuser_token_headers, workbench.company_id
-    )
+    created = _create_preview_job(client, superuser_token_headers, workbench.company_id)
     worker.run_worker(
         exports_dir=exports_dir,
         poll_seconds=0,

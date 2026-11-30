@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import {
   Table,
@@ -17,6 +18,7 @@ import { usePayrollMonth } from "@/contexts/PayrollMonthContext"
 import { PAYROLL_MONTH_STATUS_LABELS } from "@/lib/payroll-enums"
 import { usePayrollMonth as usePayrollMonthQuery } from "../months/queries"
 import { EmptyState, ErrorState, LoadingState } from "../shared/StateViews"
+import { BatchExportDialog } from "./BatchExportDialog"
 import { PayslipModeFallback } from "./PayslipModeFallback"
 import { PayslipModeSwitch } from "./PayslipModeSwitch"
 import {
@@ -31,6 +33,7 @@ interface PayslipsWorkspaceProps {
   companyId: string
   search: PayslipSearch
   onSearchChange: (patch: Partial<PayslipSearch>) => void
+  onExportCreated?: () => void
 }
 
 function matchesKeyword(employee: PayslipEmployee, keyword: string): boolean {
@@ -50,14 +53,21 @@ export function PayslipsWorkspace({
   companyId,
   search,
   onSearchChange,
+  onExportCreated,
 }: PayslipsWorkspaceProps) {
   const { month } = usePayrollMonth()
   const monthQuery = usePayrollMonthQuery(companyId, month)
   const [keyword, setKeyword] = useState("")
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [batchOpen, setBatchOpen] = useState(false)
 
   useEffect(() => {
     setKeyword("")
   }, [])
+
+  useEffect(() => {
+    if (month) setSelectedIds(new Set())
+  }, [month])
 
   const monthData = monthQuery.data
   const { effectiveMode, availability } = payslipModeState(
@@ -128,6 +138,33 @@ export function PayslipsWorkspace({
     effectiveMode === "official"
       ? employees.filter((employee) => matchesKeyword(employee, keyword))
       : employees
+  const selectedEmployeeIds = visibleEmployees
+    .filter((employee) => selectedIds.has(employee.employeeId))
+    .map((employee) => employee.employeeId)
+  const allSelected =
+    visibleEmployees.length > 0 &&
+    selectedEmployeeIds.length === visibleEmployees.length
+  const someSelected = selectedEmployeeIds.length > 0 && !allSelected
+  const filteredEmployeeCount =
+    effectiveMode === "preview"
+      ? (previewData?.count ?? employees.length)
+      : visibleEmployees.length
+
+  const toggleEmployee = (employeeId: string, checked: boolean) => {
+    setSelectedIds((current) => {
+      const next = new Set(current)
+      if (checked) next.add(employeeId)
+      else next.delete(employeeId)
+      return next
+    })
+  }
+  const toggleAll = (checked: boolean) => {
+    setSelectedIds(
+      checked
+        ? new Set(visibleEmployees.map((employee) => employee.employeeId))
+        : new Set(),
+    )
+  }
 
   const loading =
     (effectiveMode === "official" && snapshotQuery.isLoading) ||
@@ -161,7 +198,10 @@ export function PayslipsWorkspace({
               aria-label="搜索工号或姓名"
               className="pl-8"
               value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
+              onChange={(event) => {
+                setKeyword(event.target.value)
+                setSelectedIds(new Set())
+              }}
             />
           </div>
         </div>
@@ -172,6 +212,25 @@ export function PayslipsWorkspace({
                 PAYROLL_MONTH_STATUS_LABELS[monthData.status]
               }`}
         </Badge>
+        <div className="ml-auto flex items-center gap-2">
+          {selectedEmployeeIds.length > 0 && (
+            <span
+              className="text-sm text-muted-foreground"
+              data-testid="payslip-selected-count"
+            >
+              已选 {selectedEmployeeIds.length} 人
+            </span>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            data-testid="payslip-batch-export"
+            disabled={visibleEmployees.length === 0}
+            onClick={() => setBatchOpen(true)}
+          >
+            批量导出
+          </Button>
+        </div>
       </div>
 
       {loading ? (
@@ -216,6 +275,16 @@ export function PayslipsWorkspace({
         <Table data-testid="payslip-employee-table">
           <TableHeader>
             <TableRow>
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label="全选当前筛选员工"
+                  data-testid="payslip-select-all"
+                  checked={
+                    allSelected ? true : someSelected ? "indeterminate" : false
+                  }
+                  onCheckedChange={(checked) => toggleAll(checked === true)}
+                />
+              </TableHead>
               <TableHead>工号</TableHead>
               <TableHead>姓名</TableHead>
               <TableHead>部门</TableHead>
@@ -229,6 +298,16 @@ export function PayslipsWorkspace({
                 key={employee.employeeId}
                 data-testid={`payslip-employee-${employee.employeeNo}`}
               >
+                <TableCell>
+                  <Checkbox
+                    aria-label={`选择 ${employee.employeeNo} ${employee.employeeName}`}
+                    data-testid={`payslip-select-${employee.employeeNo}`}
+                    checked={selectedIds.has(employee.employeeId)}
+                    onCheckedChange={(checked) =>
+                      toggleEmployee(employee.employeeId, checked === true)
+                    }
+                  />
+                </TableCell>
                 <TableCell>{employee.employeeNo}</TableCell>
                 <TableCell>{employee.employeeName}</TableCell>
                 <TableCell>{employee.deptName}</TableCell>
@@ -250,6 +329,19 @@ export function PayslipsWorkspace({
           </TableBody>
         </Table>
       )}
+
+      <BatchExportDialog
+        open={batchOpen}
+        onOpenChange={setBatchOpen}
+        companyId={companyId}
+        month={month}
+        mode={effectiveMode}
+        availability={availability}
+        keyword={keyword}
+        employeeCount={filteredEmployeeCount}
+        selectedIds={selectedEmployeeIds}
+        onCreated={() => onExportCreated?.()}
+      />
     </div>
   )
 }

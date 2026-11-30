@@ -296,6 +296,67 @@ def render_payslip_html(view: PayslipView) -> str:
     )
 
 
+def render_merged_payslip_html(views: list[PayslipView]) -> str:
+    """Render one HTML document with one payslip page per employee.
+
+    The merged batch reuses the single-payslip markup and embeds the font once
+    for the whole document; no PDF-merging library is involved.
+    """
+    return _ENVIRONMENT.get_template("payslip_merged.html").render(
+        views=views,
+        month_label=views[0].month_label if views else "",
+        font_face_css=_font_face_css(),
+    )
+
+
+def render_merged_payslip_pdf(views: list[PayslipView]) -> tuple[bytes, int]:
+    """Render all employees into one PDF, one page per employee by default."""
+    return render_payslip_pdf(render_merged_payslip_html(views))
+
+
+def snapshot_entry(
+    payload: Mapping[str, Any], *, employee_id: uuid.UUID
+) -> Mapping[str, Any] | None:
+    """Return one employee's frozen snapshot entry, if present."""
+    return _snapshot_employee(payload, employee_id=employee_id)
+
+
+def official_view(
+    *,
+    company_name: str,
+    month_label: str,
+    entry: Mapping[str, Any],
+    snapshot: PayrollMonthSnapshot,
+) -> PayslipView:
+    """Build the official document view from one paid snapshot entry."""
+    return _official_view(
+        company_name=company_name,
+        month_label=month_label,
+        entry=entry,
+        snapshot=snapshot,
+    )
+
+
+def preview_view(
+    session: Session,
+    *,
+    company_name: str,
+    month_label: str,
+    result: PayrollResult,
+    employee: Employee,
+    month_public: PayrollMonthPublic,
+) -> PayslipView:
+    """Build the preview document view from one current result row."""
+    return _preview_view(
+        session,
+        company_name=company_name,
+        month_label=month_label,
+        result=result,
+        employee=employee,
+        month_public=month_public,
+    )
+
+
 def render_payslip_pdf(html: str) -> tuple[bytes, int]:
     """Render the PDF and report its page count without a PDF parsing library."""
     font_config = FontConfiguration()
@@ -426,10 +487,8 @@ def _official_view(
     )
 
 
-def _current_entries(
-    session: Session, *, result: PayrollResult
-) -> tuple[list[_FieldEntry], dict[str, str]]:
-    field_rows = list(
+def _active_field_rows(session: Session) -> list[SalaryFieldDef]:
+    return list(
         session.exec(
             select(SalaryFieldDef)
             .where(col(SalaryFieldDef.is_active).is_(True))
@@ -439,14 +498,27 @@ def _current_entries(
             )
         ).all()
     )
-    stored = {
-        value.field_def_id: value.value
-        for value in session.exec(
-            select(PayrollResultValue).where(
-                col(PayrollResultValue.result_id) == result.id
-            )
-        ).all()
-    }
+
+
+def _stored_values(
+    session: Session, result_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, dict[uuid.UUID, Decimal]]:
+    if not result_ids:
+        return {}
+    grouped: dict[uuid.UUID, dict[uuid.UUID, Decimal]] = {}
+    for value in session.exec(
+        select(PayrollResultValue).where(
+            col(PayrollResultValue.result_id).in_(result_ids)
+        )
+    ).all():
+        grouped.setdefault(value.result_id, {})[value.field_def_id] = value.value
+    return grouped
+
+
+def _entries_from_stored(
+    field_rows: list[SalaryFieldDef],
+    stored: Mapping[uuid.UUID, Decimal],
+) -> tuple[list[_FieldEntry], dict[str, str]]:
     entries: list[_FieldEntry] = []
     totals: dict[str, str] = {}
     for field in field_rows:
@@ -470,16 +542,24 @@ def _current_entries(
     return entries, totals
 
 
-def _preview_view(
-    session: Session,
+def _current_entries(
+    session: Session, *, result: PayrollResult
+) -> tuple[list[_FieldEntry], dict[str, str]]:
+    field_rows = _active_field_rows(session)
+    stored = _stored_values(session, [result.id])
+    return _entries_from_stored(field_rows, stored.get(result.id, {}))
+
+
+def _preview_view_from_entries(
     *,
     company_name: str,
     month_label: str,
     result: PayrollResult,
     employee: Employee,
     month_public: PayrollMonthPublic,
+    entries: list[_FieldEntry],
+    totals: dict[str, str],
 ) -> PayslipView:
-    entries, totals = _current_entries(session, result=result)
     values = {field.field_key: field.value for field in entries}
     return PayslipView(
         mode="preview",
@@ -497,6 +577,62 @@ def _preview_view(
         summary=_summary(values),
         generated_at=datetime.now(SHANGHAI).strftime("%Y-%m-%d %H:%M:%S"),
     )
+
+
+def _preview_view(
+    session: Session,
+    *,
+    company_name: str,
+    month_label: str,
+    result: PayrollResult,
+    employee: Employee,
+    month_public: PayrollMonthPublic,
+) -> PayslipView:
+    entries, totals = _current_entries(session, result=result)
+    return _preview_view_from_entries(
+        company_name=company_name,
+        month_label=month_label,
+        result=result,
+        employee=employee,
+        month_public=month_public,
+        entries=entries,
+        totals=totals,
+    )
+
+
+def build_preview_views(
+    session: Session,
+    *,
+    company_name: str,
+    month_label: str,
+    results: list[PayrollResult],
+    employees: Mapping[uuid.UUID, Employee],
+    month_public: PayrollMonthPublic,
+) -> list[PayslipView]:
+    """Build preview views for a batch with one field/value query pair.
+
+    ``preview_view`` is convenient for one employee; a batch must not repeat
+    its field and value queries per employee (spec 15.2 and ADR-0012).
+    """
+    if not results:
+        return []
+    field_rows = _active_field_rows(session)
+    stored = _stored_values(session, [result.id for result in results])
+    views: list[PayslipView] = []
+    for result in results:
+        entries, totals = _entries_from_stored(field_rows, stored.get(result.id, {}))
+        views.append(
+            _preview_view_from_entries(
+                company_name=company_name,
+                month_label=month_label,
+                result=result,
+                employee=employees[result.employee_id],
+                month_public=month_public,
+                entries=entries,
+                totals=totals,
+            )
+        )
+    return views
 
 
 def _record_export(
@@ -736,8 +872,14 @@ __all__ = [
     "PayslipMode",
     "PayslipSummaryCell",
     "PayslipView",
+    "build_preview_views",
     "generate_payslip",
+    "official_view",
     "payslip_headers",
+    "preview_view",
+    "render_merged_payslip_html",
+    "render_merged_payslip_pdf",
     "render_payslip_html",
     "render_payslip_pdf",
+    "snapshot_entry",
 ]

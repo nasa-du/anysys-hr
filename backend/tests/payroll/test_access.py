@@ -72,4 +72,9 @@ def test_payroll_slices_expose_their_contract_endpoints() -> None:
         "/api/v1/payroll/results/{employee_id}",
         "/api/v1/payroll/results/export.xlsx",
         "/api/v1/payroll/payslips/{employee_id}",
+        "/api/v1/payroll/reports/department-summary/",
+        "/api/v1/payroll/reports/department-summary/export.xlsx",
+        "/api/v1/payroll/exports/",
+        "/api/v1/payroll/exports/{job_id}",
+        "/api/v1/payroll/exports/{job_id}/download",
     }

@@ -1,0 +1,142 @@
+<style>
+    {{ font_face_css | safe }}
+    @page {
+      size: A4 portrait;
+      margin: 11mm 13mm 13mm;
+      @bottom-left {
+        content: "生成时间：{{ view.generated_at }}";
+        font-family: "PayrollSans", "Noto Sans SC", sans-serif;
+        font-size: 7.5pt;
+        color: #6b7280;
+      }
+      @bottom-right {
+        content: "第 " counter(page) " / " counter(pages) " 页";
+        font-family: "PayrollSans", "Noto Sans SC", sans-serif;
+        font-size: 7.5pt;
+        color: #6b7280;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: #111827;
+      font-family: "PayrollSans", "Noto Sans SC", sans-serif;
+      font-size: 8.6pt;
+      line-height: 1.22;
+    }
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6mm;
+      border-bottom: 1.4pt solid #111827;
+      padding-bottom: 1.8mm;
+    }
+    .company {
+      font-size: 10.5pt;
+      font-weight: 700;
+      letter-spacing: 0.2pt;
+    }
+    .title {
+      font-size: 17pt;
+      font-weight: 700;
+      letter-spacing: 2.2pt;
+      margin: 0;
+    }
+    .period {
+      font-size: 9.5pt;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .identity {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1mm 8mm;
+      padding: 2mm 0 1.4mm;
+      font-size: 8.4pt;
+    }
+    .identity .label { color: #4b5563; }
+    .status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.4mm 4mm;
+      margin-bottom: 1.8mm;
+      padding: 1mm 2.4mm;
+      border-radius: 1.2mm;
+      font-size: 8.2pt;
+      background: #f3f4f6;
+    }
+    .status.official { background: #ecfdf5; color: #065f46; }
+    .status.preview { background: #fffbeb; color: #92400e; }
+    .status .flag {
+      border: 0.5pt solid currentColor;
+      border-radius: 1mm;
+      padding: 0.2mm 1.4mm;
+      font-weight: 700;
+    }
+    .group { margin-bottom: 1.4mm; }
+    .group h2 {
+      margin: 0;
+      padding: 0.6mm 2mm;
+      font-size: 8.4pt;
+      font-weight: 700;
+      background: #e5e7eb;
+      border-left: 2.4pt solid #374151;
+    }
+    table.items {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.items thead th {
+      padding: 0.4mm 2mm;
+      font-size: 7.6pt;
+      font-weight: 400;
+      color: #6b7280;
+      text-align: left;
+      border-bottom: 0.4pt solid #d1d5db;
+    }
+    table.items thead th.value { text-align: right; }
+    table.items td {
+      padding: 0.38mm 2mm;
+      border-bottom: 0.3pt solid #f3f4f6;
+    }
+    table.items td.value {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.items tr.subtotal td {
+      font-weight: 700;
+      border-top: 0.5pt solid #9ca3af;
+      border-bottom: 0.5pt solid #9ca3af;
+      background: #f9fafb;
+    }
+    tr { break-inside: avoid; }
+    thead { display: table-header-group; }
+    .summary {
+      display: flex;
+      gap: 2mm;
+      margin-top: 2.2mm;
+      break-inside: avoid;
+    }
+    .summary .cell {
+      flex: 1;
+      padding: 1.4mm 2.2mm;
+      border: 0.6pt solid #9ca3af;
+      border-radius: 1.2mm;
+      background: #f9fafb;
+    }
+    .summary .cell .label {
+      font-size: 7.8pt;
+      color: #4b5563;
+    }
+    .summary .cell .value {
+      margin-top: 0.6mm;
+      font-size: 11pt;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>

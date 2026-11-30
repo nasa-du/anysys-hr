@@ -45,6 +45,7 @@ def build_payroll_export(
     status: PayrollExportStatus = PayrollExportStatus.QUEUED,
     month: date = DEFAULT_EXPORT_MONTH,
     export_type: PayrollExportType = PayrollExportType.PAYSLIP_ZIP,
+    format: str = "zip",
     **overrides: Any,
 ) -> PayrollExport:
     """Build an unsaved export row; batch tests add many of these at once."""
@@ -52,7 +53,7 @@ def build_payroll_export(
         company_id=company_id,
         month=month,
         export_type=export_type,
-        format="zip",
+        format=format,
         status=status,
         **overrides,
     )
@@ -65,6 +66,9 @@ def create_payroll_export(
     status: PayrollExportStatus = PayrollExportStatus.QUEUED,
     **overrides: Any,
 ) -> PayrollExport:
+    company_id = overrides.pop("company_id", None)
+    if company is None and company_id is not None:
+        company = db.get(Company, company_id)
     company = company or create_company(db)
     job = build_payroll_export(
         company_id=company.id,

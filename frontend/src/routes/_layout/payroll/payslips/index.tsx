@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { PayslipsWorkspace } from "@/components/Payroll/payslips/PayslipsWorkspace"
+import { PayslipsTabs } from "@/components/Payroll/payslips/PayslipsTabs"
 import {
   type PayslipSearch,
   validatePayslipSearch,
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_layout/payroll/payslips/")({
   head: () => ({ meta: [{ title: "工资条 - AnySys" }] }),
 })
 
-const DESCRIPTION = "按正式或预览口径查看工资条，选择员工并下载单人 PDF。"
+const DESCRIPTION = "按正式或预览口径查看工资条、部门汇总与异步导出作业。"
 
 function PayslipsPage() {
   const search = Route.useSearch()
@@ -31,7 +31,7 @@ function PayslipsPage() {
   return (
     <PayrollMonthlyPage title="工资条" description={DESCRIPTION}>
       {selectedCompanyId ? (
-        <PayslipsWorkspace
+        <PayslipsTabs
           companyId={selectedCompanyId}
           search={search}
           onSearchChange={updateSearch}

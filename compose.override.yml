@@ -89,6 +89,7 @@ services:
     depends_on:
       - backend
       - mailpit
+      - worker
     environment:
       - FIRST_SUPERUSER=${FIRST_SUPERUSER:?Variable not set}
       - FIRST_SUPERUSER_PASSWORD=${FIRST_SUPERUSER_PASSWORD:?Variable not set}

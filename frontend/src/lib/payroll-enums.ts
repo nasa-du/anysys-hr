@@ -3,6 +3,7 @@
 // Components import labels from here instead of hardcoding Chinese strings.
 
 import type {
+  ExportJobCreate,
   PayrollChecklistItemPublic,
   PayrollMonthPublic,
   RecalcAllMonthPublic,
@@ -264,6 +265,24 @@ export const PAYROLL_EXPORT_STATUS_LABELS: Record<PayrollExportStatus, string> =
     failed: "失败",
     expired: "已过期",
   }
+
+export const PAYROLL_EXPORT_STATUS_BADGE: Record<
+  PayrollExportStatus,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
+  queued: "outline",
+  running: "secondary",
+  succeeded: "default",
+  failed: "destructive",
+  expired: "outline",
+}
+
+export type PayrollExportMode = ExportJobCreate["mode"]
+
+export const PAYROLL_EXPORT_MODE_LABELS: Record<PayrollExportMode, string> = {
+  official: "正式",
+  preview: "预览",
+}
 
 export type PayrollMonthEventType =
   | "confirmed"

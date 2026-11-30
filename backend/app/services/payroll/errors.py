@@ -67,7 +67,14 @@ class PayrollErrorCode(StrEnum):
     EMPLOYEE_NOT_IN_SCOPE = "employee_not_in_scope"
     SOURCE_CHANGED = "source_changed"
     BATCH_TOO_LARGE = "batch_too_large"
+    NO_MATCHING_EMPLOYEES = "no_matching_employees"
     ARTIFACT_WRITE_FAILED = "artifact_write_failed"
+    EXPORT_JOB_NOT_FOUND = "export_job_not_found"
+    EXPORT_NOT_READY = "export_not_ready"
+    EXPORT_FAILED = "export_failed"
+    EXPORT_EXPIRED = "export_expired"
+    INSUFFICIENT_DISK = "insufficient_disk"
+    WORKER_LOST = "worker_lost"
 
 
 class ImportRowErrorCode(StrEnum):
@@ -175,7 +182,14 @@ PAYROLL_ERROR_MESSAGES: dict[PayrollErrorCode, str] = {
     PayrollErrorCode.EMPLOYEE_NOT_IN_SCOPE: "员工不在本期工资条范围内",
     PayrollErrorCode.SOURCE_CHANGED: "工资核算结果已变化，请重新生成工资条",
     PayrollErrorCode.BATCH_TOO_LARGE: "导出数据量超过上限，请缩小筛选范围",
+    PayrollErrorCode.NO_MATCHING_EMPLOYEES: "没有符合筛选条件的员工",
     PayrollErrorCode.ARTIFACT_WRITE_FAILED: "导出文件生成失败，请重试",
+    PayrollErrorCode.EXPORT_JOB_NOT_FOUND: "导出任务不存在",
+    PayrollErrorCode.EXPORT_NOT_READY: "导出文件尚未生成完成，请稍后查看",
+    PayrollErrorCode.EXPORT_FAILED: "导出任务失败，请重新生成",
+    PayrollErrorCode.EXPORT_EXPIRED: "导出文件已过期，请重新生成",
+    PayrollErrorCode.INSUFFICIENT_DISK: "服务器磁盘空间不足，暂时无法导出",
+    PayrollErrorCode.WORKER_LOST: "导出任务中断，请重新生成",
 }
 
 

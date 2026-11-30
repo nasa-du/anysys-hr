@@ -1,0 +1,63 @@
+  <header class="header">
+    <div class="company">{{ view.company_name }}</div>
+    <h1 class="title">工资条</h1>
+    <div class="period">{{ view.month_label }}</div>
+  </header>
+
+  <section class="identity">
+    <div><span class="label">姓名：</span>{{ view.employee_name }}</div>
+    <div><span class="label">工号：</span>{{ view.employee_no }}</div>
+    <div><span class="label">部门：</span>{{ view.dept_name }}</div>
+    <div><span class="label">岗位：</span>{{ view.position_name }}</div>
+  </section>
+
+  {% if view.official %}
+  <section class="status official" data-testid="payslip-status-bar">
+    <span class="flag">已发放</span>
+    <span>发放日期 {{ view.payment_date }}</span>
+  </section>
+  {% else %}
+  <section class="status preview" data-testid="payslip-status-bar">
+    <span class="flag">未发放 · 预览</span>
+    <span>月份状态 {{ view.month_status_label }}</span>
+    {% if view.needs_recalc %}<span class="flag">待重算</span>{% endif %}
+    {% if view.latest_run_failed %}<span class="flag">最近核算失败</span>{% endif %}
+  </section>
+  {% endif %}
+
+  {% for group in view.groups %}
+  <section class="group" data-category="{{ group.category }}">
+    <h2>{{ group.label }}</h2>
+    <table class="items">
+      <thead>
+        <tr>
+          <th>项目</th>
+          <th class="value">数值</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for field in group.fields %}
+        <tr data-field="{{ field.field_key }}">
+          <td>{{ field.label }}</td>
+          <td class="value">{{ field.value }}</td>
+        </tr>
+        {% endfor %}
+        {% if group.subtotal %}
+        <tr class="subtotal" data-field="{{ group.subtotal.field_key }}">
+          <td>{{ group.subtotal_label }}</td>
+          <td class="value">{{ group.subtotal.value }}</td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </section>
+  {% endfor %}
+
+  <section class="summary" data-testid="payslip-summary">
+    {% for cell in view.summary %}
+    <div class="cell" data-field="{{ cell.field_key }}">
+      <div class="label">{{ cell.label }}</div>
+      <div class="value">{{ cell.value }}</div>
+    </div>
+    {% endfor %}
+  </section>

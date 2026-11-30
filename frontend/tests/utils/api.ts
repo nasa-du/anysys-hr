@@ -23,12 +23,14 @@ import {
   type EmployeePublic,
   type EmployeeStatus,
   EmployeesService,
+  type ExportJobsPublic,
   type FieldDefPublic,
   type HolidayDayType,
   type HolidayPublic,
   LoginService,
   PayrollCalcSchemesService,
   PayrollCompositionsService,
+  PayrollExportsService,
   PayrollFieldDefsService,
   PayrollInputsService,
   PayrollMonthsService,
@@ -759,4 +761,16 @@ export async function unlockPayrollMonth(
     query: { company_id: companyId },
     body: { reason },
   })
+}
+
+/** Export audit list, used to wait for a batch worker without UI polling. */
+export async function readPayrollExports(
+  companyId: string,
+  month: string,
+): Promise<ExportJobsPublic> {
+  await ensureAuthenticated()
+  const response = await PayrollExportsService.readPayrollExports({
+    query: { company_id: companyId, month, skip: 0, limit: 100 },
+  })
+  return response.data
 }

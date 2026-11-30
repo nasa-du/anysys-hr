@@ -2416,6 +2416,126 @@ export type DepartmentPublic = {
 };
 
 /**
+ * DepartmentSummaryPublic
+ */
+export type DepartmentSummaryPublic = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Company Name
+     */
+    company_name: string;
+    /**
+     * Month
+     */
+    month: string;
+    status: PayrollMonthStatus;
+    /**
+     * Needs Recalc
+     */
+    needs_recalc?: boolean;
+    /**
+     * Data Source
+     */
+    data_source: 'snapshot' | 'current' | 'none';
+    /**
+     * Snapshot Version
+     */
+    snapshot_version?: number | null;
+    /**
+     * Calc Run Id
+     */
+    calc_run_id?: string | null;
+    /**
+     * Generated At
+     */
+    generated_at: string;
+    /**
+     * Data
+     */
+    data: Array<DepartmentSummaryRowPublic>;
+    totals: DepartmentSummaryTotalsPublic;
+};
+
+/**
+ * DepartmentSummaryRowPublic
+ */
+export type DepartmentSummaryRowPublic = {
+    /**
+     * Gross
+     */
+    gross: string;
+    /**
+     * Social This
+     */
+    social_this: string;
+    /**
+     * Tax
+     */
+    tax: string;
+    /**
+     * Paid Advance
+     */
+    paid_advance: string;
+    /**
+     * Net
+     */
+    net: string;
+    /**
+     * Dept Id
+     */
+    dept_id: string;
+    /**
+     * Dept Code
+     */
+    dept_code: string;
+    /**
+     * Dept Name
+     */
+    dept_name: string;
+    /**
+     * Level
+     */
+    level: number;
+    /**
+     * Headcount
+     */
+    headcount: number;
+};
+
+/**
+ * DepartmentSummaryTotalsPublic
+ */
+export type DepartmentSummaryTotalsPublic = {
+    /**
+     * Gross
+     */
+    gross: string;
+    /**
+     * Social This
+     */
+    social_this: string;
+    /**
+     * Tax
+     */
+    tax: string;
+    /**
+     * Paid Advance
+     */
+    paid_advance: string;
+    /**
+     * Net
+     */
+    net: string;
+    /**
+     * Headcount
+     */
+    headcount: number;
+};
+
+/**
  * DepartmentTreeNode
  */
 export type DepartmentTreeNode = {
@@ -2891,6 +3011,205 @@ export type ErrorDetail = {
  */
 export type ErrorResponse = {
     detail: ErrorDetail;
+};
+
+/**
+ * ExportFilter
+ *
+ * The subset of the payroll-list filter that batch selection supports.
+ */
+export type ExportFilter = {
+    /**
+     * Dept Id
+     */
+    dept_id?: string | null;
+    /**
+     * Position Id
+     */
+    position_id?: string | null;
+    /**
+     * Keyword
+     */
+    keyword?: string | null;
+};
+
+/**
+ * ExportJobCreate
+ */
+export type ExportJobCreate = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Export Type
+     */
+    export_type: 'payslip_zip' | 'payslip_merged';
+    /**
+     * Mode
+     */
+    mode: 'official' | 'preview';
+    filter?: ExportFilter | null;
+    /**
+     * Employee Ids
+     */
+    employee_ids?: Array<string> | null;
+};
+
+/**
+ * ExportJobPublic
+ */
+export type ExportJobPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Month
+     */
+    month: string;
+    export_type: PayrollExportType;
+    /**
+     * Format
+     */
+    format: string;
+    /**
+     * Mode
+     */
+    mode?: 'official' | 'preview' | null;
+    source: ExportSourcePublic;
+    /**
+     * Filter
+     */
+    filter?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Filter Hash
+     */
+    filter_hash?: string | null;
+    /**
+     * Employee Count
+     */
+    employee_count: number;
+    status: PayrollExportStatus;
+    /**
+     * Progress Done
+     */
+    progress_done: number;
+    /**
+     * Progress Total
+     */
+    progress_total: number;
+    /**
+     * Error Code
+     */
+    error_code?: string | null;
+    /**
+     * Error Message
+     */
+    error_message?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Started At
+     */
+    started_at?: string | null;
+    /**
+     * Finished At
+     */
+    finished_at?: string | null;
+    /**
+     * Artifact Available
+     */
+    artifact_available?: boolean;
+    /**
+     * Artifact Size
+     */
+    artifact_size?: number | null;
+    /**
+     * Expires At
+     */
+    expires_at?: string | null;
+    /**
+     * Artifact Deleted At
+     */
+    artifact_deleted_at?: string | null;
+    /**
+     * Operator Id
+     */
+    operator_id?: string | null;
+    /**
+     * Operator Name
+     */
+    operator_name?: string | null;
+    /**
+     * Template Version
+     */
+    template_version?: string | null;
+    /**
+     * Download Count
+     */
+    download_count: number;
+    /**
+     * Last Downloaded By
+     */
+    last_downloaded_by?: string | null;
+    /**
+     * Last Downloaded By Name
+     */
+    last_downloaded_by_name?: string | null;
+    /**
+     * Last Downloaded At
+     */
+    last_downloaded_at?: string | null;
+};
+
+/**
+ * ExportJobsPublic
+ */
+export type ExportJobsPublic = {
+    /**
+     * Data
+     */
+    data: Array<ExportJobPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * ExportSourcePublic
+ */
+export type ExportSourcePublic = {
+    /**
+     * Kind
+     */
+    kind: 'snapshot' | 'calc_run' | 'none';
+    /**
+     * Snapshot Id
+     */
+    snapshot_id?: string | null;
+    /**
+     * Snapshot Version
+     */
+    snapshot_version?: number | null;
+    /**
+     * Calc Run Id
+     */
+    calc_run_id?: string | null;
+    month_status_at_creation?: PayrollMonthStatus | null;
 };
 
 /**
@@ -5269,6 +5588,16 @@ export type PayrollChecklistWarningPublic = {
  * PayrollConfigEntityType
  */
 export type PayrollConfigEntityType = 'compensation_composition' | 'calc_scheme' | 'workday_param' | 'salary_field_def' | 'payroll_global_param' | 'position_payroll_config';
+
+/**
+ * PayrollExportStatus
+ */
+export type PayrollExportStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'expired';
+
+/**
+ * PayrollExportType
+ */
+export type PayrollExportType = 'payslip_single' | 'payslip_zip' | 'payslip_merged' | 'payroll_detail_xlsx' | 'department_summary_xlsx';
 
 /**
  * PayrollFieldMetaPublic
@@ -16703,6 +17032,273 @@ export type payrollPayslipsReadPayslipPdfResponses = {
 };
 
 export type payrollPayslipsReadPayslipPdfResponse = payrollPayslipsReadPayslipPdfResponses[keyof payrollPayslipsReadPayslipPdfResponses];
+
+export type payrollReportsReadDepartmentSummaryData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Month
+         */
+        month: string;
+    };
+    url: '/api/v1/payroll/reports/department-summary/';
+};
+
+export type payrollReportsReadDepartmentSummaryErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollReportsReadDepartmentSummaryError = payrollReportsReadDepartmentSummaryErrors[keyof payrollReportsReadDepartmentSummaryErrors];
+
+export type payrollReportsReadDepartmentSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentSummaryPublic;
+};
+
+export type payrollReportsReadDepartmentSummaryResponse = payrollReportsReadDepartmentSummaryResponses[keyof payrollReportsReadDepartmentSummaryResponses];
+
+export type payrollReportsExportDepartmentSummaryXlsxData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Month
+         */
+        month: string;
+    };
+    url: '/api/v1/payroll/reports/department-summary/export.xlsx';
+};
+
+export type payrollReportsExportDepartmentSummaryXlsxErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollReportsExportDepartmentSummaryXlsxError = payrollReportsExportDepartmentSummaryXlsxErrors[keyof payrollReportsExportDepartmentSummaryXlsxErrors];
+
+export type payrollReportsExportDepartmentSummaryXlsxResponses = {
+    /**
+     * Department summary Excel workbook
+     */
+    200: Blob | File;
+};
+
+export type payrollReportsExportDepartmentSummaryXlsxResponse = payrollReportsExportDepartmentSummaryXlsxResponses[keyof payrollReportsExportDepartmentSummaryXlsxResponses];
+
+export type payrollExportsReadPayrollExportsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Month
+         */
+        month?: string | null;
+        /**
+         * Export Type
+         */
+        export_type?: PayrollExportType | null;
+        /**
+         * Status
+         */
+        status?: PayrollExportStatus | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/payroll/exports/';
+};
+
+export type payrollExportsReadPayrollExportsErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Gone
+     */
+    410: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollExportsReadPayrollExportsError = payrollExportsReadPayrollExportsErrors[keyof payrollExportsReadPayrollExportsErrors];
+
+export type payrollExportsReadPayrollExportsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExportJobsPublic;
+};
+
+export type payrollExportsReadPayrollExportsResponse = payrollExportsReadPayrollExportsResponses[keyof payrollExportsReadPayrollExportsResponses];
+
+export type payrollExportsCreatePayrollExportData = {
+    body: ExportJobCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payroll/exports/';
+};
+
+export type payrollExportsCreatePayrollExportErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Gone
+     */
+    410: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollExportsCreatePayrollExportError = payrollExportsCreatePayrollExportErrors[keyof payrollExportsCreatePayrollExportErrors];
+
+export type payrollExportsCreatePayrollExportResponses = {
+    /**
+     * Successful Response
+     */
+    202: ExportJobPublic;
+};
+
+export type payrollExportsCreatePayrollExportResponse = payrollExportsCreatePayrollExportResponses[keyof payrollExportsCreatePayrollExportResponses];
+
+export type payrollExportsReadPayrollExportData = {
+    body?: never;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/exports/{job_id}';
+};
+
+export type payrollExportsReadPayrollExportErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Gone
+     */
+    410: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollExportsReadPayrollExportError = payrollExportsReadPayrollExportErrors[keyof payrollExportsReadPayrollExportErrors];
+
+export type payrollExportsReadPayrollExportResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExportJobPublic;
+};
+
+export type payrollExportsReadPayrollExportResponse = payrollExportsReadPayrollExportResponses[keyof payrollExportsReadPayrollExportResponses];
+
+export type payrollExportsDownloadPayrollExportData = {
+    body?: never;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/v1/payroll/exports/{job_id}/download';
+};
+
+export type payrollExportsDownloadPayrollExportErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Gone
+     */
+    410: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type payrollExportsDownloadPayrollExportError = payrollExportsDownloadPayrollExportErrors[keyof payrollExportsDownloadPayrollExportErrors];
+
+export type payrollExportsDownloadPayrollExportResponses = {
+    /**
+     * Export artifact (ZIP or PDF)
+     */
+    200: Blob | File;
+};
+
+export type payrollExportsDownloadPayrollExportResponse = payrollExportsDownloadPayrollExportResponses[keyof payrollExportsDownloadPayrollExportResponses];
 
 export type utilsTestEmailData = {
     body?: never;

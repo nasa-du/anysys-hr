@@ -12637,6 +12637,435 @@
         }
       }
     },
+    "/api/v1/payroll/reports/department-summary/": {
+      "get": {
+        "tags": ["payroll-reports"],
+        "summary": "Read Department Summary",
+        "description": "Return the frozen-path department tree and whole-company totals.",
+        "operationId": "payroll-reports-read_department_summary",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentSummaryPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/reports/department-summary/export.xlsx": {
+      "get": {
+        "tags": ["payroll-reports"],
+        "summary": "Export Department Summary Xlsx",
+        "description": "Render the summary workbook and write its audit row.",
+        "operationId": "payroll-reports-export_department_summary_xlsx",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Department summary Excel workbook",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/exports/": {
+      "post": {
+        "tags": ["payroll-exports"],
+        "summary": "Create Payroll Export",
+        "description": "Create a batch job, or return the identical existing job with 200.",
+        "operationId": "payroll-exports-create_payroll_export",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ExportJobCreate" }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ExportJobPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "get": {
+        "tags": ["payroll-exports"],
+        "summary": "Read Payroll Exports",
+        "description": "List export records, newest first; this is the export audit list.",
+        "operationId": "payroll-exports-read_payroll_exports",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$" },
+                { "type": "null" }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "name": "export_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "$ref": "#/components/schemas/PayrollExportType" },
+                { "type": "null" }
+              ],
+              "title": "Export Type"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "$ref": "#/components/schemas/PayrollExportStatus" },
+                { "type": "null" }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ExportJobsPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/exports/{job_id}": {
+      "get": {
+        "tags": ["payroll-exports"],
+        "summary": "Read Payroll Export",
+        "description": "Poll one export job's status, progress, and artifact expiry.",
+        "operationId": "payroll-exports-read_payroll_export",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Job Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ExportJobPublic" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll/exports/{job_id}/download": {
+      "get": {
+        "tags": ["payroll-exports"],
+        "summary": "Download Payroll Export",
+        "description": "Stream a finished artifact and count the download on the audit row.",
+        "operationId": "payroll-exports-download_payroll_export",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid", "title": "Job Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Export artifact (ZIP or PDF)",
+            "content": {
+              "application/octet-stream": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
     "/api/v1/utils/test-email/": {
       "post": {
         "tags": ["utils"],
@@ -15680,6 +16109,119 @@
         ],
         "title": "DepartmentPublic"
       },
+      "DepartmentSummaryPublic": {
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Company Id"
+          },
+          "company_name": { "type": "string", "title": "Company Name" },
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "examples": ["2026-09"]
+          },
+          "status": { "$ref": "#/components/schemas/PayrollMonthStatus" },
+          "needs_recalc": {
+            "type": "boolean",
+            "title": "Needs Recalc",
+            "default": false
+          },
+          "data_source": {
+            "type": "string",
+            "enum": ["snapshot", "current", "none"],
+            "title": "Data Source"
+          },
+          "snapshot_version": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Snapshot Version"
+          },
+          "calc_run_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Calc Run Id"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentSummaryRowPublic"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DepartmentSummaryTotalsPublic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_id",
+          "company_name",
+          "month",
+          "status",
+          "data_source",
+          "generated_at",
+          "data",
+          "totals"
+        ],
+        "title": "DepartmentSummaryPublic"
+      },
+      "DepartmentSummaryRowPublic": {
+        "properties": {
+          "gross": { "type": "string", "title": "Gross" },
+          "social_this": { "type": "string", "title": "Social This" },
+          "tax": { "type": "string", "title": "Tax" },
+          "paid_advance": { "type": "string", "title": "Paid Advance" },
+          "net": { "type": "string", "title": "Net" },
+          "dept_id": { "type": "string", "format": "uuid", "title": "Dept Id" },
+          "dept_code": { "type": "string", "title": "Dept Code" },
+          "dept_name": { "type": "string", "title": "Dept Name" },
+          "level": { "type": "integer", "title": "Level" },
+          "headcount": { "type": "integer", "title": "Headcount" }
+        },
+        "type": "object",
+        "required": [
+          "gross",
+          "social_this",
+          "tax",
+          "paid_advance",
+          "net",
+          "dept_id",
+          "dept_code",
+          "dept_name",
+          "level",
+          "headcount"
+        ],
+        "title": "DepartmentSummaryRowPublic"
+      },
+      "DepartmentSummaryTotalsPublic": {
+        "properties": {
+          "gross": { "type": "string", "title": "Gross" },
+          "social_this": { "type": "string", "title": "Social This" },
+          "tax": { "type": "string", "title": "Tax" },
+          "paid_advance": { "type": "string", "title": "Paid Advance" },
+          "net": { "type": "string", "title": "Net" },
+          "headcount": { "type": "integer", "title": "Headcount" }
+        },
+        "type": "object",
+        "required": [
+          "gross",
+          "social_this",
+          "tax",
+          "paid_advance",
+          "net",
+          "headcount"
+        ],
+        "title": "DepartmentSummaryTotalsPublic"
+      },
       "DepartmentTreeNode": {
         "properties": {
           "id": { "type": "string", "format": "uuid", "title": "Id" },
@@ -16314,6 +16856,269 @@
         "type": "object",
         "required": ["detail"],
         "title": "ErrorResponse"
+      },
+      "ExportFilter": {
+        "properties": {
+          "dept_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Dept Id"
+          },
+          "position_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Position Id"
+          },
+          "keyword": {
+            "anyOf": [
+              { "type": "string", "maxLength": 100 },
+              { "type": "null" }
+            ],
+            "title": "Keyword"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExportFilter",
+        "description": "The subset of the payroll-list filter that batch selection supports."
+      },
+      "ExportJobCreate": {
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Company Id"
+          },
+          "month": {
+            "type": "string",
+            "title": "Month",
+            "examples": ["2026-09"]
+          },
+          "export_type": {
+            "type": "string",
+            "enum": ["payslip_zip", "payslip_merged"],
+            "title": "Export Type"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["official", "preview"],
+            "title": "Mode"
+          },
+          "filter": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/ExportFilter" },
+              { "type": "null" }
+            ]
+          },
+          "employee_ids": {
+            "anyOf": [
+              {
+                "items": { "type": "string", "format": "uuid" },
+                "type": "array"
+              },
+              { "type": "null" }
+            ],
+            "title": "Employee Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["company_id", "month", "export_type", "mode"],
+        "title": "ExportJobCreate"
+      },
+      "ExportJobPublic": {
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "title": "Id" },
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Company Id"
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "examples": ["2026-09"]
+          },
+          "export_type": { "$ref": "#/components/schemas/PayrollExportType" },
+          "format": { "type": "string", "title": "Format" },
+          "mode": {
+            "anyOf": [
+              { "type": "string", "enum": ["official", "preview"] },
+              { "type": "null" }
+            ],
+            "title": "Mode"
+          },
+          "source": { "$ref": "#/components/schemas/ExportSourcePublic" },
+          "filter": {
+            "anyOf": [
+              { "additionalProperties": true, "type": "object" },
+              { "type": "null" }
+            ],
+            "title": "Filter"
+          },
+          "filter_hash": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Filter Hash"
+          },
+          "employee_count": { "type": "integer", "title": "Employee Count" },
+          "status": { "$ref": "#/components/schemas/PayrollExportStatus" },
+          "progress_done": { "type": "integer", "title": "Progress Done" },
+          "progress_total": { "type": "integer", "title": "Progress Total" },
+          "error_code": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Error Message"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ],
+            "title": "Finished At"
+          },
+          "artifact_available": {
+            "type": "boolean",
+            "title": "Artifact Available",
+            "default": false
+          },
+          "artifact_size": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Artifact Size"
+          },
+          "expires_at": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ],
+            "title": "Expires At"
+          },
+          "artifact_deleted_at": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ],
+            "title": "Artifact Deleted At"
+          },
+          "operator_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Operator Id"
+          },
+          "operator_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Operator Name"
+          },
+          "template_version": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Template Version"
+          },
+          "download_count": { "type": "integer", "title": "Download Count" },
+          "last_downloaded_by": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Last Downloaded By"
+          },
+          "last_downloaded_by_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Last Downloaded By Name"
+          },
+          "last_downloaded_at": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ],
+            "title": "Last Downloaded At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "company_id",
+          "month",
+          "export_type",
+          "format",
+          "source",
+          "employee_count",
+          "status",
+          "progress_done",
+          "progress_total",
+          "created_at",
+          "download_count"
+        ],
+        "title": "ExportJobPublic"
+      },
+      "ExportJobsPublic": {
+        "properties": {
+          "data": {
+            "items": { "$ref": "#/components/schemas/ExportJobPublic" },
+            "type": "array",
+            "title": "Data"
+          },
+          "count": { "type": "integer", "title": "Count" }
+        },
+        "type": "object",
+        "required": ["data", "count"],
+        "title": "ExportJobsPublic"
+      },
+      "ExportSourcePublic": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["snapshot", "calc_run", "none"],
+            "title": "Kind"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Snapshot Id"
+          },
+          "snapshot_version": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Snapshot Version"
+          },
+          "calc_run_id": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ],
+            "title": "Calc Run Id"
+          },
+          "month_status_at_creation": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/PayrollMonthStatus" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "type": "object",
+        "required": ["kind"],
+        "title": "ExportSourcePublic"
       },
       "FieldDefCreate": {
         "properties": {
@@ -18928,6 +19733,22 @@
           "position_payroll_config"
         ],
         "title": "PayrollConfigEntityType"
+      },
+      "PayrollExportStatus": {
+        "type": "string",
+        "enum": ["queued", "running", "succeeded", "failed", "expired"],
+        "title": "PayrollExportStatus"
+      },
+      "PayrollExportType": {
+        "type": "string",
+        "enum": [
+          "payslip_single",
+          "payslip_zip",
+          "payslip_merged",
+          "payroll_detail_xlsx",
+          "department_summary_xlsx"
+        ],
+        "title": "PayrollExportType"
       },
       "PayrollFieldMetaPublic": {
         "properties": {

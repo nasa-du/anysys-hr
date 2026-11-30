@@ -1,9 +1,8 @@
 """Payroll foundation performance smoke.
 
-Phase 0 has no calculation kernel yet, so the routine gate covers the two
-foundation paths that run on every deployment: seeding the system defaults and
-the worker's queue-count poll over the export audit table. Product calculation
-and export budgets arrive with their slices.
+The routine gate covers two paths that run on every deployment: seeding the
+system defaults and the worker claiming one job from a 1000-row export queue.
+Product calculation and full export-render budgets are separate gates.
 """
 
 import time
@@ -12,7 +11,7 @@ import pytest
 from sqlmodel import Session
 
 from app.services.payroll.defaults import ensure_payroll_defaults
-from app.worker.main import poll_once
+from app.worker.main import claim_next_job
 from tests.utils.factories import create_company
 from tests.utils.payroll_factories import build_payroll_export
 from tests.utils.payroll_tables import truncate_payroll_system_tables
@@ -23,8 +22,8 @@ QUEUED_EXPORTS = 1000
 
 
 @pytest.mark.performance
-def test_worker_poll_counts_one_thousand_queued_exports_within_budget(
-    db: Session, tmp_path
+def test_worker_claims_one_of_one_thousand_queued_exports_within_budget(
+    db: Session,
 ) -> None:
     company = create_company(db)
     db.add_all(
@@ -33,11 +32,11 @@ def test_worker_poll_counts_one_thousand_queued_exports_within_budget(
     db.commit()
 
     started = time.perf_counter()
-    queued = poll_once(db, tmp_path)
+    job = claim_next_job(db)
     elapsed = time.perf_counter() - started
 
-    assert queued == QUEUED_EXPORTS
-    assert elapsed < POLL_BUDGET_SECONDS, f"poll took {elapsed:.3f}s"
+    assert job is not None
+    assert elapsed < POLL_BUDGET_SECONDS, f"claim took {elapsed:.3f}s"
 
 
 @pytest.mark.performance

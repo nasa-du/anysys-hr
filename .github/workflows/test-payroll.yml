@@ -59,6 +59,9 @@ jobs:
             tests/payroll/test_results_api.py \
             tests/payroll/test_results_query_counts.py \
             tests/payroll/test_payslips_api.py \
+            tests/payroll/test_reports_api.py \
+            tests/payroll/test_exports_api.py \
+            tests/payroll/test_exports_worker.py \
             tests/payroll/test_schemas.py \
             tests/payroll/test_error_model.py \
             tests/payroll/test_access.py
@@ -97,13 +100,13 @@ jobs:
           tests/scripts/test_initial_data.py
           tests/scripts/test_seed_dev.py
           tests/payroll/test_defaults.py
-          tests/payroll/test_worker_skeleton.py
         working-directory: backend
       - run: docker compose down -v --remove-orphans
 
   # Foundation paths, the F1 500-employee x 40-field formula budget, the C1
-  # kernel budget, and the D1 1000-employee list pivot budget. Summary/cost
-  # budgets land with their slices per spec section 20.
+  # kernel budget, the D1 1000-employee list pivot, the D2 department summary
+  # and 500-employee batch render budgets. Cost-statistics budgets land with D3
+  # per spec section 20.
   test-payroll-performance:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -140,7 +143,9 @@ jobs:
           tests/payroll/test_formula_performance.py
           tests/payroll/test_calc_performance.py
           tests/payroll/test_results_performance.py
+          tests/payroll/test_reports_performance.py
           tests/payroll/test_payslip_performance.py
+          tests/payroll/test_exports_performance.py
           -m performance
         working-directory: backend
       - run: docker compose down -v --remove-orphans

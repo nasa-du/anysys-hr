@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises"
+
 import { expect, type Page, test } from "@playwright/test"
 
 import type { FieldDefPublic, SalaryFieldCategory } from "../src/client"
@@ -20,6 +22,7 @@ import {
   lockMonth,
   payPayrollMonth,
   readAllFieldDefs,
+  readPayrollExports,
   replaceCalcSchemeFormulas,
   tryCalculatePayrollMonth,
   unlockPayrollMonth,
@@ -374,4 +377,95 @@ test("a month without a successful run explains why no payslip exists", async ({
     "该月份暂无可用工资条",
   )
   await expect(page.getByTestId("payslip-employee-table")).toHaveCount(0)
+})
+
+test("department summary tab shows the frozen tree and downloads Excel", async ({
+  page,
+}) => {
+  const seeded = await seedPayslipCompany()
+  await setActiveCompany(page, seeded.companyId)
+  await openPayslips(page)
+
+  await page.getByTestId("payslips-tab-summary").click()
+  await expect(page.getByTestId("department-summary-panel")).toBeVisible()
+  await expect(page.getByTestId("department-summary-source")).toContainText(
+    "当前成功核算批次",
+  )
+  const table = page.getByTestId("department-summary-table")
+  await expect(table).toContainText("生产部")
+  await expect(page.getByTestId("department-summary-total")).toContainText(
+    "公司合计",
+  )
+
+  const downloadPromise = page.waitForEvent("download")
+  await page.getByTestId("department-summary-export").click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe(`部门汇总-${MONTH}.xlsx`)
+  const summaryPath = await download.path()
+  expect(summaryPath).not.toBeNull()
+  if (summaryPath) {
+    const content = await readFile(summaryPath)
+    expect(content.subarray(0, 2).toString("latin1")).toBe("PK")
+  }
+})
+
+test("batch export creates a ZIP job with progress, expiry, and download", async ({
+  page,
+}) => {
+  const seeded = await seedPayslipCompany()
+  await setActiveCompany(page, seeded.companyId)
+  await openPayslips(page)
+
+  await page.getByTestId("payslip-batch-export").click()
+  await expect(page.getByTestId("batch-export-dialog")).toBeVisible()
+  await page.getByTestId("batch-export-submit").click()
+
+  // A successful creation switches to the export-job tab.
+  await expect(page.getByTestId("export-jobs-panel")).toBeVisible()
+
+  await expect
+    .poll(
+      async () => {
+        const result = await readPayrollExports(seeded.companyId, MONTH)
+        return (
+          result.data.find(
+            (job) =>
+              job.export_type === "payslip_zip" && job.mode === "preview",
+          )?.status ?? "missing"
+        )
+      },
+      { timeout: 180_000, intervals: [1000, 2000, 5000] },
+    )
+    .toBe("succeeded")
+
+  const result = await readPayrollExports(seeded.companyId, MONTH)
+  const job = result.data.find(
+    (item) => item.export_type === "payslip_zip" && item.mode === "preview",
+  )
+  expect(job).toBeDefined()
+  if (!job) return
+
+  await page
+    .getByTestId("export-jobs-panel")
+    .getByRole("button", { name: "刷新" })
+    .click()
+  const row = page.getByTestId(`export-job-${job.id}`)
+  await expect(row).toBeVisible()
+  await expect(page.getByTestId(`export-job-status-${job.id}`)).toContainText(
+    "已完成",
+  )
+  await expect(page.getByTestId(`export-job-expiry-${job.id}`)).not.toHaveText(
+    "—",
+  )
+
+  const downloadPromise = page.waitForEvent("download")
+  await page.getByTestId(`export-job-download-${job.id}`).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe(`工资条-${MONTH}.zip`)
+  const artifactPath = await download.path()
+  expect(artifactPath).not.toBeNull()
+  if (artifactPath) {
+    const content = await readFile(artifactPath)
+    expect(content.subarray(0, 2).toString("latin1")).toBe("PK")
+  }
 })

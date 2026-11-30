@@ -31,8 +31,9 @@ jobs:
       - name: Test worker is running and polling
         run: |
           docker compose ps --status running worker | grep -q worker
-          docker compose logs worker | grep -q "Payroll worker skeleton started"
-          timeout 20 sh -c 'until docker compose logs worker | grep -q "Payroll worker poll:"; do sleep 1; done'
+          docker compose logs worker | grep -q "Payroll worker started"
+          sleep 6
+          docker compose ps --status running worker | grep -q worker
       - name: Test the shared export volume is read-write in the worker and read-only in the backend
         run: |
           docker compose exec -T worker test -d /app/exports

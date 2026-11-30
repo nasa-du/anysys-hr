@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>工资条 {{ month_label }}</title>
+  {% set view = views[0] if views else none %}
+  {% include "payslip_style.html" %}
+  <style>
+    .payslip-page { break-after: page; }
+    .payslip-page:last-child { break-after: auto; }
+  </style>
+</head>
+<body>
+{% for view in views %}
+<div class="payslip-page" data-employee="{{ view.employee_no }}">
+{% include "payslip_body.html" %}
+</div>
+{% endfor %}
+</body>
+</html>

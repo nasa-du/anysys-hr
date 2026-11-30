@@ -18,6 +18,7 @@ from sqlalchemy import func
 from sqlmodel import Session, col, select
 
 from app.core.errors import Blocker, DomainError
+from app.enums import PayrollMonthStatus
 from app.models import Position, PositionPayrollConfig, User
 from app.services.common import (
     PAYROLL_MAX_BLOCKERS,
@@ -28,6 +29,13 @@ from app.services.payroll.errors import PayrollErrorCode
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 AMOUNT_QUANTUM = Decimal("0.01")
+
+PAYROLL_MONTH_STATUS_LABELS: dict[PayrollMonthStatus, str] = {
+    PayrollMonthStatus.DRAFT: "草稿",
+    PayrollMonthStatus.CALCULATED: "已核算",
+    PayrollMonthStatus.CONFIRMED: "已确认",
+    PayrollMonthStatus.PAID: "已发放",
+}
 
 EmployeeIdentity = tuple[uuid.UUID, str, str]
 

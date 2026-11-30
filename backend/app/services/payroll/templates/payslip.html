@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>工资条 {{ view.month_label }} {{ view.employee_name }}</title>
+  <style>
+    {{ font_face_css | safe }}
+    @page {
+      size: A4 portrait;
+      margin: 11mm 13mm 13mm;
+      @bottom-left {
+        content: "生成时间：{{ view.generated_at }}";
+        font-family: "PayrollSans", "Noto Sans SC", sans-serif;
+        font-size: 7.5pt;
+        color: #6b7280;
+      }
+      @bottom-right {
+        content: "第 " counter(page) " / " counter(pages) " 页";
+        font-family: "PayrollSans", "Noto Sans SC", sans-serif;
+        font-size: 7.5pt;
+        color: #6b7280;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: #111827;
+      font-family: "PayrollSans", "Noto Sans SC", sans-serif;
+      font-size: 8.6pt;
+      line-height: 1.22;
+    }
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6mm;
+      border-bottom: 1.4pt solid #111827;
+      padding-bottom: 1.8mm;
+    }
+    .company {
+      font-size: 10.5pt;
+      font-weight: 700;
+      letter-spacing: 0.2pt;
+    }
+    .title {
+      font-size: 17pt;
+      font-weight: 700;
+      letter-spacing: 2.2pt;
+      margin: 0;
+    }
+    .period {
+      font-size: 9.5pt;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .identity {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1mm 8mm;
+      padding: 2mm 0 1.4mm;
+      font-size: 8.4pt;
+    }
+    .identity .label { color: #4b5563; }
+    .status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.4mm 4mm;
+      margin-bottom: 1.8mm;
+      padding: 1mm 2.4mm;
+      border-radius: 1.2mm;
+      font-size: 8.2pt;
+      background: #f3f4f6;
+    }
+    .status.official { background: #ecfdf5; color: #065f46; }
+    .status.preview { background: #fffbeb; color: #92400e; }
+    .status .flag {
+      border: 0.5pt solid currentColor;
+      border-radius: 1mm;
+      padding: 0.2mm 1.4mm;
+      font-weight: 700;
+    }
+    .group { margin-bottom: 1.4mm; }
+    .group h2 {
+      margin: 0;
+      padding: 0.6mm 2mm;
+      font-size: 8.4pt;
+      font-weight: 700;
+      background: #e5e7eb;
+      border-left: 2.4pt solid #374151;
+    }
+    table.items {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.items thead th {
+      padding: 0.4mm 2mm;
+      font-size: 7.6pt;
+      font-weight: 400;
+      color: #6b7280;
+      text-align: left;
+      border-bottom: 0.4pt solid #d1d5db;
+    }
+    table.items thead th.value { text-align: right; }
+    table.items td {
+      padding: 0.38mm 2mm;
+      border-bottom: 0.3pt solid #f3f4f6;
+    }
+    table.items td.value {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.items tr.subtotal td {
+      font-weight: 700;
+      border-top: 0.5pt solid #9ca3af;
+      border-bottom: 0.5pt solid #9ca3af;
+      background: #f9fafb;
+    }
+    tr { break-inside: avoid; }
+    thead { display: table-header-group; }
+    .summary {
+      display: flex;
+      gap: 2mm;
+      margin-top: 2.2mm;
+      break-inside: avoid;
+    }
+    .summary .cell {
+      flex: 1;
+      padding: 1.4mm 2.2mm;
+      border: 0.6pt solid #9ca3af;
+      border-radius: 1.2mm;
+      background: #f9fafb;
+    }
+    .summary .cell .label {
+      font-size: 7.8pt;
+      color: #4b5563;
+    }
+    .summary .cell .value {
+      margin-top: 0.6mm;
+      font-size: 11pt;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="company">{{ view.company_name }}</div>
+    <h1 class="title">工资条</h1>
+    <div class="period">{{ view.month_label }}</div>
+  </header>
+
+  <section class="identity">
+    <div><span class="label">姓名：</span>{{ view.employee_name }}</div>
+    <div><span class="label">工号：</span>{{ view.employee_no }}</div>
+    <div><span class="label">部门：</span>{{ view.dept_name }}</div>
+    <div><span class="label">岗位：</span>{{ view.position_name }}</div>
+  </section>
+
+  {% if view.official %}
+  <section class="status official" data-testid="payslip-status-bar">
+    <span class="flag">已发放</span>
+    <span>发放日期 {{ view.payment_date }}</span>
+  </section>
+  {% else %}
+  <section class="status preview" data-testid="payslip-status-bar">
+    <span class="flag">未发放 · 预览</span>
+    <span>月份状态 {{ view.month_status_label }}</span>
+    {% if view.needs_recalc %}<span class="flag">待重算</span>{% endif %}
+    {% if view.latest_run_failed %}<span class="flag">最近核算失败</span>{% endif %}
+  </section>
+  {% endif %}
+
+  {% for group in view.groups %}
+  <section class="group" data-category="{{ group.category }}">
+    <h2>{{ group.label }}</h2>
+    <table class="items">
+      <thead>
+        <tr>
+          <th>项目</th>
+          <th class="value">数值</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for field in group.fields %}
+        <tr data-field="{{ field.field_key }}">
+          <td>{{ field.label }}</td>
+          <td class="value">{{ field.value }}</td>
+        </tr>
+        {% endfor %}
+        {% if group.subtotal %}
+        <tr class="subtotal" data-field="{{ group.subtotal.field_key }}">
+          <td>{{ group.subtotal_label }}</td>
+          <td class="value">{{ group.subtotal.value }}</td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </section>
+  {% endfor %}
+
+  <section class="summary" data-testid="payslip-summary">
+    {% for cell in view.summary %}
+    <div class="cell" data-field="{{ cell.field_key }}">
+      <div class="label">{{ cell.label }}</div>
+      <div class="value">{{ cell.value }}</div>
+    </div>
+    {% endfor %}
+  </section>
+</body>
+</html>

@@ -62,6 +62,10 @@ class PayrollErrorCode(StrEnum):
 
     # Results, payslips, reports, and exports
     NO_SUCCESSFUL_RUN = "no_successful_run"
+    NO_PAID_SNAPSHOT = "no_paid_snapshot"
+    MONTH_NOT_PREVIEWABLE = "month_not_previewable"
+    EMPLOYEE_NOT_IN_SCOPE = "employee_not_in_scope"
+    SOURCE_CHANGED = "source_changed"
     BATCH_TOO_LARGE = "batch_too_large"
     ARTIFACT_WRITE_FAILED = "artifact_write_failed"
 
@@ -166,6 +170,10 @@ PAYROLL_ERROR_MESSAGES: dict[PayrollErrorCode, str] = {
     PayrollErrorCode.ATTENDANCE_SOURCE_STALE: "考勤来源在核算后已变化，请重新核算",
     PayrollErrorCode.SCOPE_STALE: "核算员工范围已变化，请重新核算",
     PayrollErrorCode.NO_SUCCESSFUL_RUN: "该薪资月份尚无成功核算结果",
+    PayrollErrorCode.NO_PAID_SNAPSHOT: "该薪资月份尚无已发放快照",
+    PayrollErrorCode.MONTH_NOT_PREVIEWABLE: "当前薪资月份状态不能生成预览工资条",
+    PayrollErrorCode.EMPLOYEE_NOT_IN_SCOPE: "员工不在本期工资条范围内",
+    PayrollErrorCode.SOURCE_CHANGED: "工资核算结果已变化，请重新生成工资条",
     PayrollErrorCode.BATCH_TOO_LARGE: "导出数据量超过上限，请缩小筛选范围",
     PayrollErrorCode.ARTIFACT_WRITE_FAILED: "导出文件生成失败，请重试",
 }

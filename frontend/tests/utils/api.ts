@@ -171,6 +171,7 @@ export async function createFieldDef(input: {
   category?: SalaryFieldCategory
   calc_mode?: SalaryFieldCalcMode
   default_formula?: string | null
+  visible?: boolean
 }): Promise<FieldDefPublic> {
   await ensureAuthenticated()
   const response = await PayrollFieldDefsService.createFieldDef({
@@ -180,6 +181,7 @@ export async function createFieldDef(input: {
       category: input.category ?? "addon",
       calc_mode: input.calc_mode ?? "formula",
       default_formula: input.default_formula ?? null,
+      visible: input.visible ?? true,
     },
   })
   return response.data
@@ -743,5 +745,18 @@ export async function payPayrollMonth(
   await PayrollMonthsService.payPayrollMonth({
     path: { month },
     query: { company_id: companyId },
+  })
+}
+
+export async function unlockPayrollMonth(
+  companyId: string,
+  month: string,
+  reason: string,
+): Promise<void> {
+  await ensureAuthenticated()
+  await PayrollMonthsService.unlockPayrollMonth({
+    path: { month },
+    query: { company_id: companyId },
+    body: { reason },
   })
 }

@@ -1,13 +1,17 @@
 """Helpers shared by the Basic Management services."""
 
 from dataclasses import dataclass
+from datetime import date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlmodel import Session
 from sqlmodel.sql.expression import SelectOfScalar
 
 from app.core.errors import Blocker, BlockerType
 from app.enums import EmployeeStatus
+
+SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 MAX_BLOCKERS = 20
 # Payroll lists unconfigured or out-of-scope employees in full detail.
@@ -16,6 +20,11 @@ PAYROLL_MAX_BLOCKERS = 100
 # Employees in these states block deactivation and may be assigned as managers;
 # resigned employees never block and cannot be newly assigned.
 ACTIVE_EMPLOYEE_STATUSES = (EmployeeStatus.ACTIVE, EmployeeStatus.PROBATION)
+
+
+def today_shanghai() -> date:
+    """The business calendar date; containers run in UTC, users do not."""
+    return datetime.now(SHANGHAI).date()
 
 
 def normalize_code(value: str) -> str:

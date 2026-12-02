@@ -104,7 +104,7 @@ test.describe("操作指南：外壳", () => {
     await expect(link).toHaveAttribute("data-active", "true")
     await expect(page.getByText("最后更新：2026-12-02")).toBeVisible()
     await expect(page.locator(".help-content table").first()).toBeVisible()
-    await expect(page.locator(".help-content details")).toBeVisible()
+    await expect(page.locator(".help-content details").first()).toBeVisible()
   })
 
   test("目录锚点与标题一致，点击后当前小节高亮", async ({ page }) => {
@@ -229,6 +229,148 @@ test.describe("操作指南：外壳", () => {
 
     await expect(sidebarLink).toBeVisible()
     await expect(details).not.toHaveAttribute("open")
+  })
+})
+
+const STAGES = [
+  { heading: "新建公司与组织", previous: "开始之前", next: "考勤准备" },
+  {
+    heading: "考勤准备",
+    previous: "新建公司与组织",
+    next: "排班",
+  },
+  { heading: "排班", previous: "考勤准备", next: "考勤导入与月结" },
+  {
+    heading: "考勤导入与月结",
+    previous: "排班",
+    next: "薪资配置",
+  },
+] as const
+
+type StageSection = {
+  text: string
+  headings: string[]
+  stepLabels: string[][]
+  links: Array<{ text: string; href: string }>
+}
+
+/** Find a stage heading's content up to the next `##` heading. */
+async function readStageSection(
+  page: Page,
+  stage: string,
+): Promise<StageSection> {
+  const heading = page.getByRole("heading", {
+    name: stage,
+    exact: true,
+    level: 2,
+  })
+  await expect(heading).toBeVisible()
+
+  return heading.evaluate((element) => {
+    const texts: string[] = []
+    const headings: string[] = []
+    const stepLabels: string[][] = []
+    const links: Array<{ text: string; href: string }> = []
+    let node = element.nextElementSibling
+    while (node && node.tagName !== "H2") {
+      texts.push(node.textContent ?? "")
+      if (node.tagName === "H3") {
+        headings.push(node.textContent ?? "")
+      }
+      if (node.tagName === "OL") {
+        for (const item of Array.from(node.children)) {
+          stepLabels.push(
+            Array.from(item.querySelectorAll("strong"))
+              .map((label) => label.textContent ?? "")
+              .filter((label) => ["入口", "操作", "结果"].includes(label)),
+          )
+        }
+      }
+      for (const anchor of Array.from(node.querySelectorAll("a"))) {
+        links.push({
+          text: anchor.textContent ?? "",
+          href: anchor.getAttribute("href") ?? "",
+        })
+      }
+      node = node.nextElementSibling
+    }
+    return { text: texts.join("\n"), headings, stepLabels, links }
+  })
+}
+
+function expectSectionLink(section: StageSection, text: string, hash: string) {
+  expect(
+    section.links.some(
+      (link) =>
+        link.text.includes(text) &&
+        decodeURIComponent(link.href) === `#${hash}`,
+    ),
+  ).toBe(true)
+}
+
+test.describe("操作指南：公司与考勤阶段", () => {
+  test("四个阶段按顺序出现，且每步都有入口、操作、结果", async ({ page }) => {
+    await openGuide(page)
+
+    const headingTexts = await page
+      .locator(".help-content h2")
+      .allTextContents()
+    const indexes = STAGES.map(({ heading }) => headingTexts.indexOf(heading))
+    expect(indexes.every((index) => index >= 0)).toBe(true)
+    expect(indexes).toEqual([...indexes].sort((left, right) => left - right))
+
+    for (const stage of STAGES) {
+      const section = await readStageSection(page, stage.heading)
+
+      expect(section.headings).toContain("目标")
+      expect(section.headings).toContain("前置条件")
+      expect(section.headings).toContain("完成标志")
+      expect(section.stepLabels.length).toBeGreaterThan(0)
+
+      for (const labels of section.stepLabels) {
+        const positions = ["入口", "操作", "结果"].map((label) =>
+          labels.indexOf(label),
+        )
+        expect(positions.every((index) => index >= 0)).toBe(true)
+        expect(positions).toEqual(
+          [...positions].sort((left, right) => left - right),
+        )
+      }
+
+      if (stage.previous) {
+        expectSectionLink(
+          section,
+          `上一阶段：${stage.previous}`,
+          stage.previous,
+        )
+      }
+      expectSectionLink(section, `下一阶段：${stage.next}`, stage.next)
+    }
+  })
+
+  test("考勤导入阶段覆盖四类导入、覆盖式刷新与占位员工提示", async ({
+    page,
+  }) => {
+    await openGuide(page)
+    const section = await readStageSection(page, "考勤导入与月结")
+
+    for (const label of [
+      "打卡",
+      "外出/出差",
+      "加班单",
+      "请假/补休",
+      "审批通过",
+      "覆盖式刷新",
+      "已确认",
+      "已锁定",
+      "解锁",
+      "附录 A：导入模板下载",
+      "示例员工一",
+    ]) {
+      expect(section.text).toContain(label)
+    }
+
+    expectSectionLink(section, "附录 A：导入模板下载", "附录-a导入模板下载")
   })
 })
 

@@ -30,6 +30,8 @@ import { Route as LayoutAttendanceResultsRouteImport } from './routes/_layout/at
 import { Route as LayoutAttendanceRulesRouteImport } from './routes/_layout/attendance/rules'
 import { Route as LayoutAttendanceScheduleRouteImport } from './routes/_layout/attendance/schedule'
 import { Route as LayoutAttendanceShiftsRouteImport } from './routes/_layout/attendance/shifts'
+import { Route as LayoutHelpIndexRouteImport } from './routes/_layout/help/index'
+import { Route as LayoutHelpGuideRouteImport } from './routes/_layout/help/guide'
 import { Route as LayoutPayrollIndexRouteImport } from './routes/_layout/payroll/index'
 import { Route as LayoutPayrollCalcRouteImport } from './routes/_layout/payroll/calc'
 import { Route as LayoutPayrollCostStatsRouteImport } from './routes/_layout/payroll/cost-stats'
@@ -150,6 +152,16 @@ const LayoutAttendanceShiftsRoute = LayoutAttendanceShiftsRouteImport.update({
   path: '/shifts',
   getParentRoute: () => LayoutAttendanceRoute,
 } as any)
+const LayoutHelpIndexRoute = LayoutHelpIndexRouteImport.update({
+  id: '/help/',
+  path: '/help/',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutHelpGuideRoute = LayoutHelpGuideRouteImport.update({
+  id: '/help/guide',
+  path: '/help/guide',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutPayrollIndexRoute = LayoutPayrollIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -249,12 +261,14 @@ export interface FileRoutesByFullPath {
   '/attendance/rules': typeof LayoutAttendanceRulesRoute
   '/attendance/schedule': typeof LayoutAttendanceScheduleRoute
   '/attendance/shifts': typeof LayoutAttendanceShiftsRoute
+  '/help/guide': typeof LayoutHelpGuideRoute
   '/payroll/calc': typeof LayoutPayrollCalcRoute
   '/payroll/cost-stats': typeof LayoutPayrollCostStatsRoute
   '/payroll/imports': typeof LayoutPayrollImportsRoute
   '/payroll/payslips': typeof LayoutPayrollPayslipsRouteWithChildren
   '/payroll/results': typeof LayoutPayrollResultsRoute
   '/attendance/': typeof LayoutAttendanceIndexRoute
+  '/help/': typeof LayoutHelpIndexRoute
   '/payroll/': typeof LayoutPayrollIndexRoute
   '/payroll/config/calc-schemes': typeof LayoutPayrollConfigCalcSchemesRoute
   '/payroll/config/compositions': typeof LayoutPayrollConfigCompositionsRoute
@@ -283,11 +297,13 @@ export interface FileRoutesByTo {
   '/attendance/rules': typeof LayoutAttendanceRulesRoute
   '/attendance/schedule': typeof LayoutAttendanceScheduleRoute
   '/attendance/shifts': typeof LayoutAttendanceShiftsRoute
+  '/help/guide': typeof LayoutHelpGuideRoute
   '/payroll/calc': typeof LayoutPayrollCalcRoute
   '/payroll/cost-stats': typeof LayoutPayrollCostStatsRoute
   '/payroll/imports': typeof LayoutPayrollImportsRoute
   '/payroll/results': typeof LayoutPayrollResultsRoute
   '/attendance': typeof LayoutAttendanceIndexRoute
+  '/help': typeof LayoutHelpIndexRoute
   '/payroll': typeof LayoutPayrollIndexRoute
   '/payroll/config/calc-schemes': typeof LayoutPayrollConfigCalcSchemesRoute
   '/payroll/config/compositions': typeof LayoutPayrollConfigCompositionsRoute
@@ -320,12 +336,14 @@ export interface FileRoutesById {
   '/_layout/attendance/rules': typeof LayoutAttendanceRulesRoute
   '/_layout/attendance/schedule': typeof LayoutAttendanceScheduleRoute
   '/_layout/attendance/shifts': typeof LayoutAttendanceShiftsRoute
+  '/_layout/help/guide': typeof LayoutHelpGuideRoute
   '/_layout/payroll/calc': typeof LayoutPayrollCalcRoute
   '/_layout/payroll/cost-stats': typeof LayoutPayrollCostStatsRoute
   '/_layout/payroll/imports': typeof LayoutPayrollImportsRoute
   '/_layout/payroll/payslips': typeof LayoutPayrollPayslipsRouteWithChildren
   '/_layout/payroll/results': typeof LayoutPayrollResultsRoute
   '/_layout/attendance/': typeof LayoutAttendanceIndexRoute
+  '/_layout/help/': typeof LayoutHelpIndexRoute
   '/_layout/payroll/': typeof LayoutPayrollIndexRoute
   '/_layout/payroll/config/calc-schemes': typeof LayoutPayrollConfigCalcSchemesRoute
   '/_layout/payroll/config/compositions': typeof LayoutPayrollConfigCompositionsRoute
@@ -358,12 +376,14 @@ export interface FileRouteTypes {
     | '/attendance/rules'
     | '/attendance/schedule'
     | '/attendance/shifts'
+    | '/help/guide'
     | '/payroll/calc'
     | '/payroll/cost-stats'
     | '/payroll/imports'
     | '/payroll/payslips'
     | '/payroll/results'
     | '/attendance/'
+    | '/help/'
     | '/payroll/'
     | '/payroll/config/calc-schemes'
     | '/payroll/config/compositions'
@@ -392,11 +412,13 @@ export interface FileRouteTypes {
     | '/attendance/rules'
     | '/attendance/schedule'
     | '/attendance/shifts'
+    | '/help/guide'
     | '/payroll/calc'
     | '/payroll/cost-stats'
     | '/payroll/imports'
     | '/payroll/results'
     | '/attendance'
+    | '/help'
     | '/payroll'
     | '/payroll/config/calc-schemes'
     | '/payroll/config/compositions'
@@ -428,12 +450,14 @@ export interface FileRouteTypes {
     | '/_layout/attendance/rules'
     | '/_layout/attendance/schedule'
     | '/_layout/attendance/shifts'
+    | '/_layout/help/guide'
     | '/_layout/payroll/calc'
     | '/_layout/payroll/cost-stats'
     | '/_layout/payroll/imports'
     | '/_layout/payroll/payslips'
     | '/_layout/payroll/results'
     | '/_layout/attendance/'
+    | '/_layout/help/'
     | '/_layout/payroll/'
     | '/_layout/payroll/config/calc-schemes'
     | '/_layout/payroll/config/compositions'
@@ -601,6 +625,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/attendance/shifts'
       preLoaderRoute: typeof LayoutAttendanceShiftsRouteImport
       parentRoute: typeof LayoutAttendanceRoute
+    }
+    '/_layout/help/': {
+      id: '/_layout/help/'
+      path: '/help'
+      fullPath: '/help/'
+      preLoaderRoute: typeof LayoutHelpIndexRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/help/guide': {
+      id: '/_layout/help/guide'
+      path: '/help/guide'
+      fullPath: '/help/guide'
+      preLoaderRoute: typeof LayoutHelpGuideRouteImport
+      parentRoute: typeof LayoutRoute
     }
     '/_layout/payroll/': {
       id: '/_layout/payroll/'
@@ -784,6 +822,8 @@ interface LayoutRouteChildren {
   LayoutPositionsRoute: typeof LayoutPositionsRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
+  LayoutHelpGuideRoute: typeof LayoutHelpGuideRoute
+  LayoutHelpIndexRoute: typeof LayoutHelpIndexRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
@@ -797,6 +837,8 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutPositionsRoute: LayoutPositionsRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
+  LayoutHelpGuideRoute: LayoutHelpGuideRoute,
+  LayoutHelpIndexRoute: LayoutHelpIndexRoute,
 }
 
 const LayoutRouteWithChildren =

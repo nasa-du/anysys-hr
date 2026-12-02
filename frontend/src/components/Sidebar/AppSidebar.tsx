@@ -1,4 +1,5 @@
 import {
+  BookOpenText,
   Briefcase,
   Building2,
   Calculator,
@@ -121,6 +122,11 @@ export function AppSidebar() {
       ],
     },
   ]
+
+  groups.push({
+    label: "帮助",
+    items: [{ icon: BookOpenText, title: "操作指南", path: "/help/guide" }],
+  })
 
   if (currentUser?.is_superuser) {
     groups.push({

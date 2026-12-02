@@ -21,6 +21,8 @@ const ATTENDANCE_TEMPLATE_TARGETS = [
 
 const PAYROLL_TEMPLATE_TARGETS = ["payroll/blank", "payroll/sample"]
 
+const APPENDIX_A = "附录 A：导入模板下载"
+
 async function openGuide(page: Page) {
   await page.goto("/help")
   await expect(page).toHaveURL(/\/help\/guide$/)
@@ -35,14 +37,11 @@ async function expectTemplateTargets(
   prefix: string,
   targets: string[],
 ) {
-  const links = page.locator(
-    `.help-content a[data-download-target^="${prefix}/"]`,
+  const appendix = await readStageSection(page, APPENDIX_A)
+  const found = appendix.downloadTargets.filter((target) =>
+    target.startsWith(`${prefix}/`),
   )
-  await expect(links).toHaveCount(targets.length)
-
-  const found = await links.evaluateAll((elements) =>
-    elements.map((element) => element.getAttribute("data-download-target")),
-  )
+  expect(found.length).toBe(targets.length)
   expect(new Set(found)).toEqual(new Set(targets))
   await expect(
     page.locator('.help-content a[data-download-template="unknown"]'),
@@ -53,7 +52,9 @@ async function expectTemplateTargets(
 async function downloadTemplates(page: Page, targets: string[]) {
   const filenames = new Set<string>()
   for (const target of targets) {
-    const link = page.locator(`[data-download-target="${target}"]`)
+    // Appendix A is the last section with download links; earlier stages may
+    // link the same registry entry, so click the appendix copy.
+    const link = page.locator(`[data-download-target="${target}"]`).last()
     await expect(link).toBeVisible()
     await expect(link).toHaveAttribute("data-download-template", "known")
 
@@ -232,7 +233,15 @@ test.describe("操作指南：外壳", () => {
   })
 })
 
-const STAGES = [
+type StageContract = {
+  heading: string
+  previous: string
+  next: string
+  /** The anchor slug when it differs from the heading text. */
+  nextHash?: string
+}
+
+const STAGES: StageContract[] = [
   { heading: "新建公司与组织", previous: "开始之前", next: "考勤准备" },
   {
     heading: "考勤准备",
@@ -245,13 +254,30 @@ const STAGES = [
     previous: "排班",
     next: "薪资配置",
   },
-] as const
+  {
+    heading: "薪资配置",
+    previous: "考勤导入与月结",
+    next: "薪资月度处理",
+  },
+  {
+    heading: "薪资月度处理",
+    previous: "薪资配置",
+    next: "报表与导出",
+  },
+  {
+    heading: "报表与导出",
+    previous: "薪资月度处理",
+    next: "附录 A：导入模板下载",
+    nextHash: "附录-a导入模板下载",
+  },
+]
 
 type StageSection = {
   text: string
   headings: string[]
   stepLabels: string[][]
   links: Array<{ text: string; href: string }>
+  downloadTargets: string[]
 }
 
 /** Find a stage heading's content up to the next `##` heading. */
@@ -271,6 +297,7 @@ async function readStageSection(
     const headings: string[] = []
     const stepLabels: string[][] = []
     const links: Array<{ text: string; href: string }> = []
+    const downloadTargets: string[] = []
     let node = element.nextElementSibling
     while (node && node.tagName !== "H2") {
       texts.push(node.textContent ?? "")
@@ -292,9 +319,21 @@ async function readStageSection(
           href: anchor.getAttribute("href") ?? "",
         })
       }
+      for (const anchor of Array.from(
+        node.querySelectorAll("a[data-download-target]"),
+      )) {
+        const target = anchor.getAttribute("data-download-target")
+        if (target) downloadTargets.push(target)
+      }
       node = node.nextElementSibling
     }
-    return { text: texts.join("\n"), headings, stepLabels, links }
+    return {
+      text: texts.join("\n"),
+      headings,
+      stepLabels,
+      links,
+      downloadTargets,
+    }
   })
 }
 
@@ -308,8 +347,20 @@ function expectSectionLink(section: StageSection, text: string, hash: string) {
   ).toBe(true)
 }
 
-test.describe("操作指南：公司与考勤阶段", () => {
-  test("四个阶段按顺序出现，且每步都有入口、操作、结果", async ({ page }) => {
+function expectSectionLabels(section: StageSection, labels: string[]) {
+  for (const label of labels) {
+    expect(section.text).toContain(label)
+  }
+}
+
+function expectSectionHref(section: StageSection, text: string, href: string) {
+  expect(
+    section.links.some((link) => link.text === text && link.href === href),
+  ).toBe(true)
+}
+
+test.describe("操作指南：阶段顺序与结构", () => {
+  test("七个阶段按顺序出现，且每步都有入口、操作、结果", async ({ page }) => {
     await openGuide(page)
 
     const headingTexts = await page
@@ -344,7 +395,11 @@ test.describe("操作指南：公司与考勤阶段", () => {
           stage.previous,
         )
       }
-      expectSectionLink(section, `下一阶段：${stage.next}`, stage.next)
+      expectSectionLink(
+        section,
+        `下一阶段：${stage.next}`,
+        stage.nextHash ?? stage.next,
+      )
     }
   })
 
@@ -371,6 +426,147 @@ test.describe("操作指南：公司与考勤阶段", () => {
     }
 
     expectSectionLink(section, "附录 A：导入模板下载", "附录-a导入模板下载")
+  })
+})
+
+test.describe("操作指南：薪资与报表阶段", () => {
+  test("薪资配置阶段覆盖系统默认与五项必做配置", async ({ page }) => {
+    await openGuide(page)
+    const section = await readStageSection(page, "薪资配置")
+
+    expectSectionLabels(section, [
+      "字段与公式",
+      "全局参数",
+      "全局法定参数",
+      "32 个薪资字段",
+      "10 条默认公式",
+      "6 项全局法定参数",
+      "新建薪资构成",
+      "新建计算方案",
+      "新建工作日参数",
+      "装配岗位",
+      "设置成本中心预算",
+      "POS-DRIVER",
+      "未装配",
+    ])
+
+    expect(section.headings).toEqual(
+      expect.arrayContaining([
+        "系统已建好的配置",
+        "新建薪资构成",
+        "新建计算方案",
+        "新建工作日参数",
+        "装配岗位",
+        "设置成本中心预算",
+      ]),
+    )
+  })
+
+  test("薪资月度处理阶段覆盖清单、核算、确认、发放与解锁", async ({ page }) => {
+    await openGuide(page)
+    const section = await readStageSection(page, "薪资月度处理")
+
+    expectSectionLabels(section, [
+      "覆盖式写入",
+      "输入版本",
+      "核算检查项",
+      "考勤月已锁定",
+      "岗位已装配",
+      "配置已更新",
+      "负实发",
+      "待重算",
+      "取消确认",
+      "解锁",
+      "发放快照",
+      "刷新考勤并重算",
+      "全部重算",
+    ])
+
+    expect(section.headings).toEqual(
+      expect.arrayContaining([
+        "月度输入的范围",
+        "下载薪资模板",
+        "导入月度输入",
+        "手工录入",
+        "核算前检查清单",
+        "核算",
+        "确认",
+        "发放",
+        "重算、取消确认与解锁",
+      ]),
+    )
+  })
+
+  test("薪资月度处理阶段提供可下载的薪资模板链接", async ({ page }) => {
+    await openGuide(page)
+    const section = await readStageSection(page, "薪资月度处理")
+
+    expectSectionHref(section, "薪资空白模板", "download:payroll/blank")
+    expectSectionHref(section, "薪资示例数据", "download:payroll/sample")
+  })
+
+  test("报表与导出阶段覆盖工资列表、工资条、部门汇总与成本统计", async ({
+    page,
+  }) => {
+    await openGuide(page)
+    const section = await readStageSection(page, "报表与导出")
+
+    expectSectionLabels(section, [
+      "工资列表",
+      "薪资结果详情",
+      "导出明细",
+      "预览工资条",
+      "正式工资条",
+      "下载 PDF",
+      "批量导出",
+      "导出作业",
+      "部门汇总",
+      "成本统计",
+      "未分配",
+      "月度预算（含下级）",
+    ])
+
+    expect(section.headings).toEqual(
+      expect.arrayContaining([
+        "工资列表",
+        "工资条",
+        "批量导出工资条",
+        "部门汇总",
+        "成本统计",
+      ]),
+    )
+  })
+
+  test("附录 B 覆盖状态流转与常见卡点", async ({ page }) => {
+    await openGuide(page)
+    const section = await readStageSection(page, "附录 B：状态流转与常见卡点")
+
+    expectSectionLabels(section, [
+      "考勤月",
+      "薪资月",
+      "草稿",
+      "已计算",
+      "已确认",
+      "已锁定",
+      "已核算",
+      "已发放",
+      "考勤未锁定",
+      "考勤来源过期",
+      "岗位未装配",
+      "配置过期",
+      "待重算",
+      "最近批次失败",
+      "范围过期",
+      "历史薪资月",
+      "员工范围",
+      "排查顺序",
+    ])
+
+    expectSectionLink(
+      section,
+      "上一阶段：附录 A：导入模板下载",
+      "附录-a导入模板下载",
+    )
   })
 })
 

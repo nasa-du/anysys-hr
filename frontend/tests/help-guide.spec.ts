@@ -1,10 +1,20 @@
-import { readFile } from "node:fs/promises"
+import { readdir, readFile } from "node:fs/promises"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 
 import { expect, type Page, test } from "@playwright/test"
 
+import { HELP_TEMPLATES } from "../src/content/help/downloads"
 import { createCompany } from "./utils/api"
 import { setActiveCompany } from "./utils/company"
-import { randomCompanyCode, randomCompanyName } from "./utils/random"
+import { createUser } from "./utils/privateApi"
+import {
+  randomCompanyCode,
+  randomCompanyName,
+  randomEmail,
+  randomPassword,
+} from "./utils/random"
+import { logInUser } from "./utils/user"
 
 const GUIDE_PATH = "/help/guide"
 
@@ -23,12 +33,60 @@ const PAYROLL_TEMPLATE_TARGETS = ["payroll/blank", "payroll/sample"]
 
 const APPENDIX_A = "附录 A：导入模板下载"
 
-async function openGuide(page: Page) {
-  await page.goto("/help")
-  await expect(page).toHaveURL(/\/help\/guide$/)
+/** Every top-level section the guide promises, in reading order. */
+const GUIDE_SECTIONS = [
+  "开始之前",
+  "新建公司与组织",
+  "考勤准备",
+  "排班",
+  "考勤导入与月结",
+  "薪资配置",
+  "薪资月度处理",
+  "报表与导出",
+  APPENDIX_A,
+  "附录 B：状态流转与常见卡点",
+]
+
+const HELP_CONTENT_DIR = fileURLToPath(
+  new URL("../src/content/help/", import.meta.url),
+)
+
+/** The dev server may still be compiling a lazy route on a cold visit. */
+const SLOW_ROUTE_TIMEOUT_MS = 15_000
+
+/** Read every help Markdown file as filename → contents. */
+async function readHelpContentFiles(): Promise<Record<string, string>> {
+  const names = (await readdir(HELP_CONTENT_DIR)).filter((name) =>
+    name.endsWith(".md"),
+  )
+  const entries = await Promise.all(
+    names.map(
+      async (name) =>
+        [name, await readFile(join(HELP_CONTENT_DIR, name), "utf8")] as const,
+    ),
+  )
+  return Object.fromEntries(entries)
+}
+
+function downloadTargetsIn(markdown: string): string[] {
+  return Array.from(
+    markdown.matchAll(/\]\(download:([^)\s]+)\)/g),
+    (match) => match[1],
+  )
+}
+
+async function expectGuideLoaded(page: Page) {
+  await expect(page).toHaveURL(/\/help\/guide$/, {
+    timeout: SLOW_ROUTE_TIMEOUT_MS,
+  })
   await expect(
     page.getByRole("heading", { name: "操作指南", exact: true }),
-  ).toBeVisible()
+  ).toBeVisible({ timeout: SLOW_ROUTE_TIMEOUT_MS })
+}
+
+async function openGuide(page: Page) {
+  await page.goto(GUIDE_PATH)
+  await expectGuideLoaded(page)
 }
 
 /** Assert Appendix A exposes exactly the expected download targets. */
@@ -77,15 +135,46 @@ async function downloadTemplates(page: Page, targets: string[]) {
 test.describe("操作指南：未登录", () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 
-  test("访问操作指南会跳转到登录页", async ({ page }) => {
-    await page.goto(GUIDE_PATH)
+  test("访问 /help 与操作指南都会跳转到登录页", async ({ page }) => {
+    for (const path of ["/help", GUIDE_PATH]) {
+      await page.goto(path)
 
-    await expect(page).toHaveURL(/\/login$/)
-    await expect(page.getByTestId("email-input")).toBeVisible()
+      await expect(page).toHaveURL(/\/login$/)
+      await expect(page.getByTestId("email-input")).toBeVisible()
+    }
+  })
+})
+
+test.describe("操作指南：普通用户", () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  let email: string
+  let password: string
+
+  test.beforeAll(async () => {
+    email = randomEmail()
+    password = randomPassword()
+    await createUser({ email, password })
+  })
+
+  test("登录后所有用户都能看到并打开操作指南", async ({ page }) => {
+    await logInUser(page, email, password)
+
+    const link = page.getByRole("link", { name: "操作指南", exact: true })
+    await expect(link).toBeVisible()
+    await link.click()
+
+    await expectGuideLoaded(page)
+    await expect(page.getByText("帮助", { exact: true })).toBeVisible()
   })
 })
 
 test.describe("操作指南：外壳", () => {
+  test("「/help」入口重定向到操作指南", async ({ page }) => {
+    await page.goto("/help")
+    await expectGuideLoaded(page)
+  })
+
   test("侧边栏「帮助 → 操作指南」可进入并高亮", async ({ page }) => {
     await page.goto("/")
     await expect(page.getByText("帮助", { exact: true })).toBeVisible()
@@ -97,8 +186,10 @@ test.describe("操作指南：外壳", () => {
     await expect(link).toBeVisible()
     await link.click()
 
-    await expect(page).toHaveURL(/\/help\/guide$/)
-    await expect(page).toHaveTitle("操作指南 - AnySys")
+    await expectGuideLoaded(page)
+    await expect(page).toHaveTitle("操作指南 - AnySys", {
+      timeout: SLOW_ROUTE_TIMEOUT_MS,
+    })
     await expect(
       page.getByRole("heading", { name: "操作指南", exact: true }),
     ).toBeVisible()
@@ -235,13 +326,15 @@ test.describe("操作指南：外壳", () => {
 
 type StageContract = {
   heading: string
-  previous: string
+  /** The first stage has no previous-stage link. */
+  previous?: string
   next: string
   /** The anchor slug when it differs from the heading text. */
   nextHash?: string
 }
 
 const STAGES: StageContract[] = [
+  { heading: "开始之前", next: "新建公司与组织" },
   { heading: "新建公司与组织", previous: "开始之前", next: "考勤准备" },
   {
     heading: "考勤准备",
@@ -267,7 +360,7 @@ const STAGES: StageContract[] = [
   {
     heading: "报表与导出",
     previous: "薪资月度处理",
-    next: "附录 A：导入模板下载",
+    next: APPENDIX_A,
     nextHash: "附录-a导入模板下载",
   },
 ]
@@ -306,11 +399,12 @@ async function readStageSection(
       }
       if (node.tagName === "OL") {
         for (const item of Array.from(node.children)) {
-          stepLabels.push(
-            Array.from(item.querySelectorAll("strong"))
-              .map((label) => label.textContent ?? "")
-              .filter((label) => ["入口", "操作", "结果"].includes(label)),
-          )
+          const labels = Array.from(item.querySelectorAll("strong"))
+            .map((label) => label.textContent ?? "")
+            .filter((label) => ["入口", "操作", "结果"].includes(label))
+          // Descriptive lists (for example the data-flow overview) are not
+          // procedure steps; only procedure steps carry these labels.
+          if (labels.length > 0) stepLabels.push(labels)
         }
       }
       for (const anchor of Array.from(node.querySelectorAll("a"))) {
@@ -360,7 +454,15 @@ function expectSectionHref(section: StageSection, text: string, href: string) {
 }
 
 test.describe("操作指南：阶段顺序与结构", () => {
-  test("七个阶段按顺序出现，且每步都有入口、操作、结果", async ({ page }) => {
+  test("八个阶段与两个附录按顺序出现", async ({ page }) => {
+    await openGuide(page)
+
+    await expect(page.locator(".help-content h2")).toHaveText(GUIDE_SECTIONS)
+  })
+
+  test("每个阶段都有目标、前置条件、完成标志与入口、操作、结果", async ({
+    page,
+  }) => {
     await openGuide(page)
 
     const headingTexts = await page
@@ -419,13 +521,13 @@ test.describe("操作指南：阶段顺序与结构", () => {
       "已确认",
       "已锁定",
       "解锁",
-      "附录 A：导入模板下载",
+      APPENDIX_A,
       "示例员工一",
     ]) {
       expect(section.text).toContain(label)
     }
 
-    expectSectionLink(section, "附录 A：导入模板下载", "附录-a导入模板下载")
+    expectSectionLink(section, APPENDIX_A, "附录-a导入模板下载")
   })
 })
 
@@ -470,10 +572,12 @@ test.describe("操作指南：薪资与报表阶段", () => {
       "覆盖式写入",
       "输入版本",
       "核算检查项",
-      "考勤月已锁定",
-      "岗位已装配",
-      "配置已更新",
-      "负实发",
+      "月份状态",
+      "核算范围",
+      "考勤已锁定",
+      "岗位已装配薪资",
+      "配置更新提示",
+      "负实发提示",
       "待重算",
       "取消确认",
       "解锁",
@@ -608,5 +712,41 @@ test.describe("操作指南：导入模板下载", () => {
     expect(request.url()).toContain(`company_id=${company.id}`)
     expect(request.url()).toContain("variant=blank")
     expect(filenames.size).toBe(PAYROLL_TEMPLATE_TARGETS.length)
+  })
+
+  test("download: 注册表、Markdown 源与附录 A 三者一致且无孤立项", async ({
+    page,
+  }) => {
+    const markdown = await readHelpContentFiles()
+    const registryTargets = Object.keys(HELP_TEMPLATES)
+    const expectedTargets = [
+      ...ATTENDANCE_TEMPLATE_TARGETS,
+      ...PAYROLL_TEMPLATE_TARGETS,
+    ]
+
+    expect(registryTargets).toHaveLength(expectedTargets.length)
+    expect(new Set(registryTargets)).toEqual(new Set(expectedTargets))
+
+    // Every download link in every content file resolves in the registry.
+    const sourceTargets = Object.values(markdown).flatMap(downloadTargetsIn)
+    for (const target of sourceTargets) {
+      expect(HELP_TEMPLATES, `Markdown link download:${target}`).toHaveProperty(
+        [target],
+      )
+    }
+
+    // Appendix A is the registry's complete index: no missing entry and no
+    // extra link.
+    const appendixMarkdown = markdown["appendix-a-templates.md"]
+    expect(appendixMarkdown, "appendix-a-templates.md is missing").toBeDefined()
+    const appendixTargets = downloadTargetsIn(appendixMarkdown)
+    expect(appendixTargets).toHaveLength(registryTargets.length)
+    expect(new Set(appendixTargets)).toEqual(new Set(registryTargets))
+
+    // The rendered page exposes the same targets.
+    await openGuide(page)
+    const rendered = await readStageSection(page, APPENDIX_A)
+    expect(rendered.downloadTargets).toHaveLength(registryTargets.length)
+    expect(new Set(rendered.downloadTargets)).toEqual(new Set(registryTargets))
   })
 })

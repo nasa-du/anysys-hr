@@ -3,10 +3,17 @@ from datetime import date
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from fastapi.responses import Response
 
 from app.api.deps import CurrentUser, SessionDep, attendance_access
+from app.core.downloads import XLSX_MEDIA_TYPE, content_disposition
 from app.core.errors import ErrorResponse
-from app.enums import ImportBatchStatus, ImportDataType, ImportSeverity
+from app.enums import (
+    ImportBatchStatus,
+    ImportDataType,
+    ImportSeverity,
+    ImportTemplateVariant,
+)
 from app.schemas_attendance.common import MonthString
 from app.schemas_attendance.imports import (
     ImportBatchErrorsPublic,
@@ -17,6 +24,7 @@ from app.schemas_attendance.imports import (
     ImportMappingTemplatePublic,
     ImportPreviewPublic,
 )
+from app.services.attendance import import_template as template_service
 from app.services.attendance import imports as import_service
 from app.services.importing import parsing as import_parsing
 from app.services.importing.header import decode_column_mapping
@@ -32,6 +40,16 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     409: {"model": ErrorResponse},
     413: {"model": ErrorResponse},
     415: {"model": ErrorResponse},
+    422: {"model": ErrorResponse},
+}
+
+TEMPLATE_RESPONSES: dict[int | str, dict[str, Any]] = {
+    200: {
+        "content": {
+            XLSX_MEDIA_TYPE: {"schema": {"type": "string", "format": "binary"}}
+        },
+        "description": "Single-sheet Excel import template",
+    },
     422: {"model": ErrorResponse},
 }
 
@@ -113,6 +131,31 @@ def read_mapping_template(
     """Return the saved mapping for one company and data type; 404 when absent."""
     return import_service.read_mapping_template(
         session, company_id=company_id, data_type=data_type
+    )
+
+
+@router.get(
+    "/template",
+    response_class=Response,
+    responses=TEMPLATE_RESPONSES,
+)
+def read_import_template(
+    data_type: ImportDataType,
+    variant: ImportTemplateVariant,
+) -> Response:
+    """Download a header-only or three-row sample workbook for one data type."""
+    template = template_service.build_attendance_template(
+        data_type=data_type, variant=variant
+    )
+    return Response(
+        content=template.content,
+        media_type=XLSX_MEDIA_TYPE,
+        headers={
+            "Content-Disposition": content_disposition(
+                template.filename, template.ascii_filename
+            ),
+            "Cache-Control": "no-store",
+        },
     )
 
 

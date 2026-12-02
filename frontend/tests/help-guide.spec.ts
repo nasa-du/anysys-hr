@@ -1,6 +1,19 @@
+import { readFile } from "node:fs/promises"
+
 import { expect, type Page, test } from "@playwright/test"
 
 const GUIDE_PATH = "/help/guide"
+
+const ATTENDANCE_TEMPLATE_TARGETS = [
+  "attendance/punch/blank",
+  "attendance/punch/sample",
+  "attendance/trip/blank",
+  "attendance/trip/sample",
+  "attendance/ot/blank",
+  "attendance/ot/sample",
+  "attendance/leave/blank",
+  "attendance/leave/sample",
+]
 
 async function openGuide(page: Page) {
   await page.goto("/help")
@@ -40,7 +53,7 @@ test.describe("操作指南：外壳", () => {
     ).toBeVisible()
     await expect(link).toHaveAttribute("data-active", "true")
     await expect(page.getByText("最后更新：2026-12-02")).toBeVisible()
-    await expect(page.locator(".help-content table")).toBeVisible()
+    await expect(page.locator(".help-content table").first()).toBeVisible()
     await expect(page.locator(".help-content details")).toBeVisible()
   })
 
@@ -166,5 +179,54 @@ test.describe("操作指南：外壳", () => {
 
     await expect(sidebarLink).toBeVisible()
     await expect(details).not.toHaveAttribute("open")
+  })
+})
+
+test.describe("操作指南：导入模板下载", () => {
+  test("附录 A 提供四类考勤模板的空白与示例链接", async ({ page }) => {
+    await openGuide(page)
+
+    const links = page.locator(
+      '.help-content a[data-download-target^="attendance/"]',
+    )
+    await expect(links).toHaveCount(ATTENDANCE_TEMPLATE_TARGETS.length)
+
+    const targets = await links.evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("data-download-target")),
+    )
+    expect(new Set(targets)).toEqual(new Set(ATTENDANCE_TEMPLATE_TARGETS))
+
+    for (const target of ATTENDANCE_TEMPLATE_TARGETS) {
+      const link = page.locator(`[data-download-target="${target}"]`)
+      await expect(link).toBeVisible()
+      await expect(link).toHaveAttribute("data-download-template", "known")
+    }
+
+    await expect(
+      page.locator('.help-content a[data-download-template="unknown"]'),
+    ).toHaveCount(0)
+  })
+
+  test("8 个考勤模板都能下载为可打开的 xlsx 文件", async ({ page }) => {
+    await openGuide(page)
+    const filenames = new Set<string>()
+
+    for (const target of ATTENDANCE_TEMPLATE_TARGETS) {
+      const link = page.locator(`[data-download-target="${target}"]`)
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        link.click(),
+      ])
+
+      filenames.add(download.suggestedFilename())
+      expect(download.suggestedFilename()).toMatch(/\.xlsx$/)
+      const downloadPath = await download.path()
+      expect(downloadPath).not.toBeNull()
+      const content = await readFile(downloadPath as string)
+      expect(content.length).toBeGreaterThan(0)
+      expect(content.subarray(0, 2).toString()).toBe("PK")
+    }
+
+    expect(filenames.size).toBe(ATTENDANCE_TEMPLATE_TARGETS.length)
   })
 })

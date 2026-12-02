@@ -13,15 +13,14 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from typing import Any
-from urllib.parse import quote
 
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 from openpyxl.utils import get_column_letter
 
+from app.core.downloads import XLSX_MEDIA_TYPE, content_disposition
 from app.services.payroll.formula.catalog import FieldFormat
 
-XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 PAYROLL_DETAIL_TEMPLATE_VERSION = "payroll-detail-v1"
 DEPARTMENT_SUMMARY_TEMPLATE_VERSION = "department-summary-v1"
 SHEET_NAME = "工资明细"
@@ -231,14 +230,6 @@ def department_summary_filename(month: date) -> str:
 
 def department_summary_ascii_filename(month: date) -> str:
     return f"department-summary-{month.strftime('%Y-%m')}.xlsx"
-
-
-def content_disposition(filename: str, ascii_filename: str) -> str:
-    """RFC 5987 attachment header with an ASCII fallback filename."""
-    return (
-        f'attachment; filename="{ascii_filename}"; '
-        f"filename*=UTF-8''{quote(filename, safe='')}"
-    )
 
 
 __all__ = [

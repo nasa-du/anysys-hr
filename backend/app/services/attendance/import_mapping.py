@@ -32,12 +32,59 @@ __all__ = [
     "HEADER_MATCH",
     "HEADER_SCAN_ROWS",
     "NO_HEADER_MESSAGE",
+    "TEMPLATE_FIELDS",
     "ColumnRef",
     "DetectedTable",
     "FieldSpec",
     "detect_header",
     "normalize_overrides",
+    "template_headers",
 ]
+
+# Downloadable templates carry the required columns plus the common optional
+# ones, in reading order. Headers are the first alias of each field, so a
+# downloaded workbook always maps through ``detect_header`` without overrides.
+TEMPLATE_FIELDS: dict[ImportDataType, tuple[str, ...]] = {
+    ImportDataType.PUNCH: (
+        "employee_no",
+        "employee_name",
+        "department_raw",
+        "attendance_date",
+        "punch_time",
+        "punch_result",
+    ),
+    ImportDataType.TRIP: (
+        "employee_name",
+        "department_raw",
+        "start_at",
+        "end_at",
+        "days_declared",
+        "reason",
+        "approval_result",
+    ),
+    ImportDataType.OT: (
+        "employee_name",
+        "department_raw",
+        "start_at",
+        "end_at",
+        "declared_raw",
+        "reason",
+        "approval_result",
+    ),
+    ImportDataType.LEAVE: (
+        "employee_name",
+        "department_raw",
+        "leave_type_raw",
+        "days",
+        "rest_start_at",
+        "rest_end_at",
+        "work_start_at",
+        "work_end_at",
+        "balance_days_declared",
+        "reason",
+        "approval_result",
+    ),
+}
 
 CANONICAL_MAPPINGS: dict[ImportDataType, dict[str, FieldSpec]] = {
     ImportDataType.PUNCH: {
@@ -92,6 +139,12 @@ CANONICAL_MAPPINGS: dict[ImportDataType, dict[str, FieldSpec]] = {
         "approval_no": FieldSpec(False, ("审批编号", "单号")),
     },
 }
+
+
+def template_headers(data_type: ImportDataType) -> list[str]:
+    """The downloadable template header row, in preferred parser labels."""
+    fields = CANONICAL_MAPPINGS[data_type]
+    return [fields[field].aliases[0] for field in TEMPLATE_FIELDS[data_type]]
 
 
 def detect_header(

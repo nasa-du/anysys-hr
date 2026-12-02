@@ -128,6 +128,11 @@ class ImportDataType(StrEnum):
     LEAVE = "leave"
 
 
+class ImportTemplateVariant(StrEnum):
+    BLANK = "blank"
+    SAMPLE = "sample"
+
+
 class ImportBatchStatus(StrEnum):
     PREVIEW = "preview"
     COMMITTED = "committed"

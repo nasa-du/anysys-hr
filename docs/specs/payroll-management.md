@@ -97,7 +97,7 @@ This specification consolidates the resolutions of tickets #46–#54, the two re
 | M10 Payroll list | Dynamic columns, filters, sorting, totals, per-employee detail |
 | M11 Payslips and reports | Official/preview payslips; single PDF, batch ZIP, merged PDF, payroll-detail Excel; department summary Excel; export audit |
 | M14 Cost statistics | Single-month cost-center roll-up with frozen cost paths, unassigned row, three-state budget alerts, drill-down |
-| API | 81 endpoints under `/api/v1/payroll`, 15 tags, `{data,count}` + `skip/limit`, error extensions |
+| API | 82 endpoints under `/api/v1/payroll`, 15 tags, `{data,count}` + `skip/limit`, error extensions |
 | Frontend | Scheme A dual-area navigation, 12 leaf routes, payroll month context, generated client |
 | Data | 21 tables in 4 DDL migrations, startup idempotent system defaults |
 | Delivery | 13 implementation slices, tests, golden cases, C4 seed, CI gates, 18-step demo |
@@ -1778,7 +1778,7 @@ A payslip is a read-only projection of payroll results. Two modes never mix in o
 | `payroll-cost-stats` | `PayrollCostStatsService` |
 | `payroll-exports` | `PayrollExportsService` |
 
-### 12.3 Endpoint Inventory (81 endpoints)
+### 12.3 Endpoint Inventory (82 endpoints)
 
 #### 12.3.1 `payroll-compositions` (9)
 
@@ -1865,12 +1865,13 @@ Employee expansion reuses `GET /employees/?company_id&position_id`.
 
 `validate` writes nothing; `trial` writes no result tables. Save-time blocking errors return 409 `formula_invalid` + `formula_errors[]`.
 
-#### 12.3.8 `payroll-imports` (7)
+#### 12.3.8 `payroll-imports` (8)
 
 | Method + path | Request / query | Success response |
 |---|---|---|
 | `POST /imports/preview` | multipart: `company_id*`, `month*`, `file` or `text`, `sheet_name?`, `column_mapping?` | `ImportPreviewPublic` |
 | `GET /imports/mapping-template` | `company_id*` | `ImportMappingTemplatePublic`; 404 if none |
+| `GET /imports/template` | `company_id*`, `variant*` (`blank`\|`sample`) | Single-sheet XLSX import template; `no-store` |
 | `GET /imports/` | `company_id*`, `month`, `status`, `skip`, `limit` | `ImportBatchesPublic` |
 | `GET /imports/{batch_id}` | — | `ImportBatchPublic` (counts, mapping, first 20 samples, impact, `can_commit`) |
 | `GET /imports/{batch_id}/rows` | `status`, `severity`, `skip`, `limit` | `ImportBatchRowsPublic` |
@@ -2480,7 +2481,7 @@ Endpoint total: 0 + 3 + 9 + 12 + 14 + 6 + 10 + 0 + 15 + 3 + 7 + 2 + 0 = 81.
 
 ### 18.4 API and Integration Tests
 
-- All 81 endpoints return 401 unauthenticated.
+- All 82 endpoints return 401 unauthenticated.
 - Company filtering on collections and month endpoints; cross-company reference 409 `cross_company`; cross-company id 404.
 - `skip`/`limit` bounds; `{data,count}`; payroll list `fields`/`totals`/`sort`; fixed sorting elsewhere.
 - Configuration CRUD and 409 conflicts; formula validate/trial; import preview/commit/discard; monthly input; checklist/calculate/confirm/unconfirm/pay/unlock/recalc-all; result list/detail/xlsx; payslip PDF in both modes; department summary; cost statistics; export jobs/download 410.

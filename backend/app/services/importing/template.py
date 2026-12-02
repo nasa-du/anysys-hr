@@ -9,12 +9,39 @@ data without adding a row that would confuse header detection.
 
 import io
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from openpyxl import Workbook
 from openpyxl.comments import Comment
 from openpyxl.utils import get_column_letter
 
+from app.enums import ImportTemplateVariant
+
 _COMMENT_AUTHOR = "AnySys HR"
+
+# Sample workbooks share one placeholder vocabulary across every import type.
+# The comment on the first header cell explains the rows without adding an
+# explanation row that would confuse header detection.
+SAMPLE_COMMENT = "示例数据仅演示格式，上传前替换为本公司员工"
+PLACEHOLDER_EMPLOYEES: tuple[tuple[str, str], ...] = (
+    ("DEMO001", "示例员工一"),
+    ("DEMO002", "示例员工二"),
+    ("DEMO003", "示例员工三"),
+)
+
+VARIANT_LABELS: dict[ImportTemplateVariant, str] = {
+    ImportTemplateVariant.BLANK: "空白",
+    ImportTemplateVariant.SAMPLE: "示例数据",
+}
+
+
+@dataclass(frozen=True)
+class ImportTemplateFile:
+    """A rendered template workbook plus the names used to deliver it."""
+
+    content: bytes
+    filename: str
+    ascii_filename: str
 
 
 def render_import_template(

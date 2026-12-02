@@ -74,14 +74,18 @@ function buildRegistry(): Record<string, HelpTemplate> {
 export const HELP_TEMPLATES: Readonly<Record<string, HelpTemplate>> =
   buildRegistry()
 
+/** The blank payroll workbook behind the imports page's 「下载模板」 button. */
+export const PAYROLL_BLANK_TEMPLATE: HelpTemplate =
+  HELP_TEMPLATES["payroll/blank"]
+
 /** Resolve a `download:` target; `null` means the guide has a broken link. */
 export function resolveHelpTemplate(target: string): HelpTemplate | null {
   return HELP_TEMPLATES[target] ?? null
 }
 
 /**
- * The template endpoint for a registry entry. Payroll templates are generated
- * per company, so they cannot be resolved until a company is selected.
+ * The template endpoint for a registry entry. Payroll templates are
+ * company-scoped, so they cannot be resolved until a company is selected.
  */
 export function helpTemplateUrl(
   template: HelpTemplate,

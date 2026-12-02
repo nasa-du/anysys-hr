@@ -24,7 +24,7 @@ import {
 } from "@/content/help"
 import { resolveHelpTemplate } from "@/content/help/downloads"
 import { useCompany } from "@/contexts/CompanyContext"
-import { downloadHelpTemplate } from "./help-download"
+import { downloadImportTemplate } from "@/lib/import-template-download"
 import "./help-guide.css"
 
 type MarkdownAnchorProps = ComponentPropsWithoutRef<"a"> & {
@@ -63,7 +63,7 @@ function HelpLink(props: MarkdownAnchorProps) {
 
       setDownloading(true)
       try {
-        await downloadHelpTemplate(template, selectedCompanyId)
+        await downloadImportTemplate(template, selectedCompanyId)
       } catch (error) {
         toast.error("下载失败", {
           description: error instanceof Error ? error.message : "请稍后重试。",

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises"
+
 import { expect, type Page, test } from "@playwright/test"
 
 import {
@@ -68,6 +70,25 @@ async function previewPaste(page: Page, text: string) {
   await page.getByRole("button", { name: "下一步 · 预览校验" }).click()
   await expect(page.getByTestId("import-preview-step")).toBeVisible()
 }
+
+test("下载模板 downloads the backend-generated blank xlsx", async ({
+  page,
+}) => {
+  await seedCompany(page, 1)
+  await openImports(page)
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "下载模板", exact: true }).click(),
+  ])
+
+  expect(download.suggestedFilename()).toBe("薪资月度输入模板-空白.xlsx")
+  const downloadPath = await download.path()
+  expect(downloadPath).not.toBeNull()
+  const content = await readFile(downloadPath as string)
+  expect(content.length).toBeGreaterThan(0)
+  expect(content.subarray(0, 2).toString()).toBe("PK")
+})
 
 test("the import wizard previews and commits payroll-owned columns", async ({
   page,

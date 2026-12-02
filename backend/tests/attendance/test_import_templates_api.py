@@ -19,11 +19,10 @@ from app.core.config import settings
 from app.enums import ImportDataType
 from app.services.attendance import import_mapping, import_parsing
 from app.services.attendance import import_template as import_template_service
+from tests.utils.xlsx import XLSX_MEDIA_TYPE, load_rows, sheet_comment
 
 IMPORTS_URL = f"{settings.API_V1_STR}/attendance/imports"
 TEMPLATE_URL = f"{IMPORTS_URL}/template"
-
-XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 # Expected header labels: the parser's preferred alias for every template
 # field. The columns themselves come from the help-module spec (required plus
@@ -74,23 +73,9 @@ PLACEHOLDER_NAMES = ["示例员工一", "示例员工二", "示例员工三"]
 APPROVED = "审批通过"
 
 
-def load_rows(content: bytes) -> list[list[Any]]:
-    workbook = load_workbook(io.BytesIO(content))
-    return [
-        ["" if cell.value is None else cell.value for cell in row]
-        for row in workbook.active.iter_rows()
-    ]
-
-
 def rows_by_header(rows: list[list[Any]]) -> dict[str, tuple[Any, ...]]:
     headers, sample_rows = rows[0], rows[1:]
     return dict(zip(headers, zip(*sample_rows, strict=True), strict=True))
-
-
-def sheet_comment(content: bytes) -> str | None:
-    workbook = load_workbook(io.BytesIO(content))
-    comment = workbook.active["A1"].comment
-    return comment.text if comment is not None else None
 
 
 def fetch_template(

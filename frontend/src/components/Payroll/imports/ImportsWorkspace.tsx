@@ -1,28 +1,29 @@
 import { useState } from "react"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { PAYROLL_BLANK_TEMPLATE } from "@/content/help/downloads"
 import { useCompany } from "@/contexts/CompanyContext"
 import { usePayrollMonth } from "@/contexts/PayrollMonthContext"
 import { formatDateTimeShanghai } from "@/lib/datetime"
-import { downloadBlob } from "@/lib/download"
+import { downloadImportTemplate } from "@/lib/import-template-download"
 import { PAYROLL_IMPORT_BATCH_STATUS_LABELS } from "@/lib/payroll-enums"
 import { EmptyState, ErrorState, LoadingState } from "../shared/StateViews"
 import { AttendanceSourceCard } from "./AttendanceSourceCard"
 import { BatchHistory } from "./BatchHistory"
 import { ImportWizard } from "./ImportWizard"
 import { ManualInputDrawer } from "./ManualInputDrawer"
-import { importableFields } from "./MappingStep"
-import { useImportableFieldDefs, useImportBatches } from "./queries"
+import { useImportBatches } from "./queries"
 
 /** 月度导入 workspace: attendance source, input summary, wizard, history. */
 export function ImportsWorkspace() {
   const { month } = usePayrollMonth()
   const { selectedCompanyId } = useCompany()
   const query = useImportBatches(selectedCompanyId ?? "", month, "all")
-  const fieldsQuery = useImportableFieldDefs()
   const [wizardOpen, setWizardOpen] = useState(false)
   const [manualOpen, setManualOpen] = useState(false)
+  const [downloadingTemplate, setDownloadingTemplate] = useState(false)
 
   if (!selectedCompanyId) return null
 
@@ -46,20 +47,19 @@ export function ImportsWorkspace() {
     context === null ||
     context.status === "draft" ||
     context.status === "calculated"
-  const fields = fieldsQuery.data ?? []
-  const templateHeader = [
-    "工号",
-    "姓名",
-    ...importableFields(fields).map((field) => field.label),
-  ].join(",")
 
-  const downloadTemplate = () => {
-    downloadBlob(
-      new Blob([`﻿${templateHeader}\n`], {
-        type: "text/csv;charset=utf-8",
-      }),
-      "payroll-import-template.csv",
-    )
+  const downloadTemplate = async () => {
+    if (downloadingTemplate) return
+    setDownloadingTemplate(true)
+    try {
+      await downloadImportTemplate(PAYROLL_BLANK_TEMPLATE, selectedCompanyId)
+    } catch (error) {
+      toast.error("下载失败", {
+        description: error instanceof Error ? error.message : "请稍后重试。",
+      })
+    } finally {
+      setDownloadingTemplate(false)
+    }
   }
 
   return (
@@ -77,7 +77,15 @@ export function ImportsWorkspace() {
         <Button type="button" onClick={() => setWizardOpen(true)}>
           新建导入
         </Button>
-        <Button type="button" variant="outline" onClick={downloadTemplate}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            void downloadTemplate()
+          }}
+          disabled={downloadingTemplate}
+          aria-busy={downloadingTemplate || undefined}
+        >
           下载模板
         </Button>
         <Button

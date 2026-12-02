@@ -3,8 +3,12 @@ import { type HelpTemplate, helpTemplateUrl } from "@/content/help/downloads"
 import { getBlobErrorMessage, getRequestErrorMessage } from "@/lib/api-error"
 import { downloadBlob } from "@/lib/download"
 
-/** Download one help template with the current session's access token. */
-export async function downloadHelpTemplate(
+/**
+ * Download one import template with the current session's access token.
+ * The help guide and the payroll imports page share this path so both always
+ * fetch the same backend-generated workbook.
+ */
+export async function downloadImportTemplate(
   template: HelpTemplate,
   companyId: string | null,
 ): Promise<void> {

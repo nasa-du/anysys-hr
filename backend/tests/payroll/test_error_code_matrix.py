@@ -1,4 +1,4 @@
-"""The 81-operation payroll error-code matrix (spec 18.4, 18.10, and 21.2).
+"""The 82-operation payroll error-code matrix (spec 18.4, 18.10, and 21.2).
 
 This module is the single closure gate for the payroll error contract:
 
@@ -26,7 +26,9 @@ from app.services.payroll.errors import (
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = BACKEND_DIR.parent
 HTTP_METHODS = frozenset({"get", "post", "put", "patch", "delete"})
-EXPECTED_OPERATIONS = 81
+# ADR-0012 fixed 81 operations; the help module adds the payroll import
+# template download (H3), so the payroll API surface is now 82 operations.
+EXPECTED_OPERATIONS = 82
 PLACEHOLDER_UUID = "00000000-0000-0000-0000-000000000000"
 
 
@@ -80,7 +82,7 @@ ERROR_CODES = [
 ]
 
 
-def test_payroll_exposes_exactly_eighty_one_operations() -> None:
+def test_payroll_exposes_exactly_eighty_two_operations() -> None:
     assert len(_payroll_operations()) == EXPECTED_OPERATIONS
 
 

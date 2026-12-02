@@ -1,8 +1,8 @@
 """Payroll monthly import endpoints (spec 12.3.8).
 
-Seven routes: preview, mapping template, batch history, batch detail, batch
-rows, commit, and discard. Commit never calculates; it only marks the month as
-needing recalculation.
+Eight routes: preview, template download, mapping template, batch history,
+batch detail, batch rows, commit, and discard. Commit never calculates; it only
+marks the month as needing recalculation.
 """
 
 import uuid
@@ -10,10 +10,17 @@ from datetime import date
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from fastapi.responses import Response
 
 from app.api.deps import CurrentUser, SessionDep, payroll_access
+from app.core.downloads import XLSX_MEDIA_TYPE, xlsx_response
 from app.core.errors import ErrorResponse
-from app.enums import ImportSeverity, PayrollImportBatchStatus, PayrollImportRowStatus
+from app.enums import (
+    ImportSeverity,
+    ImportTemplateVariant,
+    PayrollImportBatchStatus,
+    PayrollImportRowStatus,
+)
 from app.schemas_attendance.common import MonthString
 from app.schemas_payroll.imports import (
     ImportBatchRowsPublic,
@@ -25,6 +32,7 @@ from app.schemas_payroll.imports import (
 )
 from app.services.importing import parsing as import_parsing
 from app.services.importing.header import decode_column_mapping
+from app.services.payroll import import_template as template_service
 from app.services.payroll import imports as import_service
 
 router = APIRouter(
@@ -38,6 +46,17 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     409: {"model": ErrorResponse},
     413: {"model": ErrorResponse},
     415: {"model": ErrorResponse},
+    422: {"model": ErrorResponse},
+}
+
+TEMPLATE_RESPONSES: dict[int | str, dict[str, Any]] = {
+    200: {
+        "content": {
+            XLSX_MEDIA_TYPE: {"schema": {"type": "string", "format": "binary"}}
+        },
+        "description": "Single-sheet Excel import template",
+    },
+    404: {"model": ErrorResponse},
     422: {"model": ErrorResponse},
 }
 
@@ -89,6 +108,32 @@ def preview_imports(
 def read_mapping_template(session: SessionDep, company_id: uuid.UUID) -> Any:
     """Return the mapping saved by the last successful commit; 404 when absent."""
     return import_service.read_mapping_template(session, company_id=company_id)
+
+
+@router.get(
+    "/template",
+    response_class=Response,
+    responses=TEMPLATE_RESPONSES,
+)
+def read_import_template(
+    session: SessionDep,
+    company_id: uuid.UUID,
+    variant: ImportTemplateVariant,
+) -> Response:
+    """Download the header-only or three-row sample payroll workbook.
+
+    The company is validated first because every payroll import endpoint is
+    company-scoped; the columns themselves come from the system-wide field
+    definitions shared with the import parser.
+    """
+    template = template_service.build_payroll_template(
+        session, company_id=company_id, variant=variant
+    )
+    return xlsx_response(
+        content=template.content,
+        filename=template.filename,
+        ascii_filename=template.ascii_filename,
+    )
 
 
 @router.get("/", response_model=PayrollImportBatchesPublic, responses=ERROR_RESPONSES)

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 from fastapi.responses import Response
 
 from app.api.deps import CurrentUser, SessionDep, attendance_access
-from app.core.downloads import XLSX_MEDIA_TYPE, content_disposition
+from app.core.downloads import XLSX_MEDIA_TYPE, xlsx_response
 from app.core.errors import ErrorResponse
 from app.enums import (
     ImportBatchStatus,
@@ -147,15 +147,10 @@ def read_import_template(
     template = template_service.build_attendance_template(
         data_type=data_type, variant=variant
     )
-    return Response(
+    return xlsx_response(
         content=template.content,
-        media_type=XLSX_MEDIA_TYPE,
-        headers={
-            "Content-Disposition": content_disposition(
-                template.filename, template.ascii_filename
-            ),
-            "Cache-Control": "no-store",
-        },
+        filename=template.filename,
+        ascii_filename=template.ascii_filename,
     )
 
 

@@ -13,17 +13,17 @@ from zoneinfo import ZoneInfo
 
 from app.enums import ImportDataType, ImportTemplateVariant
 from app.services.attendance.import_mapping import TEMPLATE_FIELDS, template_headers
-from app.services.importing.template import render_import_template
+from app.services.importing.template import (
+    PLACEHOLDER_EMPLOYEES,
+    SAMPLE_COMMENT,
+    VARIANT_LABELS,
+    ImportTemplateFile,
+    render_import_template,
+)
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
-SAMPLE_COMMENT = "示例数据仅演示格式，上传前替换为本公司员工"
 SAMPLE_DEPARTMENT = "示例部门"
 APPROVED = "审批通过"
-PLACEHOLDER_EMPLOYEES: tuple[tuple[str, str], ...] = (
-    ("DEMO001", "示例员工一"),
-    ("DEMO002", "示例员工二"),
-    ("DEMO003", "示例员工三"),
-)
 PUNCH_TIMES = ("08:18", "17:32", "08:18")
 
 SAMPLE_ROWS = Callable[[date], list[dict[str, str]]]
@@ -131,24 +131,12 @@ TEMPLATE_SPECS: dict[ImportDataType, AttendanceTemplateSpec] = {
     ),
 }
 
-VARIANT_LABELS: dict[ImportTemplateVariant, str] = {
-    ImportTemplateVariant.BLANK: "空白",
-    ImportTemplateVariant.SAMPLE: "示例数据",
-}
-
-
-@dataclass(frozen=True)
-class AttendanceTemplate:
-    content: bytes
-    filename: str
-    ascii_filename: str
-
 
 def build_attendance_template(
     *,
     data_type: ImportDataType,
     variant: ImportTemplateVariant,
-) -> AttendanceTemplate:
+) -> ImportTemplateFile:
     """Build one attendance template workbook for the requested variant."""
     spec = TEMPLATE_SPECS[data_type]
     variant_label = VARIANT_LABELS[variant]
@@ -168,7 +156,7 @@ def build_attendance_template(
         rows=rows,
         header_comment=header_comment,
     )
-    return AttendanceTemplate(
+    return ImportTemplateFile(
         content=content,
         filename=filename,
         ascii_filename=f"attendance-{data_type.value}-template-{variant.value}.xlsx",

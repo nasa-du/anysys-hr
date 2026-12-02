@@ -46,6 +46,7 @@ def test_payroll_slices_expose_their_contract_endpoints() -> None:
         "/api/v1/payroll/position-configs/{position_id}/revisions/",
         "/api/v1/payroll/position-configs/{position_id}/revisions/{revision_id}",
         "/api/v1/payroll/imports/preview",
+        "/api/v1/payroll/imports/template",
         "/api/v1/payroll/imports/mapping-template",
         "/api/v1/payroll/imports/",
         "/api/v1/payroll/imports/{batch_id}",

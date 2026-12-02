@@ -2,6 +2,10 @@ import { readFile } from "node:fs/promises"
 
 import { expect, type Page, test } from "@playwright/test"
 
+import { createCompany } from "./utils/api"
+import { setActiveCompany } from "./utils/company"
+import { randomCompanyCode, randomCompanyName } from "./utils/random"
+
 const GUIDE_PATH = "/help/guide"
 
 const ATTENDANCE_TEMPLATE_TARGETS = [
@@ -15,12 +19,58 @@ const ATTENDANCE_TEMPLATE_TARGETS = [
   "attendance/leave/sample",
 ]
 
+const PAYROLL_TEMPLATE_TARGETS = ["payroll/blank", "payroll/sample"]
+
 async function openGuide(page: Page) {
   await page.goto("/help")
   await expect(page).toHaveURL(/\/help\/guide$/)
   await expect(
     page.getByRole("heading", { name: "操作指南", exact: true }),
   ).toBeVisible()
+}
+
+/** Assert Appendix A exposes exactly the expected download targets. */
+async function expectTemplateTargets(
+  page: Page,
+  prefix: string,
+  targets: string[],
+) {
+  const links = page.locator(
+    `.help-content a[data-download-target^="${prefix}/"]`,
+  )
+  await expect(links).toHaveCount(targets.length)
+
+  const found = await links.evaluateAll((elements) =>
+    elements.map((element) => element.getAttribute("data-download-target")),
+  )
+  expect(new Set(found)).toEqual(new Set(targets))
+  await expect(
+    page.locator('.help-content a[data-download-template="unknown"]'),
+  ).toHaveCount(0)
+}
+
+/** Click every target and assert each produces a real xlsx download. */
+async function downloadTemplates(page: Page, targets: string[]) {
+  const filenames = new Set<string>()
+  for (const target of targets) {
+    const link = page.locator(`[data-download-target="${target}"]`)
+    await expect(link).toBeVisible()
+    await expect(link).toHaveAttribute("data-download-template", "known")
+
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      link.click(),
+    ])
+
+    filenames.add(download.suggestedFilename())
+    expect(download.suggestedFilename()).toMatch(/\.xlsx$/)
+    const downloadPath = await download.path()
+    expect(downloadPath).not.toBeNull()
+    const content = await readFile(downloadPath as string)
+    expect(content.length).toBeGreaterThan(0)
+    expect(content.subarray(0, 2).toString()).toBe("PK")
+  }
+  return filenames
 }
 
 test.describe("操作指南：未登录", () => {
@@ -186,47 +236,39 @@ test.describe("操作指南：导入模板下载", () => {
   test("附录 A 提供四类考勤模板的空白与示例链接", async ({ page }) => {
     await openGuide(page)
 
-    const links = page.locator(
-      '.help-content a[data-download-target^="attendance/"]',
-    )
-    await expect(links).toHaveCount(ATTENDANCE_TEMPLATE_TARGETS.length)
-
-    const targets = await links.evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute("data-download-target")),
-    )
-    expect(new Set(targets)).toEqual(new Set(ATTENDANCE_TEMPLATE_TARGETS))
-
-    for (const target of ATTENDANCE_TEMPLATE_TARGETS) {
-      const link = page.locator(`[data-download-target="${target}"]`)
-      await expect(link).toBeVisible()
-      await expect(link).toHaveAttribute("data-download-template", "known")
-    }
-
-    await expect(
-      page.locator('.help-content a[data-download-template="unknown"]'),
-    ).toHaveCount(0)
+    await expectTemplateTargets(page, "attendance", ATTENDANCE_TEMPLATE_TARGETS)
   })
 
   test("8 个考勤模板都能下载为可打开的 xlsx 文件", async ({ page }) => {
     await openGuide(page)
-    const filenames = new Set<string>()
 
-    for (const target of ATTENDANCE_TEMPLATE_TARGETS) {
-      const link = page.locator(`[data-download-target="${target}"]`)
-      const [download] = await Promise.all([
-        page.waitForEvent("download"),
-        link.click(),
-      ])
-
-      filenames.add(download.suggestedFilename())
-      expect(download.suggestedFilename()).toMatch(/\.xlsx$/)
-      const downloadPath = await download.path()
-      expect(downloadPath).not.toBeNull()
-      const content = await readFile(downloadPath as string)
-      expect(content.length).toBeGreaterThan(0)
-      expect(content.subarray(0, 2).toString()).toBe("PK")
-    }
-
+    const filenames = await downloadTemplates(page, ATTENDANCE_TEMPLATE_TARGETS)
     expect(filenames.size).toBe(ATTENDANCE_TEMPLATE_TARGETS.length)
+  })
+
+  test("附录 A 的薪资模板按当前公司下载", async ({ page }) => {
+    const company = await createCompany({
+      company_code: randomCompanyCode(),
+      company_name: randomCompanyName(),
+    })
+    await setActiveCompany(page, company.id)
+    await openGuide(page)
+    await expect(
+      page.getByRole("combobox", { name: "切换公司" }),
+    ).toContainText(company.company_name)
+
+    await expectTemplateTargets(page, "payroll", PAYROLL_TEMPLATE_TARGETS)
+
+    const [request, filenames] = await Promise.all([
+      page.waitForRequest(
+        (candidate) =>
+          candidate.method() === "GET" &&
+          candidate.url().includes("/payroll/imports/template"),
+      ),
+      downloadTemplates(page, PAYROLL_TEMPLATE_TARGETS),
+    ])
+    expect(request.url()).toContain(`company_id=${company.id}`)
+    expect(request.url()).toContain("variant=blank")
+    expect(filenames.size).toBe(PAYROLL_TEMPLATE_TARGETS.length)
   })
 })
